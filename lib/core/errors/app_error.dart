@@ -58,3 +58,8 @@ class NetworkUnavailableError extends AppError {
 class DatabaseError extends AppError {
   const DatabaseError(super.message);
 }
+
+/// Échec de lecture ou d'écriture des réglages persistés.
+class SettingsPersistenceError extends AppError {
+  const SettingsPersistenceError(super.message);
+}
