@@ -48,9 +48,9 @@
 | `dictation` | ⬜ datasources ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) | ⬜ |
 | `history` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `dictionary` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
-| `ai` | ⬜ | ⬜ | ⬜ |
+| `ai` | ⬜ | 🟡 enum `DeviceTier` | ⬜ |
 | `onboarding` | ⬜ | ⬜ | ⬜ |
-| `settings` | ⬜ | ⬜ | ⬜ |
+| `settings` | ✅ datasource préférences + repository | ✅ entité + repository abstrait | ✅ providers |
 
 ### 2.3 Datasources abstraites
 
@@ -60,7 +60,7 @@
 - [ ] `dictation/data/datasources/llm_data_source.dart`
 - [x] `history/data/datasources/history_local_data_source.dart`
 - [x] `dictionary/data/datasources/dict_local_data_source.dart`
-- [ ] `settings/data/datasources/settings_local_data_source.dart`
+- [x] `settings/data/datasources/settings_local_data_source.dart`
 
 ### 2.4 Repository interfaces
 
@@ -68,7 +68,7 @@
 - [ ] `dictation/domain/repositories/dictation_repository.dart`
 - [x] `history/domain/repositories/history_repository.dart`
 - [x] `dictionary/domain/repositories/dict_repository.dart`
-- [ ] `settings/domain/repositories/settings_repository.dart`
+- [x] `settings/domain/repositories/settings_repository.dart`
 - [ ] `onboarding/domain/repositories/onboarding_repository.dart`
 
 ### 2.5 Modèles Isar
@@ -83,7 +83,8 @@
 - [x] `history/domain/entities/transcription_session.dart`
 - [x] `dictionary/domain/entities/dict_entry.dart`
 - [ ] `ai/domain/entities/` (`AiModelConfig`, `AiModelStatus`)
-- [ ] `settings/domain/entities/app_settings.dart`
+- [x] `ai/domain/enums/device_tier.dart`
+- [x] `settings/domain/entities/app_settings.dart`
 
 ### 2.7 Providers Riverpod
 
@@ -91,17 +92,17 @@
 - [x] `history/presentation/providers/history_providers.dart`
 - [x] `dictionary/presentation/providers/dict_providers.dart`
 - [ ] `dictation/presentation/providers/dictation_providers.dart`
-- [ ] `settings/presentation/providers/settings_providers.dart`
+- [x] `settings/presentation/providers/settings_providers.dart`
 - [ ] `onboarding/presentation/providers/onboarding_providers.dart`
 - [ ] `ai/presentation/providers/` (si nécessaire)
 
 ### 2.8 Erreurs, routing, démarrage
 
-- [x] `lib/core/errors/app_error.dart` (+ `DatabaseError`)
+- [x] `lib/core/errors/app_error.dart` (+ `DatabaseError`, `SettingsPersistenceError`)
 - [x] `go_router` configuré avec toutes les routes en placeholder
 - [x] Isar ouvert au démarrage et injecté dans `ProviderScope`
 - [x] `flutter analyze` : aucune erreur, aucun warning (2 infos préexistantes en l10n)
-- [x] `flutter test` : 3 tests, tous verts
+- [x] `flutter test` : 14 tests, tous verts
 - [ ] Lancer l'app sur le device et vérifier le démarrage réel
 
 ---
@@ -189,15 +190,42 @@ flutter build apk --debug --target-platform android-arm64   # ✅ APK généré
 > bibliothèques natives. Il reste à installer l'APK sur un device pour vérifier
 > l'ouverture réelle de la base au démarrage.
 
+### 3.6 Feature `settings` (branche `feature/settings`)
+
+| Fichier | Rôle |
+|---------|------|
+| `domain/entities/app_settings.dart` | Entité pure : tier, langue ASR, auto-clean, délai de déchargement, mode cloud, premier lancement |
+| `domain/repositories/settings_repository.dart` | Contrat `load` / `save` / `reset` |
+| `data/models/app_settings_model.dart` | Sérialisation JSON + mappers `toEntity()` / `toModel()` |
+| `data/datasources/settings_local_data_source.dart` | Contrat local (read / write / clear) |
+| `data/datasources/prefs_settings_data_source.dart` | Implémentation `SharedPreferences` via `StorageRepositoryImpl`, erreurs converties en `SettingsPersistenceError` |
+| `data/repositories/settings_repository_impl.dart` | Mapping entité ↔ modèle, valeurs par défaut si rien n'est stocké |
+| `presentation/providers/settings_providers.dart` | `settingsLocalDataSourceProvider`, `settingsRepositoryProvider`, `settingsProvider` (`AsyncNotifier`), `currentSettingsProvider` |
+
+Comportement notable :
+
+- tous les réglages sont persistés dans **un seul JSON** sous `StorageKey.appSettingsJson`,
+  préfixé par l'environnement (`Env.scopedKey`) ;
+- une valeur absente ou invalide retombe champ par champ sur le défaut de `AppSettings` ;
+- `currentSettingsProvider` expose `AppSettings` directement (défauts pendant le chargement)
+  pour les features consommatrices (dictation, ai) ;
+- `DeviceTier` a été créé dans `features/ai/domain/enums/` car `AppSettings` en dépend
+  (specs §4) ; `settings` dépend donc de `ai`, jamais l'inverse ;
+- la clé API Gemini n'est **pas** sérialisée : elle relèvera du coffre chiffré en Phase 2.
+
+Tests ajoutés :
+
+- `test/features/settings/data/models/app_settings_model_test.dart` (aller-retour JSON, défauts, valeurs inconnues, absence de la clé API) ;
+- `test/features/settings/data/repositories/settings_repository_impl_test.dart` (défauts, relecture, écriture, reset) ;
+- `test/features/settings/presentation/providers/settings_providers_test.dart` (chargement, persistance, état d'erreur).
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
 
 1. **Terminer le Sprint 1.1**
-   - `AppSettings` + `SettingsRepository` + datasource `SharedPreferences`
-   - `settings_providers.dart`
    - squelettes `dictation_providers.dart`, `onboarding_providers.dart`
-   - entités/repositories `ai` (`AiModelConfig`, `AiModelStatus`, `DeviceTier`)
+   - entités/repositories `ai` (`AiModelConfig`, `AiModelStatus`)
    - lancer l'app vide sur le device et vérifier le démarrage Isar
 2. **Sprint 1.2 — couche native + ModelManager**
    - ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`,
@@ -219,6 +247,10 @@ flutter build apk --debug --target-platform android-arm64   # ✅ APK généré
 - **`minSdk 28`** : appliqué dans `android/app/build.gradle.kts`.
 - **Nom de l'application** : « Eloquent » dans les ARB FR/EN et le l10n généré.
 - **Aucun backend / aucune authentification** : l'application est offline-first.
+- **Réglages** : un seul JSON sous `StorageKey.appSettingsJson`, exposé par
+  `settingsProvider` (`AsyncNotifier`) et `currentSettingsProvider`.
+- **Clé API Gemini** : présente dans `AppSettings` mais jamais persistée en clair
+  (coffre chiffré en Phase 2).
 
 ### Points restants
 
@@ -228,6 +260,8 @@ flutter build apk --debug --target-platform android-arm64   # ✅ APK généré
 | Dépendances IA | `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`, `crypto`, `device_info_plus`, `record`, `permission_handler` ne sont pas encore dans `pubspec.yaml`. |
 | Tests Isar réels | Les mappers sont testés ; les tests CRUD sur une base Isar en mémoire restent à ajouter (binaire natif requis). |
 | l10n | 2 infos de dépréciation Flutter subsistent dans les fichiers générés ; elles ne bloquent pas le build. |
+| `StorageKey` hérité | `accessToken`, `refreshToken`, `userProfileJson`, `syncManifestJson`… viennent du template Fianou et ne servent plus à rien : à supprimer après validation. |
+| Commande `build_runner` | `--delete-conflicting-outputs` est ignoré par build_runner 2.17 ; `dart run build_runner build` suffit. `AGENTS.md` sera corrigé dans un commit `docs`. |
 
 ---
 
