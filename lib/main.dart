@@ -11,6 +11,8 @@ import "app.dart";
 import "core/configs/index.dart";
 import "core/routing/app_navigator_key.dart";
 import "shared/data/services/notification_service.dart";
+import "shared/data/sources/isar_database.dart";
+import "shared/presentation/providers/isar_provider.dart";
 import "shared/presentation/providers/notification_provider.dart";
 import "shared/presentation/providers/storage_providers.dart";
 
@@ -37,6 +39,11 @@ void main() async {
   final prefs = await SharedPreferences.getInstance();
   Log.i("SharedPreferences initialisé");
 
+  // Isar doit être ouvert avant runApp : les repositories y accèdent de façon
+  // synchrone via le provider surchargé ci-dessous.
+  final isar = await openIsarDatabase();
+  Log.i("Isar initialisé");
+
   // Timezone — requis pour zonedSchedule (notifications planifiées)
   tz.initializeTimeZones();
   final timezoneInfo = await FlutterTimezone.getLocalTimezone();
@@ -53,6 +60,7 @@ void main() async {
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        isarProvider.overrideWithValue(isar),
         flutterLocalNotificationsPluginProvider.overrideWithValue(
           notificationPlugin,
         ),
