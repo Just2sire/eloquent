@@ -1,0 +1,221 @@
+{
+  "@@locale": "en",
+
+  "appName": "Fianou",
+  "@appName": {
+    "description": "Application name"
+  },
+
+  "@__sectionCommon": {
+    "description": "━━━ COMMON — Generic actions and messages ━━━"
+  },
+  "commonOk": "OK",
+  "@commonOk": { "description": "Generic confirm button label" },
+
+  "commonCancel": "Cancel",
+  "@commonCancel": { "description": "Cancel button label" },
+
+  "commonConfirm": "Confirm",
+  "@commonConfirm": { "description": "Confirm button label" },
+
+  "commonRetry": "Retry",
+  "@commonRetry": { "description": "Retry button label" },
+
+  "commonSave": "Save",
+  "@commonSave": { "description": "Save button label" },
+
+  "commonClose": "Close",
+  "@commonClose": { "description": "Close button label" },
+
+  "commonNext": "Next",
+  "@commonNext": { "description": "Next step navigation button label" },
+
+  "commonBack": "Back",
+  "@commonBack": { "description": "Back button label" },
+
+  "commonLoading": "Loading…",
+  "@commonLoading": { "description": "Message shown while loading" },
+
+  "commonError": "Something went wrong",
+  "@commonError": { "description": "Generic error message" },
+
+  "commonNetworkError": "No connection. Check your internet.",
+  "@commonNetworkError": { "description": "Network error message" },
+
+  "commonOfflineBanner": "Offline — showing cached data",
+  "@commonOfflineBanner": { "description": "Banner shown at the top of a screen when the device is offline" },
+
+  "commonOr": "Or",
+  "@commonOr": { "description": "Generic separator between two options (e.g. between form and OAuth)" },
+
+  "commonSeeMore": "See more",
+  "@commonSeeMore": { "description": "Generic button opening the full list (e.g. all papers in the catalogue)" },
+
+  "commonInfo": "Info",
+  "@commonInfo": { "description": "Generic title for an information or reminder card" },
+
+  "commonDateTime": "{date} at {time}",
+  "@commonDateTime": {
+    "description": "Combines an already formatted date and time (e.g. history card)",
+    "placeholders": {
+      "date": { "type": "String", "example": "Sept 10, 2026" },
+      "time": { "type": "String", "example": "2:32 PM" }
+    }
+  },
+
+  "@__sectionOnboarding": {
+    "description": "━━━ ONBOARDING — 3 intro slides + navigation ━━━"
+  },
+  "onboardingSkip": "Skip",
+  "@onboardingSkip": { "description": "Button to skip onboarding" },
+
+  "onboardingSkipTooltip": "Skip the introduction",
+  "@onboardingSkipTooltip": { "description": "Tooltip / accessibility label for the Skip button" },
+
+  "onboardingNextTooltip": "Go to next step",
+  "@onboardingNextTooltip": { "description": "Tooltip / accessibility label for the Next button" },
+
+  "onboardingFinishTooltip": "Finish and get started",
+  "@onboardingFinishTooltip": { "description": "Tooltip / accessibility label for the Get Started button (last slide)" },
+
+  "onboardingGetStarted": "Get started",
+  "@onboardingGetStarted": { "description": "Finish onboarding button (last slide)" },
+
+  "onboardingTitle1": "Photograph your lesson",
+  "@onboardingTitle1": { "description": "Title of slide 1 — import any document" },
+
+  "onboardingDescription1": "Snap a photo of your notebook or import your PDF. Fianou extracts the text, even without internet.",
+  "@onboardingDescription1": { "description": "Description of slide 1 — document acquisition and text extraction" },
+
+  "onboardingTitle2": "Actually understand it",
+  "@onboardingTitle2": { "description": "Title of slide 2 — summary, flashcards and quiz built from your own document" },
+
+  "onboardingDescription2": "A structured summary, flashcards and a quiz generated from your own document — not from pre-made content.",
+  "@onboardingDescription2": { "description": "Description of slide 2 — summary, flashcards and quiz built from your own document" },
+
+  "onboardingTitle3": "Progress at your own pace",
+  "@onboardingTitle3": { "description": "Title of slide 3 — offline usage" },
+
+  "onboardingDescription3": "Once the model is downloaded, Fianou works without internet. Revise wherever you are, whenever you want.",
+  "@onboardingDescription3": { "description": "Description of slide 3 — offline usage after model download" },
+
+  "onboardingProgressLabel": "Step {current} of {total}",
+  "@onboardingProgressLabel": {
+    "description": "Accessibility label for onboarding progress indicator",
+    "placeholders": {
+      "current": { "type": "int", "example": "1" },
+      "total": { "type": "int", "example": "3" }
+    }
+  },
+
+  "onboardingNotificationTitle": "Welcome to {appName}",
+  "@onboardingNotificationTitle": {
+    "description": "Title of the notification shown at the end of onboarding",
+    "placeholders": {
+      "appName": { "type": "String", "example": "Fianou" }
+    }
+  },
+
+  "onboardingNotificationBody": "Your first summary is waiting — import a document to get started.",
+  "@onboardingNotificationBody": { "description": "Body of the end-of-onboarding notification" },
+
+  "@__sectionOnboardingModel": {
+    "description": "━━━ ONBOARDING MODEL — Downloading the local AI model ━━━"
+  },
+  "splashTagline": "Your AI revision assistant",
+  "@splashTagline": { "description": "Tagline shown on the splash screen" },
+
+  "modelDownloadTitle": "Local AI model",
+  "@modelDownloadTitle": { "description": "Title of the AI model download screen" },
+
+  "modelDownloadSubtitle": "The model runs on your phone, even without internet.",
+  "@modelDownloadSubtitle": { "description": "Subtitle of the AI model download screen" },
+
+  "modelDownloadSizeLabel": "Size: {size}",
+  "@modelDownloadSizeLabel": {
+    "description": "Size of the AI model, formatted (e.g. 600 MB)",
+    "placeholders": {
+      "size": { "type": "String", "example": "600 MB" }
+    }
+  },
+
+  "modelDownloadSizeMegabytes": "{size} MB",
+  "@modelDownloadSizeMegabytes": {
+    "description": "Size of the AI model expressed in megabytes",
+    "placeholders": {
+      "size": { "type": "String", "example": "600" }
+    }
+  },
+
+  "modelDownloadSizeGigabytes": "{size} GB",
+  "@modelDownloadSizeGigabytes": {
+    "description": "Size of the AI model expressed in gigabytes",
+    "placeholders": {
+      "size": { "type": "String", "example": "1.2" }
+    }
+  },
+
+  "modelDownloadAction": "Download",
+  "@modelDownloadAction": { "description": "Button that starts the AI model download" },
+
+  "modelDownloadResumeAction": "Resume",
+  "@modelDownloadResumeAction": { "description": "Button that resumes an interrupted download" },
+
+  "modelDownloadPauseAction": "Pause",
+  "@modelDownloadPauseAction": { "description": "Button that interrupts the AI model download" },
+
+  "modelDownloadProgressLabel": "{percent}% downloaded",
+  "@modelDownloadProgressLabel": {
+    "description": "Progress of the AI model download",
+    "placeholders": {
+      "percent": { "type": "int", "example": "42" }
+    }
+  },
+
+  "modelDownloadReadyTitle": "Model ready",
+  "@modelDownloadReadyTitle": { "description": "Title shown when the AI model is fully downloaded" },
+
+  "modelDownloadReadySubtitle": "You can revise offline right now.",
+  "@modelDownloadReadySubtitle": { "description": "Subtitle shown when the AI model is ready" },
+
+  "modelDownloadErrorTitle": "The download failed",
+  "@modelDownloadErrorTitle": { "description": "Title shown when the AI model download fails" },
+
+  "modelDownloadSkipAction": "Later",
+  "@modelDownloadSkipAction": { "description": "Button to postpone the AI model download" },
+
+  "modelDownloadContinueAction": "Continue",
+  "@modelDownloadContinueAction": { "description": "Confirm button of the AI model download screen" },
+
+  "modelDownloadStorageHint": "The model takes up space on your phone. Make sure you have room left.",
+  "@modelDownloadStorageHint": { "description": "Warning about the storage space needed by the AI model" },
+
+  "modelDownloadDeleteAction": "Delete the model",
+  "@modelDownloadDeleteAction": { "description": "Button to delete the downloaded AI model" },
+
+  "modelDownloadOfflineNotice": "Without the model, Fianou will run in connected mode.",
+  "@modelDownloadOfflineNotice": { "description": "Reminder that the app stays usable without the AI model" },
+
+  "@__sectionRouting": {
+    "description": "━━━ ROUTING — Errors and generic screens ━━━"
+  },
+  "routerErrorTitle": "This screen does not exist yet.",
+  "@routerErrorTitle": { "description": "Title of routing error page" },
+
+  "routerErrorAppBarTitle": "Navigation error",
+  "@routerErrorAppBarTitle": { "description": "App bar title of the routing error page" },
+
+  "routerErrorSubtitle": "Come back later, or return to home.",
+  "@routerErrorSubtitle": { "description": "Subtitle of routing error page" },
+
+  "routerSoon": "{title} — coming soon.",
+  "@routerSoon": {
+    "description": "Generic label for a screen that is coming soon",
+    "placeholders": {
+      "title": { "type": "String", "example": "Catalogue" }
+    }
+  },
+
+  "routerComingSoon": "Screen under development",
+  "@routerComingSoon": { "description": "Badge shown on placeholder screens that are not implemented yet" }
+}

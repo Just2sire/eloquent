@@ -1,0 +1,626 @@
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+
+import "app_colors.dart";
+import "app_spacing.dart";
+import "app_text_styles.dart";
+
+class AppTheme {
+  const AppTheme._();
+
+  static const String fontFamily = AppTextStyles.fontFamily;
+
+  // Formes
+
+  static const shapeLarge = RoundedRectangleBorder(
+    borderRadius: AppSpacing.roundedXxl,
+  );
+  static const shapeMedium = RoundedRectangleBorder(
+    borderRadius: AppSpacing.roundedMd,
+  );
+  static const shapeSmall = RoundedRectangleBorder(
+    borderRadius: AppSpacing.roundedSm,
+  );
+
+  // Couleurs, mode clair
+
+  static const ColorScheme lightColorScheme = ColorScheme(
+    brightness: Brightness.light,
+    // primary = noir → boutons, FAB, liens actifs
+    primary: AppColors.primary,
+    onPrimary: AppColors.onPrimary,
+    primaryContainer: AppColors.primarySubtle,
+    onPrimaryContainer: AppColors.onPrimarySubtle,
+    // secondary = gris moyen → éléments secondaires
+    secondary: AppColors.secondary,
+    onSecondary: AppColors.onSecondary,
+    secondaryContainer: AppColors.secondarySubtle,
+    onSecondaryContainer: AppColors.onSecondarySubtle,
+    // tertiary = accent bleu-gris → focus, sélections
+    tertiary: AppColors.accent,
+    onTertiary: AppColors.white,
+    error: AppColors.semanticError,
+    onError: AppColors.white,
+    errorContainer: AppColors.semanticErrorBg,
+    onErrorContainer: AppColors.semanticError,
+    surface: AppColors.surfacePage,
+    onSurface: AppColors.textPrimary,
+    surfaceContainer: AppColors.surfaceCard,
+    surfaceContainerHighest: AppColors.surfaceSunken,
+    onSurfaceVariant: AppColors.textSecondary,
+    outline: AppColors.borderStrong,
+    outlineVariant: AppColors.borderDefault,
+    inverseSurface: AppColors.surfaceInverse,
+    onInverseSurface: AppColors.textInverse,
+    inversePrimary: AppColors.primaryDark,
+    surfaceTint: Colors.transparent,
+  );
+
+  // Couleurs, mode sombre
+
+  static const ColorScheme darkColorScheme = ColorScheme(
+    brightness: Brightness.dark,
+    // primary = blanc → boutons, FAB, liens actifs
+    primary: AppColors.primaryDark,
+    onPrimary: AppColors.onPrimaryDark,
+    primaryContainer: AppColors.primarySubtleDark,
+    onPrimaryContainer: AppColors.onPrimarySubtleDark,
+    // secondary = gris clair → éléments secondaires
+    secondary: AppColors.secondaryDark,
+    onSecondary: AppColors.onSecondaryDark,
+    secondaryContainer: AppColors.secondarySubtleDark,
+    onSecondaryContainer: AppColors.onSecondarySubtleDark,
+    // tertiary = accent bleu-gris lumineux → focus, sélections
+    tertiary: AppColors.accentDark,
+    onTertiary: AppColors.black,
+    error: AppColors.semanticErrorDark,
+    onError: AppColors.black,
+    errorContainer: AppColors.semanticErrorBgDark,
+    onErrorContainer: AppColors.semanticErrorDark,
+    surface: AppColors.surfacePageDark,
+    onSurface: AppColors.textPrimaryDark,
+    surfaceContainer: AppColors.surfaceCardDark,
+    surfaceContainerHighest: AppColors.surfaceSunkenDark,
+    onSurfaceVariant: AppColors.textSecondaryDark,
+    outline: AppColors.borderStrongDark,
+    outlineVariant: AppColors.borderDefaultDark,
+    inverseSurface: AppColors.surfaceInverseDark,
+    onInverseSurface: AppColors.textInverseDark,
+    inversePrimary: AppColors.primary,
+    surfaceTint: Colors.transparent,
+  );
+
+  // Thèmes par défaut
+
+  static final ThemeData lightTheme = light();
+  static final ThemeData darkTheme = dark();
+
+  // Police
+
+  static TextTheme _textTheme(TextTheme base, bool useDyslexicFont) {
+    if (useDyslexicFont) {
+      return AppTextStyles.toDyslexicTheme(base);
+    }
+    return base;
+  }
+
+  static TextStyle _style(TextStyle base, bool useDyslexicFont) {
+    if (useDyslexicFont) {
+      return AppTextStyles.toDyslexic(base);
+    }
+    return base;
+  }
+
+  static String _fontFamily(bool useDyslexicFont) {
+    if (useDyslexicFont) {
+      return AppTextStyles.fontFamilyDyslexic;
+    }
+    return fontFamily;
+  }
+
+  // Thème clair
+
+  static ThemeData light({bool useDyslexicFont = false}) {
+    final textTheme = _textTheme(AppTextStyles.lightTextTheme, useDyslexicFont);
+    final buttonText = _style(AppTextStyles.buttonText, useDyslexicFont);
+    final inputText = _style(AppTextStyles.inputText, useDyslexicFont);
+    final inputLabel = _style(AppTextStyles.inputLabel, useDyslexicFont);
+    final appBarTitle = _style(AppTextStyles.appBarTitle, useDyslexicFont);
+
+    return ThemeData(
+      useMaterial3: true,
+      fontFamily: _fontFamily(useDyslexicFont),
+      brightness: Brightness.light,
+      colorScheme: lightColorScheme,
+      scaffoldBackgroundColor: lightColorScheme.surface,
+      canvasColor: lightColorScheme.surface,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+
+      textTheme: textTheme,
+
+      appBarTheme: AppBarTheme(
+        backgroundColor: lightColorScheme.surface,
+        foregroundColor: lightColorScheme.onSurface,
+        elevation: AppSpacing.elevationNone,
+        surfaceTintColor: Colors.transparent,
+        centerTitle: false,
+        toolbarHeight: AppSpacing.appBarHeight,
+        titleTextStyle: appBarTitle.copyWith(color: lightColorScheme.onSurface),
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
+      ),
+
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: lightColorScheme.primary,
+          foregroundColor: lightColorScheme.onPrimary,
+          disabledBackgroundColor: AppColors.surfaceSunken,
+          disabledForegroundColor: AppColors.textSecondary,
+          elevation: AppSpacing.elevationNone,
+          minimumSize: const Size(
+            AppSpacing.tapTargetMin,
+            AppSpacing.buttonHeightLg,
+          ),
+          shape: shapeMedium,
+          padding: AppSpacing.buttonPaddingLg,
+          textStyle: buttonText,
+        ),
+      ),
+
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: lightColorScheme.primary,
+          side: BorderSide(
+            color: lightColorScheme.primary,
+            width: AppSpacing.borderWidthThick,
+          ),
+          minimumSize: const Size(
+            AppSpacing.tapTargetMin,
+            AppSpacing.buttonHeightLg,
+          ),
+          shape: shapeMedium,
+          padding: AppSpacing.buttonPaddingLg,
+          textStyle: buttonText,
+        ),
+      ),
+
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: lightColorScheme.primary,
+          minimumSize: const Size(
+            AppSpacing.tapTargetMin,
+            AppSpacing.tapTargetMin,
+          ),
+          shape: shapeMedium,
+          textStyle: buttonText,
+        ),
+      ),
+
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surfaceSunken,
+        contentPadding: AppSpacing.inputPadding,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        border: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: lightColorScheme.outline,
+            width: AppSpacing.borderWidthMedium,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: lightColorScheme.outline,
+            width: AppSpacing.borderWidthMedium,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: lightColorScheme.primary,
+            width: AppSpacing.borderWidthThick,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: lightColorScheme.error,
+            width: AppSpacing.borderWidthThick,
+          ),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: lightColorScheme.error,
+            width: AppSpacing.borderWidthThick,
+          ),
+        ),
+        labelStyle: inputLabel.copyWith(color: lightColorScheme.onSurface),
+        floatingLabelStyle: inputLabel.copyWith(
+          color: lightColorScheme.onSurface,
+        ),
+        hintStyle: inputText.copyWith(color: AppColors.textTertiary),
+        errorMaxLines: 3,
+        helperMaxLines: 3,
+      ),
+
+      cardTheme: CardThemeData(
+        color: lightColorScheme.surfaceContainer,
+        elevation: AppSpacing.elevationNone,
+        shape: shapeMedium,
+        margin: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+        shadowColor: AppColors.shadowMd,
+        surfaceTintColor: Colors.transparent,
+      ),
+
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: lightColorScheme.primary,
+        foregroundColor: lightColorScheme.onPrimary,
+        elevation: AppSpacing.elevationMd,
+        shape: const CircleBorder(),
+      ),
+
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: AppColors.surfaceNav,
+        elevation: AppSpacing.elevationLg,
+        selectedItemColor: lightColorScheme.primary,
+        unselectedItemColor: lightColorScheme.onSurfaceVariant,
+        selectedLabelStyle: textTheme.labelMedium,
+        unselectedLabelStyle: textTheme.labelSmall,
+        showUnselectedLabels: true,
+      ),
+
+      dialogTheme: DialogThemeData(
+        backgroundColor: lightColorScheme.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        shape: shapeLarge,
+        titleTextStyle: textTheme.titleLarge,
+        contentTextStyle: textTheme.bodyMedium,
+      ),
+
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        elevation: AppSpacing.elevationNone,
+        shape: RoundedRectangleBorder(borderRadius: AppSpacing.roundedTopXl),
+      ),
+
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: lightColorScheme.inverseSurface,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: lightColorScheme.onInverseSurface,
+        ),
+        actionTextColor: lightColorScheme.tertiary,
+        behavior: SnackBarBehavior.floating,
+        shape: shapeSmall,
+      ),
+
+      chipTheme: ChipThemeData(
+        selectedColor: lightColorScheme.primaryContainer,
+        checkmarkColor: lightColorScheme.onPrimaryContainer,
+        labelStyle: textTheme.labelMedium,
+        shape: const StadiumBorder(),
+        side: BorderSide(color: lightColorScheme.outlineVariant),
+      ),
+
+      iconTheme: IconThemeData(
+        color: lightColorScheme.onSurfaceVariant,
+        size: AppSpacing.iconLg,
+      ),
+
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: lightColorScheme.primary,
+        linearTrackColor: lightColorScheme.primaryContainer,
+        circularTrackColor: lightColorScheme.primaryContainer,
+      ),
+
+      dividerTheme: DividerThemeData(
+        color: lightColorScheme.outlineVariant,
+        thickness: AppSpacing.dividerThickness,
+        space: AppSpacing.dividerThickness,
+      ),
+
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return lightColorScheme.onPrimary;
+          }
+          return AppColors.neutral400;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return lightColorScheme.primary;
+          }
+          return Colors.transparent;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return lightColorScheme.primary;
+          }
+          return lightColorScheme.outline;
+        }),
+      ),
+
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return lightColorScheme.primary;
+          }
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStateProperty.all(lightColorScheme.onPrimary),
+        side: BorderSide(
+          color: lightColorScheme.outline,
+          width: AppSpacing.borderWidthThick,
+        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedXs),
+      ),
+
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return lightColorScheme.primary;
+          }
+          return lightColorScheme.outline;
+        }),
+      ),
+    );
+  }
+
+  // Thème sombre
+
+  static ThemeData dark({bool useDyslexicFont = false}) {
+    final textTheme = _textTheme(AppTextStyles.darkTextTheme, useDyslexicFont);
+    final buttonText = _style(AppTextStyles.buttonText, useDyslexicFont);
+    final inputText = _style(AppTextStyles.inputText, useDyslexicFont);
+    final inputLabel = _style(AppTextStyles.inputLabel, useDyslexicFont);
+    final appBarTitle = _style(AppTextStyles.appBarTitle, useDyslexicFont);
+
+    return ThemeData(
+      useMaterial3: true,
+      fontFamily: _fontFamily(useDyslexicFont),
+      brightness: Brightness.dark,
+      colorScheme: darkColorScheme,
+      scaffoldBackgroundColor: darkColorScheme.surface,
+      canvasColor: darkColorScheme.surface,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+
+      textTheme: textTheme,
+
+      appBarTheme: AppBarTheme(
+        backgroundColor: darkColorScheme.surface,
+        foregroundColor: darkColorScheme.onSurface,
+        elevation: AppSpacing.elevationNone,
+        surfaceTintColor: Colors.transparent,
+        centerTitle: false,
+        toolbarHeight: AppSpacing.appBarHeight,
+        titleTextStyle: appBarTitle.copyWith(color: darkColorScheme.onSurface),
+        systemOverlayStyle: SystemUiOverlayStyle.light,
+      ),
+
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: darkColorScheme.primary,
+          foregroundColor: darkColorScheme.onPrimary,
+          disabledBackgroundColor: AppColors.surfaceSunkenDark,
+          disabledForegroundColor: AppColors.textSecondaryDark,
+          elevation: AppSpacing.elevationNone,
+          minimumSize: const Size(
+            AppSpacing.tapTargetMin,
+            AppSpacing.buttonHeightLg,
+          ),
+          shape: shapeMedium,
+          padding: AppSpacing.buttonPaddingLg,
+          textStyle: buttonText,
+        ),
+      ),
+
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: darkColorScheme.primary,
+          side: BorderSide(
+            color: darkColorScheme.primary,
+            width: AppSpacing.borderWidthThick,
+          ),
+          minimumSize: const Size(
+            AppSpacing.tapTargetMin,
+            AppSpacing.buttonHeightLg,
+          ),
+          shape: shapeMedium,
+          padding: AppSpacing.buttonPaddingLg,
+          textStyle: buttonText,
+        ),
+      ),
+
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: darkColorScheme.primary,
+          minimumSize: const Size(
+            AppSpacing.tapTargetMin,
+            AppSpacing.tapTargetMin,
+          ),
+          shape: shapeMedium,
+          textStyle: buttonText,
+        ),
+      ),
+
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surfaceSunkenDark,
+        contentPadding: AppSpacing.inputPadding,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        border: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: darkColorScheme.outline,
+            width: AppSpacing.borderWidthMedium,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: darkColorScheme.outline,
+            width: AppSpacing.borderWidthMedium,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: darkColorScheme.primary,
+            width: AppSpacing.borderWidthThick,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: darkColorScheme.error,
+            width: AppSpacing.borderWidthThick,
+          ),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: AppSpacing.roundedSm,
+          borderSide: BorderSide(
+            color: darkColorScheme.error,
+            width: AppSpacing.borderWidthThick,
+          ),
+        ),
+        labelStyle: inputLabel.copyWith(color: darkColorScheme.onSurface),
+        floatingLabelStyle: inputLabel.copyWith(
+          color: darkColorScheme.onSurface,
+        ),
+        hintStyle: inputText.copyWith(color: AppColors.textTertiaryDark),
+        errorMaxLines: 3,
+        helperMaxLines: 3,
+      ),
+
+      cardTheme: CardThemeData(
+        color: darkColorScheme.surfaceContainer,
+        elevation: AppSpacing.elevationNone,
+        shape: shapeMedium,
+        margin: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+        shadowColor: AppColors.shadowFloatingDark,
+        surfaceTintColor: Colors.transparent,
+      ),
+
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: darkColorScheme.primary,
+        foregroundColor: darkColorScheme.onPrimary,
+        elevation: AppSpacing.elevationMd,
+        shape: const CircleBorder(),
+      ),
+
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: AppColors.surfaceNavDark,
+        elevation: AppSpacing.elevationLg,
+        selectedItemColor: darkColorScheme.primary,
+        unselectedItemColor: darkColorScheme.onSurfaceVariant,
+        selectedLabelStyle: textTheme.labelMedium,
+        unselectedLabelStyle: textTheme.labelSmall,
+        showUnselectedLabels: true,
+      ),
+
+      dialogTheme: DialogThemeData(
+        backgroundColor: darkColorScheme.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        shape: shapeLarge,
+        titleTextStyle: textTheme.titleLarge,
+        contentTextStyle: textTheme.bodyMedium,
+      ),
+
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surfaceRaisedDark,
+        surfaceTintColor: Colors.transparent,
+        elevation: AppSpacing.elevationNone,
+        shape: RoundedRectangleBorder(borderRadius: AppSpacing.roundedTopXl),
+      ),
+
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: darkColorScheme.inverseSurface,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: darkColorScheme.onInverseSurface,
+        ),
+        actionTextColor: darkColorScheme.tertiary,
+        behavior: SnackBarBehavior.floating,
+        shape: shapeSmall,
+      ),
+
+      chipTheme: ChipThemeData(
+        selectedColor: darkColorScheme.primaryContainer,
+        checkmarkColor: darkColorScheme.onPrimaryContainer,
+        labelStyle: textTheme.labelMedium,
+        shape: const StadiumBorder(),
+        side: BorderSide(color: darkColorScheme.outlineVariant),
+      ),
+
+      iconTheme: IconThemeData(
+        color: darkColorScheme.onSurfaceVariant,
+        size: AppSpacing.iconLg,
+      ),
+
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: darkColorScheme.primary,
+        linearTrackColor: darkColorScheme.primaryContainer,
+        circularTrackColor: darkColorScheme.primaryContainer,
+      ),
+
+      dividerTheme: DividerThemeData(
+        color: darkColorScheme.outlineVariant,
+        thickness: AppSpacing.dividerThickness,
+        space: AppSpacing.dividerThickness,
+      ),
+
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return darkColorScheme.onPrimary;
+          }
+          return darkColorScheme.outline;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return darkColorScheme.primary;
+          }
+          return Colors.transparent;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return darkColorScheme.primary;
+          }
+          return darkColorScheme.outline;
+        }),
+      ),
+
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return darkColorScheme.primary;
+          }
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStateProperty.all(darkColorScheme.onPrimary),
+        side: BorderSide(
+          color: darkColorScheme.outline,
+          width: AppSpacing.borderWidthThick,
+        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedXs),
+      ),
+
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return darkColorScheme.primary;
+          }
+          return darkColorScheme.outline;
+        }),
+      ),
+    );
+  }
+}

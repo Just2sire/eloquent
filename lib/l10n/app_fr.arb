@@ -1,0 +1,221 @@
+{
+  "@@locale": "fr",
+
+  "appName": "Fianou",
+  "@appName": {
+    "description": "Nom de l'application"
+  },
+
+  "@__sectionCommon": {
+    "description": "━━━ COMMON — Actions et messages génériques ━━━"
+  },
+  "commonOk": "OK",
+  "@commonOk": { "description": "Libellé du bouton de validation générique" },
+
+  "commonCancel": "Annuler",
+  "@commonCancel": { "description": "Libellé du bouton d'annulation" },
+
+  "commonConfirm": "Confirmer",
+  "@commonConfirm": { "description": "Libellé du bouton de confirmation" },
+
+  "commonRetry": "Réessayer",
+  "@commonRetry": { "description": "Libellé du bouton de nouvelle tentative" },
+
+  "commonSave": "Enregistrer",
+  "@commonSave": { "description": "Libellé du bouton de sauvegarde" },
+
+  "commonClose": "Fermer",
+  "@commonClose": { "description": "Libellé du bouton de fermeture" },
+
+  "commonNext": "Suivant",
+  "@commonNext": { "description": "Libellé du bouton de navigation vers l'étape suivante" },
+
+  "commonBack": "Retour",
+  "@commonBack": { "description": "Libellé du bouton de retour" },
+
+  "commonLoading": "Chargement…",
+  "@commonLoading": { "description": "Message affiché pendant le chargement" },
+
+  "commonError": "Une erreur est survenue",
+  "@commonError": { "description": "Message d'erreur générique" },
+
+  "commonNetworkError": "Connexion indisponible. Vérifie ta connexion internet.",
+  "@commonNetworkError": { "description": "Message d'erreur réseau" },
+
+  "commonOfflineBanner": "Hors-ligne — affichage des données en cache",
+  "@commonOfflineBanner": { "description": "Bandeau affiché en haut d'un écran quand l'appareil est hors-ligne" },
+
+  "commonOr": "Ou",
+  "@commonOr": { "description": "Séparateur générique entre deux options (ex: entre formulaire et OAuth)" },
+
+  "commonSeeMore": "Voir plus",
+  "@commonSeeMore": { "description": "Bouton générique affichant la liste complète (ex: tous les sujets du catalogue)" },
+
+  "commonInfo": "Info",
+  "@commonInfo": { "description": "Titre générique d'une carte d'information ou de rappel" },
+
+  "commonDateTime": "{date} à {time}",
+  "@commonDateTime": {
+    "description": "Assemblage d'une date et d'une heure déjà formatées (ex: carte d'historique)",
+    "placeholders": {
+      "date": { "type": "String", "example": "10 sept. 2026" },
+      "time": { "type": "String", "example": "14:32" }
+    }
+  },
+
+  "@__sectionOnboarding": {
+    "description": "━━━ ONBOARDING — 3 slides de présentation + navigation ━━━"
+  },
+  "onboardingSkip": "Passer",
+  "@onboardingSkip": { "description": "Bouton pour ignorer l'onboarding" },
+
+  "onboardingSkipTooltip": "Ignorer l'introduction",
+  "@onboardingSkipTooltip": { "description": "Tooltip / libellé d'accessibilité du bouton Passer" },
+
+  "onboardingNextTooltip": "Aller à l'étape suivante",
+  "@onboardingNextTooltip": { "description": "Tooltip / libellé d'accessibilité du bouton Suivant" },
+
+  "onboardingFinishTooltip": "Terminer et commencer",
+  "@onboardingFinishTooltip": { "description": "Tooltip / libellé d'accessibilité du bouton Commencer (dernier slide)" },
+
+  "onboardingGetStarted": "Commencer",
+  "@onboardingGetStarted": { "description": "Bouton de fin d'onboarding (dernier slide)" },
+
+  "onboardingTitle1": "Photographie ton cours",
+  "@onboardingTitle1": { "description": "Titre du slide 1 — importer n'importe quel document" },
+
+  "onboardingDescription1": "Prends ton cahier en photo ou importe ton PDF. Fianou en extrait le texte, même sans internet.",
+  "@onboardingDescription1": { "description": "Description du slide 1 — acquisition du document et extraction du texte" },
+
+  "onboardingTitle2": "Comprends vraiment",
+  "@onboardingTitle2": { "description": "Titre du slide 2 — résumé, flashcards et quiz personnalisés" },
+
+  "onboardingDescription2": "Un résumé structuré, des flashcards et un quiz générés à partir de ton propre document — pas d'un contenu tout fait.",
+  "@onboardingDescription2": { "description": "Description du slide 2 — résumé, flashcards et quiz générés depuis le document de l'élève" },
+
+  "onboardingTitle3": "Progresse à ton rythme",
+  "@onboardingTitle3": { "description": "Titre du slide 3 — fonctionnement hors-ligne" },
+
+  "onboardingDescription3": "Une fois le modèle téléchargé, Fianou fonctionne sans internet. Tu révises où tu veux, quand tu veux.",
+  "@onboardingDescription3": { "description": "Description du slide 3 — fonctionnement hors-ligne après téléchargement du modèle" },
+
+  "onboardingProgressLabel": "Étape {current} sur {total}",
+  "@onboardingProgressLabel": {
+    "description": "Libellé d'accessibilité de l'indicateur de progression de l'onboarding",
+    "placeholders": {
+      "current": { "type": "int", "example": "1" },
+      "total": { "type": "int", "example": "3" }
+    }
+  },
+
+  "onboardingNotificationTitle": "Bienvenue sur {appName}",
+  "@onboardingNotificationTitle": {
+    "description": "Titre de la notification affichée à la fin de l'onboarding",
+    "placeholders": {
+      "appName": { "type": "String", "example": "Fianou" }
+    }
+  },
+
+  "onboardingNotificationBody": "Ton premier résumé t'attend — importe un document pour commencer.",
+  "@onboardingNotificationBody": { "description": "Corps de la notification de fin d'onboarding" },
+
+  "@__sectionOnboardingModel": {
+    "description": "━━━ ONBOARDING MODEL — Téléchargement du modèle IA local ━━━"
+  },
+  "splashTagline": "Ton assistant de révision IA",
+  "@splashTagline": { "description": "Accroche affichée sur l'écran de démarrage" },
+
+  "modelDownloadTitle": "Modèle IA local",
+  "@modelDownloadTitle": { "description": "Titre de l'écran de téléchargement du modèle IA" },
+
+  "modelDownloadSubtitle": "Le modèle fonctionne sur ton téléphone, même sans internet.",
+  "@modelDownloadSubtitle": { "description": "Sous-titre de l'écran de téléchargement du modèle IA" },
+
+  "modelDownloadSizeLabel": "Taille : {size}",
+  "@modelDownloadSizeLabel": {
+    "description": "Taille du modèle IA, formatée (ex: 600 Mo)",
+    "placeholders": {
+      "size": { "type": "String", "example": "600 Mo" }
+    }
+  },
+
+  "modelDownloadSizeMegabytes": "{size} Mo",
+  "@modelDownloadSizeMegabytes": {
+    "description": "Taille du modèle IA exprimée en mégaoctets",
+    "placeholders": {
+      "size": { "type": "String", "example": "600" }
+    }
+  },
+
+  "modelDownloadSizeGigabytes": "{size} Go",
+  "@modelDownloadSizeGigabytes": {
+    "description": "Taille du modèle IA exprimée en gigaoctets",
+    "placeholders": {
+      "size": { "type": "String", "example": "1.2" }
+    }
+  },
+
+  "modelDownloadAction": "Télécharger",
+  "@modelDownloadAction": { "description": "Bouton de lancement du téléchargement du modèle IA" },
+
+  "modelDownloadResumeAction": "Reprendre",
+  "@modelDownloadResumeAction": { "description": "Bouton de reprise d'un téléchargement interrompu" },
+
+  "modelDownloadPauseAction": "Pause",
+  "@modelDownloadPauseAction": { "description": "Bouton d'interruption du téléchargement du modèle IA" },
+
+  "modelDownloadProgressLabel": "{percent} % téléchargé",
+  "@modelDownloadProgressLabel": {
+    "description": "Avancement du téléchargement du modèle IA",
+    "placeholders": {
+      "percent": { "type": "int", "example": "42" }
+    }
+  },
+
+  "modelDownloadReadyTitle": "Modèle prêt",
+  "@modelDownloadReadyTitle": { "description": "Titre affiché quand le modèle IA est entièrement téléchargé" },
+
+  "modelDownloadReadySubtitle": "Tu peux réviser hors-ligne dès maintenant.",
+  "@modelDownloadReadySubtitle": { "description": "Sous-titre affiché quand le modèle IA est prêt" },
+
+  "modelDownloadErrorTitle": "Le téléchargement a échoué",
+  "@modelDownloadErrorTitle": { "description": "Titre affiché quand le téléchargement du modèle IA échoue" },
+
+  "modelDownloadSkipAction": "Plus tard",
+  "@modelDownloadSkipAction": { "description": "Bouton pour reporter le téléchargement du modèle IA" },
+
+  "modelDownloadContinueAction": "Continuer",
+  "@modelDownloadContinueAction": { "description": "Bouton de validation de l'écran de téléchargement du modèle IA" },
+
+  "modelDownloadStorageHint": "Le modèle occupe de l'espace sur ton téléphone. Vérifie qu'il te reste de la place.",
+  "@modelDownloadStorageHint": { "description": "Avertissement sur l'espace de stockage nécessaire au modèle IA" },
+
+  "modelDownloadDeleteAction": "Supprimer le modèle",
+  "@modelDownloadDeleteAction": { "description": "Bouton de suppression du modèle IA téléchargé" },
+
+  "modelDownloadOfflineNotice": "Sans le modèle, Fianou fonctionnera en mode connecté.",
+  "@modelDownloadOfflineNotice": { "description": "Rappel que l'application reste utilisable sans le modèle IA" },
+
+  "@__sectionRouting": {
+    "description": "━━━ ROUTING — Erreurs et écrans génériques ━━━"
+  },
+  "routerErrorTitle": "Cet écran n'existe pas encore.",
+  "@routerErrorTitle": { "description": "Titre de la page d'erreur de routing" },
+
+  "routerErrorAppBarTitle": "Erreur de navigation",
+  "@routerErrorAppBarTitle": { "description": "Titre de la barre d'application de la page d'erreur de routing" },
+
+  "routerErrorSubtitle": "Reviens plus tard, ou reprends depuis l'accueil.",
+  "@routerErrorSubtitle": { "description": "Sous-titre de la page d'erreur de routing" },
+
+  "routerSoon": "{title} — bientôt.",
+  "@routerSoon": {
+    "description": "Libellé générique pour un écran bientôt disponible",
+    "placeholders": {
+      "title": { "type": "String", "example": "Catalogue" }
+    }
+  },
+
+  "routerComingSoon": "Écran en cours de développement",
+  "@routerComingSoon": { "description": "Badge affiché sur les écrans placeholder non encore implémentés" }
+}

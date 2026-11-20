@@ -1,0 +1,83 @@
+name: eloquent
+description: "A new Flutter project."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  #  UI
+  material_ui: ^1.1.0
+  lucide_icons_flutter: ^4.0.0
+  #  Internationalization
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+  #  Routing
+  go_router: ^18.1.4
+  #  Riverpod
+  flutter_riverpod: ^3.4.3
+  riverpod_annotation: ^4.0.7
+  #  Storage
+  shared_preferences: ^2.5.6
+  #  Deep Linking
+  app_links: ^7.2.2
+  #  Local Notification
+  flutter_local_notifications: ^22.3.2
+  flutter_timezone: ^5.1.1
+  timezone: ^0.11.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  riverpod_generator: ^4.0.9
+  build_runner: ^2.16.2
+
+# The following section is specific to Flutter packages.
+flutter:
+  generate: true
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - assets/fonts/
+    - assets/fonts/Poppins/
+    - assets/fonts/PlusJakartaSans/
+    - assets/fonts/OpenDyslexic/
+    - assets/images/
+
+  fonts:
+    # ── Poppins — Display & Headings ──────────────────────────────
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins/Poppins-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Poppins/Poppins-ExtraBold.ttf
+          weight: 800
+
+    # ── Plus Jakarta Sans — Body & UI ─────────────────────────────
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+
+    # ── OpenDyslexic — Accessibilité ──────────────────────────────
+    - family: OpenDyslexic
+      fonts:
+        - asset: assets/fonts/OpenDyslexic/OpenDyslexic-Regular.otf
+          weight: 400
+        - asset: assets/fonts/OpenDyslexic/OpenDyslexic-Bold.otf
+          weight: 700
+
+flutter_intl:
+  enabled: false

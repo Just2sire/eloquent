@@ -1,0 +1,196 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Fianou';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonNext => 'Next';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonLoading => 'Loading…';
+
+  @override
+  String get commonError => 'Something went wrong';
+
+  @override
+  String get commonNetworkError => 'No connection. Check your internet.';
+
+  @override
+  String get commonOfflineBanner => 'Offline — showing cached data';
+
+  @override
+  String get commonOr => 'Or';
+
+  @override
+  String get commonSeeMore => 'See more';
+
+  @override
+  String get commonInfo => 'Info';
+
+  @override
+  String commonDateTime(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingSkipTooltip => 'Skip the introduction';
+
+  @override
+  String get onboardingNextTooltip => 'Go to next step';
+
+  @override
+  String get onboardingFinishTooltip => 'Finish and get started';
+
+  @override
+  String get onboardingGetStarted => 'Get started';
+
+  @override
+  String get onboardingTitle1 => 'Photograph your lesson';
+
+  @override
+  String get onboardingDescription1 =>
+      'Snap a photo of your notebook or import your PDF. Fianou extracts the text, even without internet.';
+
+  @override
+  String get onboardingTitle2 => 'Actually understand it';
+
+  @override
+  String get onboardingDescription2 =>
+      'A structured summary, flashcards and a quiz generated from your own document — not from pre-made content.';
+
+  @override
+  String get onboardingTitle3 => 'Progress at your own pace';
+
+  @override
+  String get onboardingDescription3 =>
+      'Once the model is downloaded, Fianou works without internet. Revise wherever you are, whenever you want.';
+
+  @override
+  String onboardingProgressLabel(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String onboardingNotificationTitle(String appName) {
+    return 'Welcome to $appName';
+  }
+
+  @override
+  String get onboardingNotificationBody =>
+      'Your first summary is waiting — import a document to get started.';
+
+  @override
+  String get splashTagline => 'Your AI revision assistant';
+
+  @override
+  String get modelDownloadTitle => 'Local AI model';
+
+  @override
+  String get modelDownloadSubtitle =>
+      'The model runs on your phone, even without internet.';
+
+  @override
+  String modelDownloadSizeLabel(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String modelDownloadSizeMegabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String modelDownloadSizeGigabytes(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String get modelDownloadAction => 'Download';
+
+  @override
+  String get modelDownloadResumeAction => 'Resume';
+
+  @override
+  String get modelDownloadPauseAction => 'Pause';
+
+  @override
+  String modelDownloadProgressLabel(int percent) {
+    return '$percent% downloaded';
+  }
+
+  @override
+  String get modelDownloadReadyTitle => 'Model ready';
+
+  @override
+  String get modelDownloadReadySubtitle => 'You can revise offline right now.';
+
+  @override
+  String get modelDownloadErrorTitle => 'The download failed';
+
+  @override
+  String get modelDownloadSkipAction => 'Later';
+
+  @override
+  String get modelDownloadContinueAction => 'Continue';
+
+  @override
+  String get modelDownloadStorageHint =>
+      'The model takes up space on your phone. Make sure you have room left.';
+
+  @override
+  String get modelDownloadDeleteAction => 'Delete the model';
+
+  @override
+  String get modelDownloadOfflineNotice =>
+      'Without the model, Fianou will run in connected mode.';
+
+  @override
+  String get routerErrorTitle => 'This screen does not exist yet.';
+
+  @override
+  String get routerErrorAppBarTitle => 'Navigation error';
+
+  @override
+  String get routerErrorSubtitle => 'Come back later, or return to home.';
+
+  @override
+  String routerSoon(String title) {
+    return '$title — coming soon.';
+  }
+
+  @override
+  String get routerComingSoon => 'Screen under development';
+}
