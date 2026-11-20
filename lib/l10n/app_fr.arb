@@ -1,7 +1,7 @@
 {
   "@@locale": "fr",
 
-  "appName": "Fianou",
+  "appName": "Eloquent",
   "@appName": {
     "description": "Nom de l'application"
   },
@@ -84,7 +84,7 @@
   "onboardingTitle1": "Photographie ton cours",
   "@onboardingTitle1": { "description": "Titre du slide 1 — importer n'importe quel document" },
 
-  "onboardingDescription1": "Prends ton cahier en photo ou importe ton PDF. Fianou en extrait le texte, même sans internet.",
+  "onboardingDescription1": "Prends ton cahier en photo ou importe ton PDF. Eloquent en extrait le texte, même sans internet.",
   "@onboardingDescription1": { "description": "Description du slide 1 — acquisition du document et extraction du texte" },
 
   "onboardingTitle2": "Comprends vraiment",
@@ -96,7 +96,7 @@
   "onboardingTitle3": "Progresse à ton rythme",
   "@onboardingTitle3": { "description": "Titre du slide 3 — fonctionnement hors-ligne" },
 
-  "onboardingDescription3": "Une fois le modèle téléchargé, Fianou fonctionne sans internet. Tu révises où tu veux, quand tu veux.",
+  "onboardingDescription3": "Une fois le modèle téléchargé, Eloquent fonctionne sans internet. Tu révises où tu veux, quand tu veux.",
   "@onboardingDescription3": { "description": "Description du slide 3 — fonctionnement hors-ligne après téléchargement du modèle" },
 
   "onboardingProgressLabel": "Étape {current} sur {total}",
@@ -112,7 +112,7 @@
   "@onboardingNotificationTitle": {
     "description": "Titre de la notification affichée à la fin de l'onboarding",
     "placeholders": {
-      "appName": { "type": "String", "example": "Fianou" }
+      "appName": { "type": "String", "example": "Eloquent" }
     }
   },
 
@@ -193,7 +193,7 @@
   "modelDownloadDeleteAction": "Supprimer le modèle",
   "@modelDownloadDeleteAction": { "description": "Bouton de suppression du modèle IA téléchargé" },
 
-  "modelDownloadOfflineNotice": "Sans le modèle, Fianou fonctionnera en mode connecté.",
+  "modelDownloadOfflineNotice": "Sans le modèle, Eloquent fonctionnera en mode connecté.",
   "@modelDownloadOfflineNotice": { "description": "Rappel que l'application reste utilisable sans le modèle IA" },
 
   "@__sectionRouting": {

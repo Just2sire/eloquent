@@ -10,7 +10,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appName => 'Fianou';
+  String get appName => 'Eloquent';
 
   @override
   String get commonOk => 'OK';
@@ -84,7 +84,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingDescription1 =>
-      'Prends ton cahier en photo ou importe ton PDF. Fianou en extrait le texte, même sans internet.';
+      'Prends ton cahier en photo ou importe ton PDF. Eloquent en extrait le texte, même sans internet.';
 
   @override
   String get onboardingTitle2 => 'Comprends vraiment';
@@ -98,7 +98,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingDescription3 =>
-      'Une fois le modèle téléchargé, Fianou fonctionne sans internet. Tu révises où tu veux, quand tu veux.';
+      'Une fois le modèle téléchargé, Eloquent fonctionne sans internet. Tu révises où tu veux, quand tu veux.';
 
   @override
   String onboardingProgressLabel(int current, int total) {
@@ -178,7 +178,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get modelDownloadOfflineNotice =>
-      'Sans le modèle, Fianou fonctionnera en mode connecté.';
+      'Sans le modèle, Eloquent fonctionnera en mode connecté.';
 
   @override
   String get routerErrorTitle => 'Cet écran n\'existe pas encore.';

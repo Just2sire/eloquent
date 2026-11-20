@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -103,7 +101,7 @@ abstract class AppLocalizations {
   /// Nom de l'application
   ///
   /// In fr, this message translates to:
-  /// **'Fianou'**
+  /// **'Eloquent'**
   String get appName;
 
   /// Libellé du bouton de validation générique
@@ -241,7 +239,7 @@ abstract class AppLocalizations {
   /// Description du slide 1 — acquisition du document et extraction du texte
   ///
   /// In fr, this message translates to:
-  /// **'Prends ton cahier en photo ou importe ton PDF. Fianou en extrait le texte, même sans internet.'**
+  /// **'Prends ton cahier en photo ou importe ton PDF. Eloquent en extrait le texte, même sans internet.'**
   String get onboardingDescription1;
 
   /// Titre du slide 2 — résumé, flashcards et quiz personnalisés
@@ -265,7 +263,7 @@ abstract class AppLocalizations {
   /// Description du slide 3 — fonctionnement hors-ligne après téléchargement du modèle
   ///
   /// In fr, this message translates to:
-  /// **'Une fois le modèle téléchargé, Fianou fonctionne sans internet. Tu révises où tu veux, quand tu veux.'**
+  /// **'Une fois le modèle téléchargé, Eloquent fonctionne sans internet. Tu révises où tu veux, quand tu veux.'**
   String get onboardingDescription3;
 
   /// Libellé d'accessibilité de l'indicateur de progression de l'onboarding
@@ -391,7 +389,7 @@ abstract class AppLocalizations {
   /// Rappel que l'application reste utilisable sans le modèle IA
   ///
   /// In fr, this message translates to:
-  /// **'Sans le modèle, Fianou fonctionnera en mode connecté.'**
+  /// **'Sans le modèle, Eloquent fonctionnera en mode connecté.'**
   String get modelDownloadOfflineNotice;
 
   /// Titre de la page d'erreur de routing
