@@ -22,6 +22,9 @@ enum StorageKey {
   /// Vrai une fois l'accueil terminé — ne plus le proposer.
   onboardingCompleted(secure: false),
 
+  /// Réglages de l'application, sérialisés en JSON.
+  appSettingsJson(secure: false),
+
   /// Profil de l'élève, sérialisé en JSON.
   userProfileJson(secure: false),
 

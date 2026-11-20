@@ -1,0 +1,47 @@
+import "../../../ai/domain/enums/index.dart";
+import "../../../dictation/domain/enums/index.dart";
+
+/// Réglages persistants de l'application.
+class AppSettings {
+  const AppSettings({
+    this.tier = DeviceTier.tier1,
+    this.asrLanguage = DictationLanguage.fr,
+    this.autoClean = true,
+    this.inactivityUnloadMinutes = 5,
+    this.cloudModeEnabled = false,
+    this.geminiApiKey,
+    this.isFirstLaunch = true,
+  });
+
+  final DeviceTier tier;
+  final DictationLanguage asrLanguage;
+  final bool autoClean;
+  final int inactivityUnloadMinutes;
+  final bool cloudModeEnabled;
+
+  /// Clé API du mode cloud (Phase 2), jamais écrite en clair sur le disque.
+  final String? geminiApiKey;
+
+  final bool isFirstLaunch;
+
+  AppSettings copyWith({
+    DeviceTier? tier,
+    DictationLanguage? asrLanguage,
+    bool? autoClean,
+    int? inactivityUnloadMinutes,
+    bool? cloudModeEnabled,
+    String? geminiApiKey,
+    bool? isFirstLaunch,
+  }) {
+    return AppSettings(
+      tier: tier ?? this.tier,
+      asrLanguage: asrLanguage ?? this.asrLanguage,
+      autoClean: autoClean ?? this.autoClean,
+      inactivityUnloadMinutes:
+          inactivityUnloadMinutes ?? this.inactivityUnloadMinutes,
+      cloudModeEnabled: cloudModeEnabled ?? this.cloudModeEnabled,
+      geminiApiKey: geminiApiKey ?? this.geminiApiKey,
+      isFirstLaunch: isFirstLaunch ?? this.isFirstLaunch,
+    );
+  }
+}
