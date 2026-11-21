@@ -17,6 +17,11 @@ class ModelDownloadError extends AppError {
   final Object? cause;
 }
 
+/// Téléchargement interrompu par l'utilisateur.
+class ModelDownloadCancelledError extends AppError {
+  const ModelDownloadCancelledError() : super("Model download cancelled");
+}
+
 /// Le fichier téléchargé ne correspond pas au checksum attendu.
 class ModelChecksumError extends AppError {
   const ModelChecksumError(String modelId)
