@@ -1,3 +1,4 @@
+export "device_capability_probe.dart";
 export "dio_model_downloader.dart";
 export "local_model_manager_data_source.dart";
 export "model_downloader.dart";
