@@ -45,7 +45,7 @@ class NotificationService {
     final plugin = FlutterLocalNotificationsPlugin();
 
     const androidSettings = AndroidInitializationSettings(
-      "@mipmap/ic_launcher",
+      "notification_icon",
     );
 
     // Les permissions iOS sont demandées explicitement via requestPermission()
@@ -223,7 +223,7 @@ class NotificationService {
         _channelNameFor(channelId),
         importance: _importanceFor(channelId),
         priority: Priority.high,
-        icon: "@mipmap/ic_launcher",
+        icon: "notification_icon",
         color: AppColors.primary,
       ),
       iOS: const DarwinNotificationDetails(),
