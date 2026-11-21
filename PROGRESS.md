@@ -26,7 +26,7 @@
 | Build APK debug (arm64) | ✅ |
 | Hiérarchie d'erreurs `AppError` | ✅ |
 | **Fondations IA (entités, contrats, catalogue de modèles)** | ✅ **terminé cette session** |
-| Couche IA (ASR, LLM, ModelManager, downloads) | 🟡 stockage + téléchargement (Sprint 1.2) |
+| Couche IA (ASR, LLM, ModelManager, downloads) | 🟡 repository des modèles (Sprint 1.2) |
 | Écrans réels (dictée, historique, dictionnaire, réglages) | ⬜ Sprints 1.3 → 1.6 |
 
 ---
@@ -49,7 +49,7 @@
 | `dictation` | ⬜ datasources ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) | 🟡 sélection des modèles |
 | `history` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `dictionary` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
-| `ai` | 🟡 contrats + stockage + téléchargement | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels`, `modelManagerDataSource`, `modelDownloader` |
+| `ai` | ✅ contrats + stockage + téléchargement + repository | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels`, `modelManagerDataSource`, `modelDownloader`, `aiModelRepository` |
 | `onboarding` | ⬜ | ⬜ | ⬜ |
 | `settings` | ✅ datasource préférences + repository | ✅ entité + repository abstrait | ✅ providers |
 
@@ -369,6 +369,30 @@ aucun réseau) — écriture et empreinte, fichier complet ignoré, reprise `Ran
 serveur ignorant la reprise, empreinte non conforme, empreinte ou URL absente,
 progression finale, erreur HTTP, annulation.
 
+### 3.12 Repository des modèles (branche `feature/ai-model-repository`)
+
+`AiModelRepositoryImpl` relie le stockage local et le téléchargement :
+
+- `statusOf` ne lit que la présence et la taille (`isDownloaded`) : hacher un
+  bundle de 977 Mo à chaque affichage serait prohibitif, la vérification a lieu
+  à l'installation ;
+- `prepare` émet `ModelReady` sans rien télécharger si le modèle est déjà là,
+  sinon `ModelDownloading` (progression) puis `ModelReady` après validation de
+  l'empreinte, ou `ModelError` ;
+- une annulation (`ModelDownloadCancelledError`) ramène à `ModelNotDownloaded`,
+  pas à une erreur : l'utilisateur a interrompu, ce n'est pas un échec ;
+- deux `prepare` simultanés pour le même modèle sont sérialisés par un chaînage
+  de `Future` : le second attend la fin du premier et trouve le modèle installé,
+  au lieu de télécharger deux fois le même gigabyte ;
+- `deleteModel` annule d'abord un téléchargement en cours, puis supprime.
+
+`aiModelRepositoryProvider` assemble les deux datasources.
+
+Tests : `ai_model_repository_impl_test.dart` (10 cas avec des doubles en
+mémoire) — statut présent / absent, pas de téléchargement si installé,
+progression, empreinte invalide, échec réseau, annulation, préparation
+concurrente, suppression, annulation avant suppression.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -376,7 +400,7 @@ progression finale, erreur HTTP, annulation.
 1. **Sprint 1.2 — couche IA et modèles** (en cours)
    - [x] `crypto` + `LocalModelManagerDataSource` (chemins, tailles, SHA-256)
    - [x] `DioModelDownloader` : reprise `.part` / `Range`, vérification finale
-   - [ ] `AiModelRepositoryImpl` + `aiModelRepositoryProvider`
+   - [x] `AiModelRepositoryImpl` + `aiModelRepositoryProvider`
    - [ ] `DeviceCapabilityProbe` (seuils du POC) et `onboarding_providers.dart`
    - [ ] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`,
      `device_info_plus`
@@ -420,6 +444,11 @@ progression finale, erreur HTTP, annulation.
 - **Téléchargement vérifié** : un fichier sans empreinte SHA-256 ou sans URL est
   refusé, et le `.part` n'est renommé qu'après validation ; l'annulation produit
   une `ModelDownloadCancelledError`, distincte d'un échec réseau.
+- **Statut sans hachage** : `statusOf` ne vérifie que présence et taille ; le
+  SHA-256 n'est recalculé qu'à l'installation (`prepare`), sinon chaque
+  affichage hacherait près d'un gigabyte.
+- **Préparation sérialisée** : deux `prepare` simultanés pour un même modèle
+  s'enchaînent, le second trouve le modèle installé par le premier.
 
 ### Points restants
 
