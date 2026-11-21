@@ -46,10 +46,10 @@
 
 | Feature | `data` | `domain` | `presentation` |
 |---------|--------|----------|----------------|
-| `dictation` | ⬜ datasources ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) | ⬜ |
+| `dictation` | ⬜ datasources ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) | 🟡 sélection des modèles |
 | `history` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `dictionary` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
-| `ai` | ✅ contrats datasources | ✅ entités + repository abstrait + catalogue | ⬜ |
+| `ai` | ✅ contrats datasources | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels` |
 | `onboarding` | ⬜ | ⬜ | ⬜ |
 | `settings` | ✅ datasource préférences + repository | ✅ entité + repository abstrait | ✅ providers |
 
@@ -94,10 +94,10 @@
 - [x] `shared/presentation/providers/isar_provider.dart`
 - [x] `history/presentation/providers/history_providers.dart`
 - [x] `dictionary/presentation/providers/dict_providers.dart`
-- [ ] `dictation/presentation/providers/dictation_providers.dart`
+- [x] `dictation/presentation/providers/dictation_providers.dart`
 - [x] `settings/presentation/providers/settings_providers.dart`
-- [ ] `onboarding/presentation/providers/onboarding_providers.dart`
-- [ ] `ai/presentation/providers/` (si nécessaire)
+- [ ] `onboarding/presentation/providers/onboarding_providers.dart` (reporté : dépend de `AiModelRepository`)
+- [x] `ai/presentation/providers/` (`tierModels`)
 
 ### 2.8 Erreurs, routing, démarrage
 
@@ -256,13 +256,43 @@ Tests ajoutés : `test/core/constants/model_catalog_test.dart` (identifiant uniq
 par modèle, ASR + LLM dans chaque palier, respect de `minTier`, embedding hors
 paliers, langue déclarée sur chaque modèle ASR).
 
+### 3.8 Providers de sélection de modèles (branche `chore/sprint-1-1-providers`)
+
+| Fichier | Rôle |
+|---------|------|
+| `ai/presentation/providers/ai_model_providers.dart` | `tierModels(tier)` : liste de téléchargement d'un palier |
+| `dictation/presentation/providers/dictation_providers.dart` | `asrModel(tier, langue)` et `llmModel(tier)` : modèles retenus pour la dictée |
+
+Comportement notable :
+
+- les trois providers sont des **familles** qui reçoivent le palier (et la
+  langue) en paramètre : ils ne lisent ni `settingsProvider`, ni la
+  `presentation/` d'une autre feature ;
+- `asrModel` retourne `null` quand le catalogue n'a pas la langue demandée
+  (seul `fr` est proposé aujourd'hui) ;
+- `llmModel` retourne le premier modèle `llm` du palier : `kQwen3Int4` en
+  Tier 1, `kQwen25Int8` en Tier 2 et 3.
+
+Pas d'`onboarding_providers.dart` : son contenu naturel (« quels modèles
+manquent ? ») exige `AiModelRepository`. Sans lui, le provider ne ferait que
+relayer `AppSettings.isFirstLaunch` ou `kTierModels` — du code mort. Il arrive
+avec le Sprint 1.2.
+
+Tests ajoutés :
+
+- `test/features/ai/presentation/providers/ai_model_providers_test.dart`
+  (liste du palier, aucun palier vide) ;
+- `test/features/dictation/presentation/providers/dictation_providers_test.dart`
+  (langue, palier, langue absente, nettoyage par palier).
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
 
 1. **Terminer le Sprint 1.1**
-   - squelettes `dictation_providers.dart`, `onboarding_providers.dart`
    - lancer l'app vide sur le device et vérifier le démarrage Isar
+   - trancher l'accès aux réglages depuis les pages des autres features
+     (voir « Points restants »)
 2. **Sprint 1.2 — couche native + ModelManager**
    - ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`,
      `crypto`, `device_info_plus`
@@ -303,6 +333,7 @@ paliers, langue déclarée sur chaque modèle ASR).
 | Dépendances IA | `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`, `crypto`, `device_info_plus`, `record`, `permission_handler` ne sont pas encore dans `pubspec.yaml`. |
 | Tests Isar réels | Les mappers sont testés ; les tests CRUD sur une base Isar en mémoire restent à ajouter (binaire natif requis). |
 | Catalogue incomplet | `sha256` vaut `null` pour les 6 modèles et `downloadUrl` est vide pour les deux LLM `.litertlm` : à renseigner avant tout téléchargement réel. |
+| Accès aux réglages | `currentSettingsProvider` vit dans `settings/presentation`, or AGENTS.md §4.5 interdit à une feature d'importer la `presentation/` d'une autre. Les pages devront recevoir `tier` et `langue` en paramètre, ou la règle devra prévoir une exception pour `settings`. À trancher avant d'écrire les écrans. |
 | l10n | 2 infos de dépréciation Flutter subsistent dans les fichiers générés ; elles ne bloquent pas le build. |
 
 ---
