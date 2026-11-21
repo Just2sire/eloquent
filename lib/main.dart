@@ -1,8 +1,11 @@
+import "dart:io";
+
 import "package:flutter_local_notifications/flutter_local_notifications.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_timezone/flutter_timezone.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
+import "package:path_provider/path_provider.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "package:timezone/data/latest_all.dart" as tz;
 import "package:timezone/timezone.dart" as tz;
@@ -10,6 +13,7 @@ import "package:timezone/timezone.dart" as tz;
 import "app.dart";
 import "core/configs/index.dart";
 import "core/routing/app_navigator_key.dart";
+import "features/ai/presentation/providers/index.dart";
 import "shared/data/services/notification_service.dart";
 import "shared/data/sources/isar_database.dart";
 import "shared/presentation/providers/isar_provider.dart";
@@ -44,6 +48,16 @@ void main() async {
   final isar = await openIsarDatabase();
   Log.i("Isar initialisé");
 
+  // Les modèles vivent dans le dossier de support privé : ils survivent aux
+  // mises à jour et disparaissent à la désinstallation. Le POC utilisait le
+  // stockage externe pour pousser les fichiers par ADB, ce qui n'a pas sa
+  // place dans l'app distribuée.
+  final modelsRoot = Directory(
+    "${(await getApplicationSupportDirectory()).path}/models",
+  );
+  await modelsRoot.create(recursive: true);
+  Log.i("Racine des modèles : ${modelsRoot.path}");
+
   // Timezone — requis pour zonedSchedule (notifications planifiées)
   tz.initializeTimeZones();
   final timezoneInfo = await FlutterTimezone.getLocalTimezone();
@@ -61,6 +75,7 @@ void main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         isarProvider.overrideWithValue(isar),
+        modelsRootProvider.overrideWithValue(modelsRoot),
         flutterLocalNotificationsPluginProvider.overrideWithValue(
           notificationPlugin,
         ),
