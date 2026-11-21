@@ -20,7 +20,7 @@ void main() {
       expect(model?.id, kZipformerFr.id);
     });
 
-    test("suit le palier pour une même langue", () {
+    test("retombe sur le modèle Tier 1 quand le palier n'en a pas", () {
       // Arrange
       final container = ProviderContainer.test();
 
@@ -30,7 +30,7 @@ void main() {
       );
 
       // Assert
-      expect(model?.id, kWhisperSmallFr.id);
+      expect(model?.id, kZipformerFr.id);
     });
 
     test("retourne null quand le catalogue ignore la langue", () {
@@ -59,7 +59,7 @@ void main() {
       expect(model?.id, kQwen3Int4.id);
     });
 
-    test("suit le palier pour le nettoyage", () {
+    test("retombe sur le LLM Tier 1 quand le palier n'en a pas", () {
       // Arrange
       final container = ProviderContainer.test();
 
@@ -67,7 +67,7 @@ void main() {
       final model = container.read(llmModelProvider(DeviceTier.tier3));
 
       // Assert
-      expect(model?.id, kQwen25Int8.id);
+      expect(model?.id, kQwen3Int4.id);
     });
   });
 }

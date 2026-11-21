@@ -3,6 +3,16 @@ import "package:eloquent/features/ai/domain/entities/index.dart";
 import "package:eloquent/features/ai/domain/enums/index.dart";
 import "package:flutter_test/flutter_test.dart";
 
+/// Tous les modèles connus du catalogue, paliers et hors paliers.
+const _catalog = [
+  kZipformerFr,
+  kWhisperBaseFr,
+  kWhisperSmallFr,
+  kQwen3Int4,
+  kQwen25Int8,
+  kMiniLMEmbedding,
+];
+
 /// Tous les modèles proposés par au moins un palier.
 List<AiModelConfig> _tierModels() {
   return kTierModels.values.expand((models) => models).toList();
@@ -12,11 +22,10 @@ void main() {
   group("catalogue de modèles", () {
     test("chaque identifiant désigne une seule instance de modèle", () {
       // Arrange
-      final allModels = [..._tierModels(), kMiniLMEmbedding];
       final instancesById = <String, Set<AiModelConfig>>{};
 
       // Act
-      for (final model in allModels) {
+      for (final model in _catalog) {
         instancesById.putIfAbsent(model.id, () => {}).add(model);
       }
 
@@ -63,6 +72,28 @@ void main() {
           );
         }
       }
+    });
+
+    test("chaque modèle téléchargé déclare ses empreintes", () {
+      // Arrange
+      final tierModels = _tierModels();
+
+      // Act
+      final unverified = tierModels.where((model) => !model.isVerified);
+
+      // Assert
+      expect(unverified, isEmpty);
+    });
+
+    test("chaque fichier téléchargé a une adresse", () {
+      // Arrange
+      final files = _tierModels().expand((model) => model.files);
+
+      // Act
+      final withoutUrl = files.where((file) => file.url.isEmpty);
+
+      // Assert
+      expect(withoutUrl, isEmpty);
     });
 
     test("le modèle d'embedding n'est téléchargé avec aucun palier", () {
