@@ -23,6 +23,13 @@ class ModelChecksumError extends AppError {
     : super("Checksum mismatch: $modelId");
 }
 
+/// Échec de lecture ou de suppression d'un modèle installé.
+class ModelStorageError extends AppError {
+  const ModelStorageError(super.message, {this.cause});
+
+  final Object? cause;
+}
+
 /// Espace de stockage insuffisant pour l'opération demandée.
 class InsufficientStorageError extends AppError {
   const InsufficientStorageError(int requiredMb)
