@@ -1,8 +1,8 @@
 # PROGRESS — Eloquent
 
 > Dernière mise à jour : 21 novembre 2026  
-> Phase : **Phase 1 — MVP** · Sprint **1.1 — Initialisation projet & architecture**  
-> Statut : **en cours** — couche Isar, réglages, branding et fondations IA en place.
+> Phase : **Phase 1 — MVP** · Sprint **1.2 — couche IA et modèles**  
+> Statut : **en cours** — fondations IA et stockage local des modèles en place.
 
 ## Légende
 
@@ -26,7 +26,7 @@
 | Build APK debug (arm64) | ✅ |
 | Hiérarchie d'erreurs `AppError` | ✅ |
 | **Fondations IA (entités, contrats, catalogue de modèles)** | ✅ **terminé cette session** |
-| Couche IA (ASR, LLM, ModelManager, downloads) | ⬜ Sprint 1.2 |
+| Couche IA (ASR, LLM, ModelManager, downloads) | 🟡 stockage local des modèles (Sprint 1.2) |
 | Écrans réels (dictée, historique, dictionnaire, réglages) | ⬜ Sprints 1.3 → 1.6 |
 
 ---
@@ -49,7 +49,7 @@
 | `dictation` | ⬜ datasources ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) | 🟡 sélection des modèles |
 | `history` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `dictionary` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
-| `ai` | ✅ contrats datasources | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels` |
+| `ai` | 🟡 contrats + stockage local | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels`, `modelManagerDataSource` |
 | `onboarding` | ⬜ | ⬜ | ⬜ |
 | `settings` | ✅ datasource préférences + repository | ✅ entité + repository abstrait | ✅ providers |
 
@@ -315,20 +315,48 @@ Tests : `model_catalog_test.dart` gagne deux invariants — tout modèle téléc
 déclare ses empreintes, et chaque fichier téléchargé a une adresse. Les tests de
 `dictation_providers` vérifient la retombée sur Tier 1.
 
+### 3.10 Stockage local des modèles (branche `feature/model-manager`)
+
+`LocalModelManagerDataSource` implémente `ModelManagerDataSource` sur le disque :
+
+- chaque modèle occupe `<racine>/<config.id>/`, avec un fichier par entrée de
+  `config.files` ;
+- `getModelPath` renvoie le fichier pour un bundle unique (LLM LiteRT-LM) et le
+  dossier pour un modèle multi-fichiers (ASR Sherpa-ONNX) : les deux runtimes
+  n'attendent pas la même chose ;
+- `isDownloaded` compare la taille de chaque fichier, `verifyChecksum` recalcule
+  les SHA-256 via `crypto` ; un fichier sans empreinte est déclaré non vérifié ;
+- `deleteModel` supprime le dossier, sans erreur s'il est déjà absent ;
+- les échecs d'E/S remontent en `ModelStorageError`, nouvelle sous-classe
+  d'`AppError`.
+
+La racine est `<dossier de support privé>/models`, résolue dans `main()` et
+injectée via `modelsRootProvider.overrideWithValue(...)`, comme Isar :
+`getModelPath` est synchrone. Le POC utilisait le stockage externe pour pousser
+les fichiers par ADB ; l'app distribuée n'en a pas besoin et le dossier privé
+évite toute permission.
+
+`getAvailableStorageMb` renvoie `kUnknownAvailableStorageMb` (`-1`) : `dart:io`
+n'expose pas l'espace libre et aucun plugin de stockage n'est validé par
+`docs/specs-techniques.md`. Un TODO Phase 1 marque le canal natif `StatFs`.
+
+Tests : `local_model_manager_data_source_test.dart` (11 cas — chemins, présence,
+tailles, empreintes conforme / altérée / absente, suppression) et
+`model_storage_providers_test.dart` (racine injectée).
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
 
-1. **Terminer le Sprint 1.1**
-   - lancer l'app vide sur le device et vérifier le démarrage Isar
-   - trancher l'accès aux réglages depuis les pages des autres features
-     (voir « Points restants »)
-2. **Sprint 1.2 — couche native + ModelManager**
-   - ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`,
-     `crypto`, `device_info_plus`
-   - `minSdk 28` est déjà en place dans `android/app/build.gradle.kts`
-   - implémenter `SherpaAsrDataSource`, `EdgeAiLlmDataSource`, `ModelManagerImpl`
-3. **Sprint 1.3 → 1.6** : ASR temps réel, LLM + prompts, écrans historique /
+1. **Sprint 1.2 — couche IA et modèles** (en cours)
+   - [x] `crypto` + `LocalModelManagerDataSource` (chemins, tailles, SHA-256)
+   - [ ] `DioModelDownloader` : reprise `.part` / `Range`, vérification finale
+   - [ ] `AiModelRepositoryImpl` + `aiModelRepositoryProvider`
+   - [ ] `DeviceCapabilityProbe` (seuils du POC) et `onboarding_providers.dart`
+   - [ ] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`,
+     `device_info_plus`
+   - [ ] implémenter `SherpaAsrDataSource`, `EdgeAiLlmDataSource`
+2. **Sprint 1.3 → 1.6** : ASR temps réel, LLM + prompts, écrans historique /
    dictionnaire, réglages, release interne.
 
 ---
@@ -357,13 +385,21 @@ déclare ses empreintes, et chaque fichier téléchargé a une adresse. Les test
 - **Accès aux réglages** : `settings` est la configuration transversale ; toute
   feature peut lire `settingsProvider` / `currentSettingsProvider`, et `settings`
   n'importe jamais la `presentation/` d'une autre feature (§4.5).
+- **Racine des modèles** : `<dossier de support privé>/models`, résolue dans
+  `main()` et injectée via `modelsRootProvider` (comme Isar), car `getModelPath`
+  est synchrone.
+- **`getModelPath`** : fichier pour un bundle unique, dossier pour un modèle
+  multi-fichiers — le format attendu diffère entre LiteRT-LM et Sherpa-ONNX.
+- **Espace libre** : inconnu (`-1`) tant qu'aucun canal natif `StatFs` n'est écrit ;
+  les appelants doivent ignorer la vérification dans ce cas.
 
 ### Points restants
 
 | Sujet | Détail |
 |-------|--------|
 | `docs/` ignoré par Git | Le dossier `docs/` est exclu par `.gitignore`, donc les specs ne sont pas versionnées. |
-| Dépendances IA | `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`, `crypto`, `device_info_plus`, `record`, `permission_handler` ne sont pas encore dans `pubspec.yaml`. |
+| Dépendances IA | `crypto` est ajouté ; restent `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`, `device_info_plus`, `record`, `permission_handler`. |
+| Espace libre | `getAvailableStorageMb` renvoie `-1` : le canal natif `StatFs` reste à écrire (TODO Phase 1). |
 | Tests Isar réels | Les mappers sont testés ; les tests CRUD sur une base Isar en mémoire restent à ajouter (binaire natif requis). |
 | Catalogue incomplet | `kWhisperBaseFr` / `kWhisperSmallFr` sont des archives `.tar.bz2` sans empreinte (extraction à définir), `kQwen25Int8` n'a pas encore d'URL, `kMiniLMEmbedding` attend la Phase 2. Aucun n'est téléchargé au premier lancement. |
 | Accès aux réglages | Résolu : §4.5 autorise toute feature à lire les providers de `settings/presentation` (`settingsProvider`, `currentSettingsProvider`), qui reste la configuration transversale. |
