@@ -60,7 +60,7 @@ flutter test
 flutter test integration_test/
 
 # Génération de code (Riverpod + Isar)
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 
 # Régénérer les traductions après modification d'un .arb
 flutter gen-l10n
@@ -150,7 +150,7 @@ est plus lisible.
 les éditer à la main. Régénérer avec :
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 flutter gen-l10n
 ```
 
@@ -160,7 +160,7 @@ flutter gen-l10n
 2. L'ajouter au barrel `models/index.dart`.
 3. Enregistrer son `*Schema` dans `kIsarSchemas`
    (`lib/shared/data/sources/isar_database.dart`).
-4. Lancer `dart run build_runner build --delete-conflicting-outputs`.
+4. Lancer `dart run build_runner build`.
 5. Exposer le modèle via un datasource + repository, puis un provider Riverpod.
 
 La base est ouverte dans `main()` et injectée via `isarProvider` (surchargé dans
@@ -196,7 +196,7 @@ Les interfaces de datasources (`asr_data_source.dart`, `llm_data_source.dart`,
 - Les widgets ne font que `ref.watch()` et `ref.read()`. Ils n'appellent jamais un service
   directement.
 - `ref.watch` dans `build`, `ref.read` dans les callbacks.
-- Après ajout ou modification d'un provider : `dart run build_runner build --delete-conflicting-outputs`.
+- Après ajout ou modification d'un provider : `dart run build_runner build`.
 
 ### 4.3 Pas de logique dans les widgets
 
@@ -443,7 +443,7 @@ Les tests miroitent l'arborescence source sous `test/`. Pour
 |---|---|---|
 | Analyse statique | `flutter analyze` | Oui, avant chaque commit et avant chaque PR |
 | Tests | `flutter test` | Oui si `test/` contient des tests |
-| Régénérer les providers | `dart run build_runner build --delete-conflicting-outputs` | Après modification d'un `@riverpod` ou d'un modèle Isar |
+| Régénérer les providers | `dart run build_runner build` | Après modification d'un `@riverpod` ou d'un modèle Isar |
 | Régénérer l'i18n | `flutter gen-l10n` | Après modification d'un `.arb` |
 | Build Android | `flutter build apk --release --target-platform android-arm64` | Avant une release / après un changement natif |
 

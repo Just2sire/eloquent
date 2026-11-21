@@ -251,6 +251,8 @@ Tests ajoutés :
   `settingsProvider` (`AsyncNotifier`) et `currentSettingsProvider`.
 - **Clé API Gemini** : présente dans `AppSettings` mais jamais persistée en clair
   (coffre chiffré en Phase 2).
+- **Stockage local** : préférences partagées uniquement, clés `StorageKey` réduites
+  aux besoins réels ; le routage vers un coffre chiffré reviendra avec le mode cloud.
 
 ### Points restants
 
@@ -260,8 +262,6 @@ Tests ajoutés :
 | Dépendances IA | `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`, `crypto`, `device_info_plus`, `record`, `permission_handler` ne sont pas encore dans `pubspec.yaml`. |
 | Tests Isar réels | Les mappers sont testés ; les tests CRUD sur une base Isar en mémoire restent à ajouter (binaire natif requis). |
 | l10n | 2 infos de dépréciation Flutter subsistent dans les fichiers générés ; elles ne bloquent pas le build. |
-| `StorageKey` hérité | `accessToken`, `refreshToken`, `userProfileJson`, `syncManifestJson`… viennent du template Fianou et ne servent plus à rien : à supprimer après validation. |
-| Commande `build_runner` | `--delete-conflicting-outputs` est ignoré par build_runner 2.17 ; `dart run build_runner build` suffit. `AGENTS.md` sera corrigé dans un commit `docs`. |
 
 ---
 
