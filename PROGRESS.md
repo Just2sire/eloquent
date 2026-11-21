@@ -324,6 +324,9 @@ Tests ajoutés :
   le cycle `ai` ↔ `dictation`.
 - **Progression de téléchargement** : exposée en `Stream<AiModelStatus>` par
   `AiModelRepository`, jamais via un callback dans le domaine.
+- **Accès aux réglages** : `settings` est la configuration transversale ; toute
+  feature peut lire `settingsProvider` / `currentSettingsProvider`, et `settings`
+  n'importe jamais la `presentation/` d'une autre feature (§4.5).
 
 ### Points restants
 
@@ -333,7 +336,7 @@ Tests ajoutés :
 | Dépendances IA | `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`, `crypto`, `device_info_plus`, `record`, `permission_handler` ne sont pas encore dans `pubspec.yaml`. |
 | Tests Isar réels | Les mappers sont testés ; les tests CRUD sur une base Isar en mémoire restent à ajouter (binaire natif requis). |
 | Catalogue incomplet | `sha256` vaut `null` pour les 6 modèles et `downloadUrl` est vide pour les deux LLM `.litertlm` : à renseigner avant tout téléchargement réel. |
-| Accès aux réglages | `currentSettingsProvider` vit dans `settings/presentation`, or AGENTS.md §4.5 interdit à une feature d'importer la `presentation/` d'une autre. Les pages devront recevoir `tier` et `langue` en paramètre, ou la règle devra prévoir une exception pour `settings`. À trancher avant d'écrire les écrans. |
+| Accès aux réglages | Résolu : §4.5 autorise toute feature à lire les providers de `settings/presentation` (`settingsProvider`, `currentSettingsProvider`), qui reste la configuration transversale. |
 | l10n | 2 infos de dépréciation Flutter subsistent dans les fichiers générés ; elles ne bloquent pas le build. |
 
 ---
