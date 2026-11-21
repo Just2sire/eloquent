@@ -243,8 +243,8 @@ Comportement notable :
 - `AiModelConfig.language` porte un code ISO (`"fr"`) et non `DictationLanguage` :
   importer l'enum de `dictation` créerait une dépendance circulaire
   `ai` ↔ `dictation`, interdite par AGENTS.md §4.5 ;
-- `AiModelConfig.sha256` est nullable tant que l'empreinte officielle n'est pas
-  vérifiée ;
+- `AiModelFile.sha256` est nullable tant que l'empreinte officielle n'est pas
+  vérifiée (voir §3.9 pour le passage à un modèle multi-fichiers) ;
 - `AiModelRepository.prepare` retourne un `Stream<AiModelStatus>` : la progression
   réutilise la hiérarchie d'états au lieu de faire remonter un `ProgressCallback`
   (type de la couche `data`) jusqu'au domaine.
@@ -284,6 +284,36 @@ Tests ajoutés :
   (liste du palier, aucun palier vide) ;
 - `test/features/dictation/presentation/providers/dictation_providers_test.dart`
   (langue, palier, langue absente, nettoyage par palier).
+
+### 3.9 Catalogue aligné sur le POC 0.3 (branche `refactor/ai-model-files`)
+
+Le POC `proof_of_concept/poc_asr_llm` contient les URLs et empreintes réellement
+utilisées sur device. Il invalide deux hypothèses de la spec :
+
+- **un modèle ASR n'est pas une archive mais un dossier de fichiers** : le
+  Zipformer FR (Kroko 2025-08) se compose de `encoder.onnx`, `decoder.onnx`,
+  `joiner.onnx` et `tokens.txt`, avec quatre empreintes distinctes ;
+- **les URLs et empreintes des deux modèles retenus sont connues** : Zipformer
+  (`csukuangfj/sherpa-onnx-streaming-zipformer-fr-kroko-2025-08-06`, 68 Mo) et
+  Qwen3 1.7B INT4 (`litert-community/Qwen3-1.7B`, 977 184 032 octets).
+
+`AiModelConfig` porte donc une liste `files` de `AiModelFile` (nom, URL, taille,
+empreinte) au lieu d'un `downloadUrl` / `filename` / `sha256` uniques.
+`sizeBytes` devient la somme des fichiers et `isVerified` indique si toutes les
+empreintes sont connues.
+
+`kTierModels` ne liste que les modèles **vérifiés**, donc téléchargeables :
+Zipformer + Qwen3 sur les trois paliers. Whisper, Qwen 2.5 et MiniLM restent au
+catalogue mais ne sont pas téléchargés tant que `isVerified` est faux — les
+inclure aurait fait télécharger 148 Mo d'archive impossible à charger. Tier 2 et
+3 retombent sur la configuration Tier 1 en attendant un modèle plus large validé.
+
+Le POC confirme aussi les seuils de palier (RAM totale) : Tier 1 < 8 Go,
+Tier 2 8–12 Go, Tier 3 ≥ 12 Go. Utile pour `DeviceCapabilityProbe` en Sprint 1.2.
+
+Tests : `model_catalog_test.dart` gagne deux invariants — tout modèle téléchargé
+déclare ses empreintes, et chaque fichier téléchargé a une adresse. Les tests de
+`dictation_providers` vérifient la retombée sur Tier 1.
 
 ---
 
@@ -335,7 +365,7 @@ Tests ajoutés :
 | `docs/` ignoré par Git | Le dossier `docs/` est exclu par `.gitignore`, donc les specs ne sont pas versionnées. |
 | Dépendances IA | `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`, `crypto`, `device_info_plus`, `record`, `permission_handler` ne sont pas encore dans `pubspec.yaml`. |
 | Tests Isar réels | Les mappers sont testés ; les tests CRUD sur une base Isar en mémoire restent à ajouter (binaire natif requis). |
-| Catalogue incomplet | `sha256` vaut `null` pour les 6 modèles et `downloadUrl` est vide pour les deux LLM `.litertlm` : à renseigner avant tout téléchargement réel. |
+| Catalogue incomplet | `kWhisperBaseFr` / `kWhisperSmallFr` sont des archives `.tar.bz2` sans empreinte (extraction à définir), `kQwen25Int8` n'a pas encore d'URL, `kMiniLMEmbedding` attend la Phase 2. Aucun n'est téléchargé au premier lancement. |
 | Accès aux réglages | Résolu : §4.5 autorise toute feature à lire les providers de `settings/presentation` (`settingsProvider`, `currentSettingsProvider`), qui reste la configuration transversale. |
 | l10n | 2 infos de dépréciation Flutter subsistent dans les fichiers générés ; elles ne bloquent pas le build. |
 
