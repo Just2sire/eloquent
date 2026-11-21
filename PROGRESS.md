@@ -1,8 +1,8 @@
 # PROGRESS — Eloquent
 
-> Dernière mise à jour : 20 novembre 2026  
+> Dernière mise à jour : 21 novembre 2026  
 > Phase : **Phase 1 — MVP** · Sprint **1.1 — Initialisation projet & architecture**  
-> Statut : **en cours** — la couche Isar est terminée et validée.
+> Statut : **en cours** — couche Isar, réglages, branding et fondations IA en place.
 
 ## Légende
 
@@ -22,9 +22,10 @@
 | Routing `go_router` (toutes les routes en placeholder) | ✅ |
 | Riverpod 3 + code generation | ✅ |
 | Stockage clé/valeur (`SharedPreferences`) | ✅ |
-| **Base locale Isar (modèles + init + repositories)** | ✅ **terminé cette session** |
+| **Base locale Isar (modèles + init + repositories)** | ✅ |
 | Build APK debug (arm64) | ✅ |
 | Hiérarchie d'erreurs `AppError` | ✅ |
+| **Fondations IA (entités, contrats, catalogue de modèles)** | ✅ **terminé cette session** |
 | Couche IA (ASR, LLM, ModelManager, downloads) | ⬜ Sprint 1.2 |
 | Écrans réels (dictée, historique, dictionnaire, réglages) | ⬜ Sprints 1.3 → 1.6 |
 
@@ -48,14 +49,14 @@
 | `dictation` | ⬜ datasources ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) | ⬜ |
 | `history` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `dictionary` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
-| `ai` | ⬜ | 🟡 enum `DeviceTier` | ⬜ |
+| `ai` | ✅ contrats datasources | ✅ entités + repository abstrait + catalogue | ⬜ |
 | `onboarding` | ⬜ | ⬜ | ⬜ |
 | `settings` | ✅ datasource préférences + repository | ✅ entité + repository abstrait | ✅ providers |
 
 ### 2.3 Datasources abstraites
 
-- [ ] `ai/data/datasources/model_downloader.dart`
-- [ ] `ai/data/datasources/model_manager_data_source.dart`
+- [x] `ai/data/datasources/model_downloader.dart`
+- [x] `ai/data/datasources/model_manager_data_source.dart`
 - [ ] `dictation/data/datasources/asr_data_source.dart`
 - [ ] `dictation/data/datasources/llm_data_source.dart`
 - [x] `history/data/datasources/history_local_data_source.dart`
@@ -64,7 +65,7 @@
 
 ### 2.4 Repository interfaces
 
-- [ ] `ai/domain/repositories/ai_model_repository.dart`
+- [x] `ai/domain/repositories/ai_model_repository.dart`
 - [ ] `dictation/domain/repositories/dictation_repository.dart`
 - [x] `history/domain/repositories/history_repository.dart`
 - [x] `dictionary/domain/repositories/dict_repository.dart`
@@ -82,8 +83,10 @@
 
 - [x] `history/domain/entities/transcription_session.dart`
 - [x] `dictionary/domain/entities/dict_entry.dart`
-- [ ] `ai/domain/entities/` (`AiModelConfig`, `AiModelStatus`)
+- [x] `ai/domain/entities/` (`AiModelConfig`, `AiModelStatus`)
 - [x] `ai/domain/enums/device_tier.dart`
+- [x] `ai/domain/enums/ai_model_type.dart`
+- [x] `core/constants/model_catalog.dart`
 - [x] `settings/domain/entities/app_settings.dart`
 
 ### 2.7 Providers Riverpod
@@ -180,7 +183,7 @@ Comportement notable :
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 flutter analyze   # 0 erreur, 0 warning, 2 infos l10n préexistantes
 flutter test      # 3 tests verts
 flutter build apk --debug --target-platform android-arm64   # ✅ APK généré
@@ -219,13 +222,46 @@ Tests ajoutés :
 - `test/features/settings/data/repositories/settings_repository_impl_test.dart` (défauts, relecture, écriture, reset) ;
 - `test/features/settings/presentation/providers/settings_providers_test.dart` (chargement, persistance, état d'erreur).
 
+### 3.7 Fondations IA (branche `feature/ai-foundation`)
+
+| Fichier | Rôle |
+|---------|------|
+| `ai/domain/enums/ai_model_type.dart` | Famille de modèle : `asr`, `llm`, `embedding` |
+| `ai/domain/entities/ai_model_config.dart` | Description pure d'un modèle (id, URL, taille, empreinte, palier, langue, paramètres d'inférence) |
+| `ai/domain/entities/ai_model_status.dart` | Hiérarchie scellée : `ModelNotDownloaded`, `ModelDownloading`, `ModelReady`, `ModelLoaded`, `ModelError` |
+| `ai/domain/repositories/ai_model_repository.dart` | Contrat `statusOf` / `prepare` / `deleteModel` |
+| `ai/data/datasources/model_manager_data_source.dart` | Contrat de stockage local + `ProgressCallback` |
+| `ai/data/datasources/model_downloader.dart` | Contrat de téléchargement |
+| `core/constants/model_catalog.dart` | Catalogue des 6 modèles + `kTierModels` |
+
+Comportement notable :
+
+- le catalogue est la seule source d'URL, de taille et d'empreinte
+  (AGENTS.md §6) ;
+- `kTierModels` ne liste que les modèles téléchargés au premier lancement ;
+  `kMiniLMEmbedding` reste hors paliers (chargement à la demande, Phase 2) ;
+- `AiModelConfig.language` porte un code ISO (`"fr"`) et non `DictationLanguage` :
+  importer l'enum de `dictation` créerait une dépendance circulaire
+  `ai` ↔ `dictation`, interdite par AGENTS.md §4.5 ;
+- `AiModelConfig.sha256` est nullable tant que l'empreinte officielle n'est pas
+  vérifiée ;
+- `AiModelRepository.prepare` retourne un `Stream<AiModelStatus>` : la progression
+  réutilise la hiérarchie d'états au lieu de faire remonter un `ProgressCallback`
+  (type de la couche `data`) jusqu'au domaine.
+
+Aucun provider n'est encore branché : l'implémentation du repository et des
+datasources arrive avec le Sprint 1.2.
+
+Tests ajoutés : `test/core/constants/model_catalog_test.dart` (identifiant unique
+par modèle, ASR + LLM dans chaque palier, respect de `minTier`, embedding hors
+paliers, langue déclarée sur chaque modèle ASR).
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
 
 1. **Terminer le Sprint 1.1**
    - squelettes `dictation_providers.dart`, `onboarding_providers.dart`
-   - entités/repositories `ai` (`AiModelConfig`, `AiModelStatus`)
    - lancer l'app vide sur le device et vérifier le démarrage Isar
 2. **Sprint 1.2 — couche native + ModelManager**
    - ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`,
@@ -253,6 +289,11 @@ Tests ajoutés :
   (coffre chiffré en Phase 2).
 - **Stockage local** : préférences partagées uniquement, clés `StorageKey` réduites
   aux besoins réels ; le routage vers un coffre chiffré reviendra avec le mode cloud.
+- **Modèles IA** : catalogue unique dans `core/constants/model_catalog.dart` ;
+  `AiModelConfig.language` est un code ISO, pas `DictationLanguage`, pour éviter
+  le cycle `ai` ↔ `dictation`.
+- **Progression de téléchargement** : exposée en `Stream<AiModelStatus>` par
+  `AiModelRepository`, jamais via un callback dans le domaine.
 
 ### Points restants
 
@@ -261,6 +302,7 @@ Tests ajoutés :
 | `docs/` ignoré par Git | Le dossier `docs/` est exclu par `.gitignore`, donc les specs ne sont pas versionnées. |
 | Dépendances IA | `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`, `crypto`, `device_info_plus`, `record`, `permission_handler` ne sont pas encore dans `pubspec.yaml`. |
 | Tests Isar réels | Les mappers sont testés ; les tests CRUD sur une base Isar en mémoire restent à ajouter (binaire natif requis). |
+| Catalogue incomplet | `sha256` vaut `null` pour les 6 modèles et `downloadUrl` est vide pour les deux LLM `.litertlm` : à renseigner avant tout téléchargement réel. |
 | l10n | 2 infos de dépréciation Flutter subsistent dans les fichiers générés ; elles ne bloquent pas le build. |
 
 ---
@@ -271,6 +313,6 @@ Tests ajoutés :
 2. Ajouter le fichier au barrel `models/index.dart`.
 3. Enregistrer son `*Schema` dans `kIsarSchemas`
    (`lib/shared/data/sources/isar_database.dart`).
-4. Lancer `dart run build_runner build --delete-conflicting-outputs`.
+4. Lancer `dart run build_runner build`.
 5. Exposer le modèle via un datasource + repository, puis un provider Riverpod.
 6. Ne jamais importer `presentation/` d'une autre feature.
