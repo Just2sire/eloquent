@@ -1,0 +1,200 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'dictation_providers.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
+///
+/// `null` quand le catalogue ne propose aucun modèle ASR pour cette
+/// combinaison : l'appelant doit alors retomber sur le modèle par défaut.
+
+@ProviderFor(asrModel)
+final asrModelProvider = AsrModelFamily._();
+
+/// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
+///
+/// `null` quand le catalogue ne propose aucun modèle ASR pour cette
+/// combinaison : l'appelant doit alors retomber sur le modèle par défaut.
+
+final class AsrModelProvider
+    extends $FunctionalProvider<AiModelConfig?, AiModelConfig?, AiModelConfig?>
+    with $Provider<AiModelConfig?> {
+  /// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
+  ///
+  /// `null` quand le catalogue ne propose aucun modèle ASR pour cette
+  /// combinaison : l'appelant doit alors retomber sur le modèle par défaut.
+  AsrModelProvider._({
+    required AsrModelFamily super.from,
+    required (DeviceTier, DictationLanguage) super.argument,
+  }) : super(
+         retry: null,
+         name: r'asrModelProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$asrModelHash();
+
+  @override
+  String toString() {
+    return r'asrModelProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<AiModelConfig?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AiModelConfig? create(Ref ref) {
+    final argument = this.argument as (DeviceTier, DictationLanguage);
+    return asrModel(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AiModelConfig? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AiModelConfig?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AsrModelProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$asrModelHash() => r'b7a47e4dae0a886fd8ed77d14e10e17855135027';
+
+/// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
+///
+/// `null` quand le catalogue ne propose aucun modèle ASR pour cette
+/// combinaison : l'appelant doit alors retomber sur le modèle par défaut.
+
+final class AsrModelFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          AiModelConfig?,
+          (DeviceTier, DictationLanguage)
+        > {
+  AsrModelFamily._()
+    : super(
+        retry: null,
+        name: r'asrModelProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
+  ///
+  /// `null` quand le catalogue ne propose aucun modèle ASR pour cette
+  /// combinaison : l'appelant doit alors retomber sur le modèle par défaut.
+
+  AsrModelProvider call(DeviceTier tier, DictationLanguage language) =>
+      AsrModelProvider._(argument: (tier, language), from: this);
+
+  @override
+  String toString() => r'asrModelProvider';
+}
+
+/// Modèle de nettoyage LLM d'un palier donné.
+
+@ProviderFor(llmModel)
+final llmModelProvider = LlmModelFamily._();
+
+/// Modèle de nettoyage LLM d'un palier donné.
+
+final class LlmModelProvider
+    extends $FunctionalProvider<AiModelConfig?, AiModelConfig?, AiModelConfig?>
+    with $Provider<AiModelConfig?> {
+  /// Modèle de nettoyage LLM d'un palier donné.
+  LlmModelProvider._({
+    required LlmModelFamily super.from,
+    required DeviceTier super.argument,
+  }) : super(
+         retry: null,
+         name: r'llmModelProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$llmModelHash();
+
+  @override
+  String toString() {
+    return r'llmModelProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<AiModelConfig?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AiModelConfig? create(Ref ref) {
+    final argument = this.argument as DeviceTier;
+    return llmModel(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AiModelConfig? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AiModelConfig?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LlmModelProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$llmModelHash() => r'b731170b1cddae3f049df7b8039d6b466690cc27';
+
+/// Modèle de nettoyage LLM d'un palier donné.
+
+final class LlmModelFamily extends $Family
+    with $FunctionalFamilyOverride<AiModelConfig?, DeviceTier> {
+  LlmModelFamily._()
+    : super(
+        retry: null,
+        name: r'llmModelProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Modèle de nettoyage LLM d'un palier donné.
+
+  LlmModelProvider call(DeviceTier tier) =>
+      LlmModelProvider._(argument: tier, from: this);
+
+  @override
+  String toString() => r'llmModelProvider';
+}
