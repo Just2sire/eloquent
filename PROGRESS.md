@@ -26,7 +26,7 @@
 | Build APK debug (arm64) | ✅ |
 | Hiérarchie d'erreurs `AppError` | ✅ |
 | **Fondations IA (entités, contrats, catalogue de modèles)** | ✅ **terminé cette session** |
-| Couche IA (ASR, LLM, ModelManager, downloads) | 🟡 stockage local des modèles (Sprint 1.2) |
+| Couche IA (ASR, LLM, ModelManager, downloads) | 🟡 stockage + téléchargement (Sprint 1.2) |
 | Écrans réels (dictée, historique, dictionnaire, réglages) | ⬜ Sprints 1.3 → 1.6 |
 
 ---
@@ -49,7 +49,7 @@
 | `dictation` | ⬜ datasources ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) | 🟡 sélection des modèles |
 | `history` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `dictionary` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
-| `ai` | 🟡 contrats + stockage local | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels`, `modelManagerDataSource` |
+| `ai` | 🟡 contrats + stockage + téléchargement | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels`, `modelManagerDataSource`, `modelDownloader` |
 | `onboarding` | ⬜ | ⬜ | ⬜ |
 | `settings` | ✅ datasource préférences + repository | ✅ entité + repository abstrait | ✅ providers |
 
@@ -344,16 +344,41 @@ Tests : `local_model_manager_data_source_test.dart` (11 cas — chemins, présen
 tailles, empreintes conforme / altérée / absente, suppression) et
 `model_storage_providers_test.dart` (racine injectée).
 
+### 3.11 Téléchargement des modèles (branche `feature/model-downloader`)
+
+`DioModelDownloader` implémente `ModelDownloader` avec le comportement validé
+par le POC 0.3 :
+
+- chaque fichier arrive dans `<nom>.part`, renommé seulement après validation de
+  sa taille et de son SHA-256 : un fichier corrompu ne remplace jamais l'installé ;
+- reprise via `Range: bytes=<n>-` quand un `.part` partiel existe ; si le serveur
+  répond `200` au lieu de `206`, le partiel est supprimé et le fichier repart de
+  zéro plutôt que d'être concaténé deux fois ;
+- un fichier déjà présent à la bonne taille est ignoré ;
+- `onProgress` reçoit une fraction calculée sur `config.sizeBytes`, donc la
+  progression reste continue d'un fichier à l'autre ;
+- annulation par `CancelToken` par identifiant de modèle (`cancelDownload`),
+  traduite en `ModelDownloadCancelledError` ;
+- un fichier sans empreinte ou sans URL est refusé : `ModelDownloadError`.
+
+`modelDirectoryFor(modelsRoot, config)` centralise la convention
+`<racine>/<id>` partagée avec `LocalModelManagerDataSource`.
+
+Tests : `dio_model_downloader_test.dart` (11 cas avec un adaptateur Dio factice,
+aucun réseau) — écriture et empreinte, fichier complet ignoré, reprise `Range`,
+serveur ignorant la reprise, empreinte non conforme, empreinte ou URL absente,
+progression finale, erreur HTTP, annulation.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
 
 1. **Sprint 1.2 — couche IA et modèles** (en cours)
    - [x] `crypto` + `LocalModelManagerDataSource` (chemins, tailles, SHA-256)
-   - [ ] `DioModelDownloader` : reprise `.part` / `Range`, vérification finale
+   - [x] `DioModelDownloader` : reprise `.part` / `Range`, vérification finale
    - [ ] `AiModelRepositoryImpl` + `aiModelRepositoryProvider`
    - [ ] `DeviceCapabilityProbe` (seuils du POC) et `onboarding_providers.dart`
-   - [ ] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`,
+   - [ ] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`,
      `device_info_plus`
    - [ ] implémenter `SherpaAsrDataSource`, `EdgeAiLlmDataSource`
 2. **Sprint 1.3 → 1.6** : ASR temps réel, LLM + prompts, écrans historique /
@@ -392,13 +417,16 @@ tailles, empreintes conforme / altérée / absente, suppression) et
   multi-fichiers — le format attendu diffère entre LiteRT-LM et Sherpa-ONNX.
 - **Espace libre** : inconnu (`-1`) tant qu'aucun canal natif `StatFs` n'est écrit ;
   les appelants doivent ignorer la vérification dans ce cas.
+- **Téléchargement vérifié** : un fichier sans empreinte SHA-256 ou sans URL est
+  refusé, et le `.part` n'est renommé qu'après validation ; l'annulation produit
+  une `ModelDownloadCancelledError`, distincte d'un échec réseau.
 
 ### Points restants
 
 | Sujet | Détail |
 |-------|--------|
 | `docs/` ignoré par Git | Le dossier `docs/` est exclu par `.gitignore`, donc les specs ne sont pas versionnées. |
-| Dépendances IA | `crypto` est ajouté ; restent `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `dio`, `device_info_plus`, `record`, `permission_handler`. |
+| Dépendances IA | `crypto` et `dio` sont ajoutés ; restent `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `device_info_plus`, `record`, `permission_handler`. |
 | Espace libre | `getAvailableStorageMb` renvoie `-1` : le canal natif `StatFs` reste à écrire (TODO Phase 1). |
 | Tests Isar réels | Les mappers sont testés ; les tests CRUD sur une base Isar en mémoire restent à ajouter (binaire natif requis). |
 | Catalogue incomplet | `kWhisperBaseFr` / `kWhisperSmallFr` sont des archives `.tar.bz2` sans empreinte (extraction à définir), `kQwen25Int8` n'a pas encore d'URL, `kMiniLMEmbedding` attend la Phase 2. Aucun n'est téléchargé au premier lancement. |
