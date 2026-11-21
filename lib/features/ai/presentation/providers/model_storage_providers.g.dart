@@ -114,4 +114,4 @@ final class ModelManagerDataSourceProvider
 }
 
 String _$modelManagerDataSourceHash() =>
-    r'd1af94b1803e1530e740817bb840a67c9f192564';
+    r'055d4c8259a8ebf63ebef73c047590c699efb642';

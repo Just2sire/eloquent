@@ -5,6 +5,7 @@ import "package:crypto/crypto.dart";
 import "../../../../core/errors/app_error.dart";
 import "../../domain/entities/index.dart";
 import "model_manager_data_source.dart";
+import "model_paths.dart";
 
 /// Valeur renvoyée quand l'espace libre ne peut pas être mesuré.
 const kUnknownAvailableStorageMb = -1;
@@ -22,7 +23,7 @@ class LocalModelManagerDataSource implements ModelManagerDataSource {
   /// pour un modèle multi-fichiers.
   @override
   String getModelPath(AiModelConfig config) {
-    final modelDirectory = _modelDirectory(config);
+    final modelDirectory = modelDirectoryFor(_modelsRoot, config);
     if (config.files.length == 1) {
       return "${modelDirectory.path}/${config.files.single.name}";
     }
@@ -32,7 +33,7 @@ class LocalModelManagerDataSource implements ModelManagerDataSource {
   /// Vrai quand chaque fichier est présent et fait la taille annoncée.
   @override
   Future<bool> isDownloaded(AiModelConfig config) async {
-    final modelDirectory = _modelDirectory(config);
+    final modelDirectory = modelDirectoryFor(_modelsRoot, config);
     for (final file in config.files) {
       final installed = File("${modelDirectory.path}/${file.name}");
       if (!installed.existsSync()) return false;
@@ -47,7 +48,7 @@ class LocalModelManagerDataSource implements ModelManagerDataSource {
   /// faux plutôt que de déclarer conforme un contenu invérifiable.
   @override
   Future<bool> verifyChecksum(AiModelConfig config) async {
-    final modelDirectory = _modelDirectory(config);
+    final modelDirectory = modelDirectoryFor(_modelsRoot, config);
     for (final file in config.files) {
       final expected = file.sha256;
       if (expected == null) return false;
@@ -64,7 +65,7 @@ class LocalModelManagerDataSource implements ModelManagerDataSource {
   /// Supprime le dossier du modèle, sans erreur s'il est déjà absent.
   @override
   Future<void> deleteModel(AiModelConfig config) async {
-    final modelDirectory = _modelDirectory(config);
+    final modelDirectory = modelDirectoryFor(_modelsRoot, config);
     if (!modelDirectory.existsSync()) return;
 
     try {
@@ -84,10 +85,6 @@ class LocalModelManagerDataSource implements ModelManagerDataSource {
     // natif (StatFs) : `dart:io` ne l'expose pas et aucun plugin de stockage
     // n'est validé dans `docs/specs-techniques.md`.
     return kUnknownAvailableStorageMb;
-  }
-
-  Directory _modelDirectory(AiModelConfig config) {
-    return Directory("${_modelsRoot.path}/${config.id}");
   }
 
   Future<Digest> _digestOf(File file, String fileName) async {
