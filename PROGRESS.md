@@ -26,7 +26,7 @@
 | Build APK debug (arm64) | ✅ |
 | Hiérarchie d'erreurs `AppError` | ✅ |
 | **Fondations IA (entités, contrats, catalogue de modèles)** | ✅ **terminé cette session** |
-| Couche IA (ASR, LLM, ModelManager, downloads) | 🟡 repository des modèles (Sprint 1.2) |
+| Couche IA (ASR, LLM, ModelManager, downloads) | 🟡 stockage, téléchargement, repository et sonde (Sprint 1.2) |
 | Écrans réels (dictée, historique, dictionnaire, réglages) | ⬜ Sprints 1.3 → 1.6 |
 
 ---
@@ -49,7 +49,7 @@
 | `dictation` | ⬜ datasources ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) | 🟡 sélection des modèles |
 | `history` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `dictionary` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
-| `ai` | ✅ contrats + stockage + téléchargement + repository | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels`, `modelManagerDataSource`, `modelDownloader`, `aiModelRepository` |
+| `ai` | ✅ contrats + stockage + téléchargement + repository + sonde | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels`, `modelManagerDataSource`, `modelDownloader`, `aiModelRepository`, `detectedTier` |
 | `onboarding` | ⬜ | ⬜ | ⬜ |
 | `settings` | ✅ datasource préférences + repository | ✅ entité + repository abstrait | ✅ providers |
 
@@ -393,6 +393,31 @@ mémoire) — statut présent / absent, pas de téléchargement si installé,
 progression, empreinte invalide, échec réseau, annulation, préparation
 concurrente, suppression, annulation avant suppression.
 
+### 3.13 Sonde matérielle (branche `feature/device-capability-probe`)
+
+`DeviceCapabilityProbe` choisit le palier de modèles :
+
+- la RAM totale vient de `/proc/meminfo` (`MemTotal`), comme dans le POC 0.3 :
+  c'est la source que `device_info_plus` consulte en second recours, elle ne
+  demande aucune permission et évite une dépendance de plus ;
+- seuils mesurés par le POC : Tier 1 sous 8 Go, Tier 2 de 8 à 12 Go, Tier 3 à
+  partir de 12 Go ;
+- une mémoire illisible (fichier absent, format inattendu) retombe sur Tier 1 :
+  mieux vaut proposer les modèles les plus légers que planter au démarrage ;
+- `getAvailableRamMb` expose `MemAvailable` pour les garde-fous mémoire ;
+- `supportsVulkan` renvoie toujours `false` : `dart:io` n'expose pas la prise en
+  charge Vulkan et le pipeline LLM utilise OpenCL. Un TODO Phase 2 marque la
+  sonde native à écrire si un runtime l'exige.
+
+`detectedTierProvider` calcule le palier une fois et le garde en cache pour la
+vie du processus. `onboarding_providers.dart` le lira avant de préparer les
+modèles du palier.
+
+Tests : `device_capability_probe_test.dart` (8 cas — parsing `MemTotal` /
+`MemAvailable`, champs absents, seuils 7 / 8 / 12 Go, fichier absent, mémoire
+disponible, Vulkan) et `device_capability_providers_test.dart` (palier exposé
+avec une sonde factice).
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -401,9 +426,9 @@ concurrente, suppression, annulation avant suppression.
    - [x] `crypto` + `LocalModelManagerDataSource` (chemins, tailles, SHA-256)
    - [x] `DioModelDownloader` : reprise `.part` / `Range`, vérification finale
    - [x] `AiModelRepositoryImpl` + `aiModelRepositoryProvider`
-   - [ ] `DeviceCapabilityProbe` (seuils du POC) et `onboarding_providers.dart`
-   - [ ] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`,
-     `device_info_plus`
+   - [x] `DeviceCapabilityProbe` (seuils du POC) + `detectedTierProvider`
+   - [ ] `onboarding_providers.dart`
+   - [ ] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`
    - [ ] implémenter `SherpaAsrDataSource`, `EdgeAiLlmDataSource`
 2. **Sprint 1.3 → 1.6** : ASR temps réel, LLM + prompts, écrans historique /
    dictionnaire, réglages, release interne.
@@ -449,13 +474,17 @@ concurrente, suppression, annulation avant suppression.
   affichage hacherait près d'un gigabyte.
 - **Préparation sérialisée** : deux `prepare` simultanés pour un même modèle
   s'enchaînent, le second trouve le modèle installé par le premier.
+- **Palier matériel** : lu depuis `/proc/meminfo` (`MemTotal`), sans
+  `device_info_plus` ; seuils du POC à 8 Go et 12 Go, mémoire illisible → Tier 1.
+- **Vulkan** : `supportsVulkan` renvoie `false` faute d'API Dart fiable ; le
+  pipeline LLM utilise OpenCL, une sonde native viendra si un runtime l'exige.
 
 ### Points restants
 
 | Sujet | Détail |
 |-------|--------|
 | `docs/` ignoré par Git | Le dossier `docs/` est exclu par `.gitignore`, donc les specs ne sont pas versionnées. |
-| Dépendances IA | `crypto` et `dio` sont ajoutés ; restent `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `device_info_plus`, `record`, `permission_handler`. |
+| Dépendances IA | `crypto` et `dio` sont ajoutés ; restent `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`, `record`, `permission_handler`. `device_info_plus` n'est pas nécessaire : la RAM vient de `/proc/meminfo`. |
 | Espace libre | `getAvailableStorageMb` renvoie `-1` : le canal natif `StatFs` reste à écrire (TODO Phase 1). |
 | Tests Isar réels | Les mappers sont testés ; les tests CRUD sur une base Isar en mémoire restent à ajouter (binaire natif requis). |
 | Catalogue incomplet | `kWhisperBaseFr` / `kWhisperSmallFr` sont des archives `.tar.bz2` sans empreinte (extraction à définir), `kQwen25Int8` n'a pas encore d'URL, `kMiniLMEmbedding` attend la Phase 2. Aucun n'est téléchargé au premier lancement. |
