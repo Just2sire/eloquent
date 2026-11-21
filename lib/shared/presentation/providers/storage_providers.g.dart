@@ -69,51 +69,43 @@ final class SharedPreferencesProvider
 
 String _$sharedPreferencesHash() => r'69c47cf089be644ff945eb90b618154c37d0ea5e';
 
-/// Façade unique d'accès au stockage local.
+/// Façade unique d'accès aux préférences locales.
 ///
-/// Chaque clé de l'énumération `StorageKey` est routée automatiquement vers le
-/// coffre chiffré ou vers les préférences partagées, selon son indicateur
-/// `secure`.
+/// Les clés de `StorageKey` sont préfixées par environnement
+/// (`Env.storagePrefix`) : les builds de développement, de préversion et de
+/// production ne partagent aucune donnée sur le même appareil.
 ///
 /// ```dart
-/// // Lire un token
-/// final token = await ref
+/// // Lire une préférence
+/// final mode = await ref
 ///     .read(storageServiceProvider)
-///     .read(StorageKey.accessToken);
+///     .read(StorageKey.themeMode);
 ///
-/// // Enregistrer une préférence
+/// // Enregistrer un booléen
 /// await ref
 ///     .read(storageServiceProvider)
-///     .writeBool(StorageKey.onboardingCompleted, true);
-///
-/// // Déconnexion — ne nettoyer que les clés sensibles
-/// await ref.read(storageServiceProvider).delete(StorageKey.accessToken);
-/// await ref.read(storageServiceProvider).delete(StorageKey.refreshToken);
+///     .writeBool(StorageKey.notificationsEnabled, true);
 /// ```
 
 @ProviderFor(storageService)
 final storageServiceProvider = StorageServiceProvider._();
 
-/// Façade unique d'accès au stockage local.
+/// Façade unique d'accès aux préférences locales.
 ///
-/// Chaque clé de l'énumération `StorageKey` est routée automatiquement vers le
-/// coffre chiffré ou vers les préférences partagées, selon son indicateur
-/// `secure`.
+/// Les clés de `StorageKey` sont préfixées par environnement
+/// (`Env.storagePrefix`) : les builds de développement, de préversion et de
+/// production ne partagent aucune donnée sur le même appareil.
 ///
 /// ```dart
-/// // Lire un token
-/// final token = await ref
+/// // Lire une préférence
+/// final mode = await ref
 ///     .read(storageServiceProvider)
-///     .read(StorageKey.accessToken);
+///     .read(StorageKey.themeMode);
 ///
-/// // Enregistrer une préférence
+/// // Enregistrer un booléen
 /// await ref
 ///     .read(storageServiceProvider)
-///     .writeBool(StorageKey.onboardingCompleted, true);
-///
-/// // Déconnexion — ne nettoyer que les clés sensibles
-/// await ref.read(storageServiceProvider).delete(StorageKey.accessToken);
-/// await ref.read(storageServiceProvider).delete(StorageKey.refreshToken);
+///     .writeBool(StorageKey.notificationsEnabled, true);
 /// ```
 
 final class StorageServiceProvider
@@ -124,26 +116,22 @@ final class StorageServiceProvider
           StorageRepositoryImpl
         >
     with $Provider<StorageRepositoryImpl> {
-  /// Façade unique d'accès au stockage local.
+  /// Façade unique d'accès aux préférences locales.
   ///
-  /// Chaque clé de l'énumération `StorageKey` est routée automatiquement vers le
-  /// coffre chiffré ou vers les préférences partagées, selon son indicateur
-  /// `secure`.
+  /// Les clés de `StorageKey` sont préfixées par environnement
+  /// (`Env.storagePrefix`) : les builds de développement, de préversion et de
+  /// production ne partagent aucune donnée sur le même appareil.
   ///
   /// ```dart
-  /// // Lire un token
-  /// final token = await ref
+  /// // Lire une préférence
+  /// final mode = await ref
   ///     .read(storageServiceProvider)
-  ///     .read(StorageKey.accessToken);
+  ///     .read(StorageKey.themeMode);
   ///
-  /// // Enregistrer une préférence
+  /// // Enregistrer un booléen
   /// await ref
   ///     .read(storageServiceProvider)
-  ///     .writeBool(StorageKey.onboardingCompleted, true);
-  ///
-  /// // Déconnexion — ne nettoyer que les clés sensibles
-  /// await ref.read(storageServiceProvider).delete(StorageKey.accessToken);
-  /// await ref.read(storageServiceProvider).delete(StorageKey.refreshToken);
+  ///     .writeBool(StorageKey.notificationsEnabled, true);
   /// ```
   StorageServiceProvider._()
     : super(
@@ -179,4 +167,4 @@ final class StorageServiceProvider
   }
 }
 
-String _$storageServiceHash() => r'3d619e8a0765d25a9d725db98bf15773980ab658';
+String _$storageServiceHash() => r'777891039f3b731bbbb73eb13b431a14ff15a9cf';

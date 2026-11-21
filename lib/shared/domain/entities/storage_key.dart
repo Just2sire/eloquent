@@ -1,57 +1,27 @@
-/// Clés persistées dans le stockage local.
+/// Clés persistées dans les préférences partagées.
 ///
-/// Chaque clé déclare si elle est sensible : une clé sensible est chiffrée
-/// par `flutter_secure_storage`, les autres sont stockées en clair dans les
-/// préférences partagées. Les deux stockages sont isolés par environnement
-/// (`Env.storagePrefix`).
+/// Chaque clé est préfixée par l'environnement (`Env.storagePrefix`), donc les
+/// builds de développement, de préversion et de production ne partagent aucune
+/// donnée sur le même appareil.
 enum StorageKey {
-  // ── Sensible → flutter_secure_storage ───────────
-  /// Jeton d'accès à l'API (Supabase Auth).
-  accessToken(secure: true),
-
-  /// Jeton de renouvellement de la session.
-  refreshToken(secure: true),
-
-  // ── Non sensible → shared_preferences ───────────
   /// Mode de thème choisi (clair, sombre, système).
-  themeMode(secure: false),
+  themeMode,
 
   /// Langue de l'interface (`fr` ou `en`).
-  locale(secure: false),
+  locale,
 
   /// Vrai une fois l'accueil terminé — ne plus le proposer.
-  onboardingCompleted(secure: false),
+  onboardingCompleted,
 
   /// Réglages de l'application, sérialisés en JSON.
-  appSettingsJson(secure: false),
-
-  /// Profil de l'élève, sérialisé en JSON.
-  userProfileJson(secure: false),
-
-  /// Préférences de l'élève, sérialisées en JSON.
-  userPreferencesJson(secure: false),
-
-  /// Progression par matière du dernier élève connecté, sérialisée en JSON.
-  progressJson(secure: false),
-
-  /// Date de la dernière synchronisation cloud.
-  lastSyncDate(secure: false),
-
-  /// File des éléments à synchroniser, sérialisée en JSON.
-  syncManifestJson(secure: false),
+  appSettingsJson,
 
   /// Octets déjà téléchargés du modèle IA local.
-  aiModelDownloadedBytes(secure: false),
+  aiModelDownloadedBytes,
 
-  // ── Notifications ────────────────────────────────
-  /// Vrai si l'élève a activé les notifications.
-  notificationsEnabled(secure: false),
+  /// Vrai si l'utilisateur a activé les notifications.
+  notificationsEnabled,
 
   /// Vrai si la permission de notification a déjà été demandée.
-  notificationsPermissionAsked(secure: false);
-
-  const StorageKey({required this.secure});
-
-  /// Vrai si la clé doit être stockée dans le coffre chiffré.
-  final bool secure;
+  notificationsPermissionAsked,
 }

@@ -15,39 +15,26 @@ SharedPreferences sharedPreferences(Ref ref) {
   throw UnimplementedError("Override in main via ProviderScope");
 }
 
-// /// Coffre chiffré de l'appareil, pour les clés sensibles.
-// @Riverpod(keepAlive: true)
-// FlutterSecureStorage flutterSecureStorage(Ref ref) {
-//   return const FlutterSecureStorage(
-//     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
-//   );
-// }
-
-/// Façade unique d'accès au stockage local.
+/// Façade unique d'accès aux préférences locales.
 ///
-/// Chaque clé de l'énumération `StorageKey` est routée automatiquement vers le
-/// coffre chiffré ou vers les préférences partagées, selon son indicateur
-/// `secure`.
+/// Les clés de `StorageKey` sont préfixées par environnement
+/// (`Env.storagePrefix`) : les builds de développement, de préversion et de
+/// production ne partagent aucune donnée sur le même appareil.
 ///
 /// ```dart
-/// // Lire un token
-/// final token = await ref
+/// // Lire une préférence
+/// final mode = await ref
 ///     .read(storageServiceProvider)
-///     .read(StorageKey.accessToken);
+///     .read(StorageKey.themeMode);
 ///
-/// // Enregistrer une préférence
+/// // Enregistrer un booléen
 /// await ref
 ///     .read(storageServiceProvider)
-///     .writeBool(StorageKey.onboardingCompleted, true);
-///
-/// // Déconnexion — ne nettoyer que les clés sensibles
-/// await ref.read(storageServiceProvider).delete(StorageKey.accessToken);
-/// await ref.read(storageServiceProvider).delete(StorageKey.refreshToken);
+///     .writeBool(StorageKey.notificationsEnabled, true);
 /// ```
 @Riverpod(keepAlive: true)
 StorageRepositoryImpl storageService(Ref ref) {
   return StorageRepositoryImpl(
-    // secure: SecureStorage(ref.watch(flutterSecureStorageProvider)),
-    regular: PrefsStorage(ref.watch(sharedPreferencesProvider)),
+    PrefsStorage(ref.watch(sharedPreferencesProvider)),
   );
 }
