@@ -26,7 +26,7 @@
 | Build APK debug (arm64) | ✅ |
 | Hiérarchie d'erreurs `AppError` | ✅ |
 | **Fondations IA (entités, contrats, catalogue de modèles)** | ✅ **terminé cette session** |
-| Couche IA (ASR, LLM, ModelManager, downloads) | 🟡 stockage, téléchargement, repository et sonde (Sprint 1.2) |
+| Couche IA (ASR, LLM, ModelManager, downloads) | 🟡 stockage, téléchargement, repository, sonde et onboarding (Sprint 1.2) |
 | Écrans réels (dictée, historique, dictionnaire, réglages) | ⬜ Sprints 1.3 → 1.6 |
 
 ---
@@ -50,7 +50,7 @@
 | `history` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `dictionary` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `ai` | ✅ contrats + stockage + téléchargement + repository + sonde | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels`, `modelManagerDataSource`, `modelDownloader`, `aiModelRepository`, `detectedTier` |
-| `onboarding` | ⬜ | ⬜ | ⬜ |
+| `onboarding` | ⬜ | ✅ `OnboardingStatus` | 🟡 `onboardingProvider` |
 | `settings` | ✅ datasource préférences + repository | ✅ entité + repository abstrait | ✅ providers |
 
 ### 2.3 Datasources abstraites
@@ -96,7 +96,7 @@
 - [x] `dictionary/presentation/providers/dict_providers.dart`
 - [x] `dictation/presentation/providers/dictation_providers.dart`
 - [x] `settings/presentation/providers/settings_providers.dart`
-- [ ] `onboarding/presentation/providers/onboarding_providers.dart` (reporté : dépend de `AiModelRepository`)
+- [x] `onboarding/presentation/providers/onboarding_providers.dart`
 - [x] `ai/presentation/providers/` (`tierModels`)
 
 ### 2.8 Erreurs, routing, démarrage
@@ -273,10 +273,9 @@ Comportement notable :
 - `llmModel` retourne le premier modèle `llm` du palier : `kQwen3Int4` en
   Tier 1, `kQwen25Int8` en Tier 2 et 3.
 
-Pas d'`onboarding_providers.dart` : son contenu naturel (« quels modèles
-manquent ? ») exige `AiModelRepository`. Sans lui, le provider ne ferait que
-relayer `AppSettings.isFirstLaunch` ou `kTierModels` — du code mort. Il arrive
-avec le Sprint 1.2.
+Pas d'`onboarding_providers.dart` à ce stade : son contenu naturel (« quels
+modèles manquent ? ») exige `AiModelRepository`, qui n'existait pas encore. Il
+arrive avec le Sprint 1.2 (§3.14).
 
 Tests ajoutés :
 
@@ -418,6 +417,48 @@ Tests : `device_capability_probe_test.dart` (8 cas — parsing `MemTotal` /
 disponible, Vulkan) et `device_capability_providers_test.dart` (palier exposé
 avec une sonde factice).
 
+### 3.14 Onboarding (branche `feature/onboarding`)
+
+`OnboardingStatus` (entité scellée) décrit l'écran de premier lancement :
+`OnboardingIdle`, `OnboardingDetectingTier`, `OnboardingDownloading` (modèle
+courant, rang, progression sur le palier entier, octets), `OnboardingReady`,
+`OnboardingFailed` (message + `AppError`).
+
+`onboardingProvider` orchestre :
+
+1. lit `detectedTierProvider` et journalise le palier ;
+2. persiste le palier via `settingsProvider` **avant** le téléchargement, pour
+   que les réglages soient corrects même si l'utilisateur quitte en route ;
+3. prépare chaque modèle de `kTierModels[tier]` avec
+   `aiModelRepository.prepare`, en agrégeant la progression sur les octets de
+   tout le palier — une barre qui repart à zéro entre le Zipformer et Qwen
+   donnerait une impression de régression ;
+4. appelle `completeFirstLaunch()` puis passe à `OnboardingReady`.
+
+Décisions :
+
+- **`Notifier<OnboardingStatus>`, pas `AsyncNotifier`.** Le schéma des specs
+  (§5) annonçait un `AsyncNotifier<OnboardingStatus>` ; avec `AsyncNotifier`,
+  `build()` s'exécuterait à la première lecture et lancerait 1 Go de
+  téléchargement depuis n'importe quel écran. `start()` explicite garde l'état
+  `Idle` tant que l'utilisateur n'a pas confirmé, et rend le provider testable.
+- **Pas de repository d'onboarding.** L'orchestration tient en une méthode qui
+  appelle deux providers ; une couche repository de plus ne ferait que
+  transmettre (YAGNI).
+- **Double démarrage ignoré.** Si l'état est déjà `DetectingTier` ou
+  `Downloading`, `start()` retourne : un double tap ne lance pas deux fois le
+  même gigabyte.
+- **Annulation = échec visible.** Le repository émet `ModelNotDownloaded` quand
+  l'utilisateur annule ; l'onboarding le convertit en `OnboardingFailed` pour
+  proposer « Réessayer » plutôt que de laisser un écran figé.
+- **Palier relu à chaque démarrage.** Il n'est pas figé en base : la sonde reste
+  la source de vérité, et un appareil ne change pas de RAM.
+
+Tests : `onboarding_providers_test.dart` (9 cas) — état initial, préparation
+complète et `Ready`, palier persisté + premier lancement clos, palier déjà
+enregistré non réécrit, progression finale à 100 % sur les deux modèles,
+`ModelError`, annulation, `AppError` de téléchargement, second démarrage ignoré.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -427,7 +468,7 @@ avec une sonde factice).
    - [x] `DioModelDownloader` : reprise `.part` / `Range`, vérification finale
    - [x] `AiModelRepositoryImpl` + `aiModelRepositoryProvider`
    - [x] `DeviceCapabilityProbe` (seuils du POC) + `detectedTierProvider`
-   - [ ] `onboarding_providers.dart`
+   - [x] `onboarding_providers.dart` (`OnboardingStatus` + orchestration)
    - [ ] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`
    - [ ] implémenter `SherpaAsrDataSource`, `EdgeAiLlmDataSource`
 2. **Sprint 1.3 → 1.6** : ASR temps réel, LLM + prompts, écrans historique /
@@ -481,6 +522,9 @@ avec une sonde factice).
 - **Composition inter-features** : un provider peut lire les providers d'une autre
   feature (`onboarding` → `aiModelRepositoryProvider`) ; seules les pages et les
   widgets restent cloisonnés par feature.
+- **Onboarding en `Notifier`** : `start()` explicite plutôt qu'un `AsyncNotifier`
+  dont le `build()` lancerait le téléchargement dès la première lecture ; la
+  progression est agrégée sur les octets de tout le palier.
 
 ### Points restants
 
