@@ -480,6 +480,35 @@ Ces contrats ne contiennent aucune logique : pas de test. Les implémentations
 (`SherpaAsrDataSource`, `EdgeAiLlmDataSource`) arrivent dans les branches
 suivantes, avec leurs propres tests sur les parties pures (PCM, découpage).
 
+### 3.16 Reconnaissance vocale (branche `feature/sherpa-asr`)
+
+`SherpaAsrDataSource` porte la transcription temps réel, portée du POC 0.1 en
+retirant toute l'instrumentation (RSS, latences, statistiques) :
+
+- le moteur sherpa-onnx vit dans un **isolate** : les appels FFI sont bloquants
+  et gèleraient l'interface s'ils tournaient sur le thread principal ;
+- `_findFile` retrouve `encoder`, `decoder`, `joiner` et `tokens` en listant le
+  dossier du modèle : `getModelPath` renvoie le dossier d'un modèle
+  multi-fichiers, et aucun nom de fichier n'est codé en dur ;
+- `initialize` remplace proprement un modèle déjà chargé et convertit tout échec
+  natif en `AsrInitError` ;
+- `startStreaming` demande la permission micro (`MicrophonePermissionError` si
+  refusée), démarre `record` en PCM 16 bits mono 16 kHz et alimente l'isolate ;
+- `stopStreaming` coupe la capture, envoie `flush` et attend le fragment final
+  marqué `isFinal` ;
+- l'endpointing de sherpa-onnx n'est pas utilisé (bug amont du POC 0.1 sur les
+  transducteurs) : un flux continu, plus 0,8 s de silence au flush, restitue les
+  derniers mots ;
+- une erreur de l'isolate remonte en `AsrInitError` sur le flux, puis le flux se
+  ferme.
+
+`pcm16ToFloat32` est isolé dans `pcm.dart`, sans dépendance native, donc
+testable.
+
+Tests : `pcm_test.dart` (3 cas) — conversion petit-boutiste, tampon impair,
+tampon vide. Les chemins natifs (isolate, FFI, micro) demandent un appareil et
+sont couverts par les tests d'intégration à venir.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
