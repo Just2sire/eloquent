@@ -221,12 +221,17 @@ Les interfaces de datasources (`asr_data_source.dart`, `llm_data_source.dart`,
 - `dictation` peut dépendre des repositories de `history` et `dictionary` (pour sauvegarder
   les sessions et lire les mots custom).
 - **Interdit :** dépendances circulaires.
-- **Interdit :** la `presentation/` d'une feature n'importe la `presentation/` d'une autre
-  feature — **sauf `settings`**. `settings` porte la configuration transversale de l'app :
-  ses providers (`settingsProvider`, `currentSettingsProvider`) peuvent être lus depuis
-  n'importe quelle page ou provider. En retour, `settings` n'importe **jamais** la
-  `presentation/` d'une autre feature : elle ne dépend que des domaines de `ai` et
-  `dictation`.
+- **Autorisé :** un provider peut lire les providers d'une autre feature
+  (`ref.watch(aiModelRepositoryProvider)` depuis `onboarding`, par exemple). C'est la
+  composition Riverpod : le provider est le point d'injection de la feature, et le
+  dupliquer ou le contourner créerait une seconde instance du même service.
+- **Interdit :** l'UI d'une feature n'importe l'UI d'une autre feature — ni ses
+  `pages/`, ni ses `widgets/`. Une page se contente de ses propres widgets et de
+  `shared/presentation/widgets/`.
+- **Exception `settings` :** `settings` porte la configuration transversale de l'app.
+  Ses providers (`settingsProvider`, `currentSettingsProvider`) peuvent être lus depuis
+  n'importe quelle page ou provider. En retour, `settings` n'importe **jamais** l'UI
+  d'une autre feature : elle ne dépend que des domaines de `ai` et `dictation`.
 
 ### 4.6 Couche native — terrain interdit sans instruction
 
@@ -596,4 +601,4 @@ Quand une tâche est ambiguë ou qu'une décision technique n'est pas clairement
 
 ---
 
-*Dernière mise à jour : 21 novembre 2026 — Just2sire*
+*Dernière mise à jour : 22 novembre 2026 — Just2sire*
