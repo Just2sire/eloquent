@@ -46,7 +46,7 @@
 
 | Feature | `data` | `domain` | `presentation` |
 |---------|--------|----------|----------------|
-| `dictation` | ⬜ datasources ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) | 🟡 sélection des modèles |
+| `dictation` | 🟡 contrats ASR/LLM | 🟡 enums (`DictationLanguage`, `TransformType`) + `AsrChunk` | 🟡 sélection des modèles |
 | `history` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `dictionary` | ✅ modèles Isar + datasource + repository | ✅ entité + repository abstrait | ✅ providers |
 | `ai` | ✅ contrats + stockage + téléchargement + repository + sonde | ✅ entités + repository abstrait + catalogue | 🟡 `tierModels`, `modelManagerDataSource`, `modelDownloader`, `aiModelRepository`, `detectedTier` |
@@ -57,8 +57,8 @@
 
 - [x] `ai/data/datasources/model_downloader.dart`
 - [x] `ai/data/datasources/model_manager_data_source.dart`
-- [ ] `dictation/data/datasources/asr_data_source.dart`
-- [ ] `dictation/data/datasources/llm_data_source.dart`
+- [x] `dictation/data/datasources/asr_data_source.dart`
+- [x] `dictation/data/datasources/llm_data_source.dart`
 - [x] `history/data/datasources/history_local_data_source.dart`
 - [x] `dictionary/data/datasources/dict_local_data_source.dart`
 - [x] `settings/data/datasources/settings_local_data_source.dart`
@@ -458,6 +458,27 @@ Tests : `onboarding_providers_test.dart` (9 cas) — état initial, préparation
 complète et `Ready`, palier persisté + premier lancement clos, palier déjà
 enregistré non réécrit, progression finale à 100 % sur les deux modèles,
 `ModelError`, annulation, `AppError` de téléchargement, second démarrage ignoré.
+
+### 3.15 Contrats de dictée (branche `feature/dictation-datasource-contracts`)
+
+Les deux interfaces que les implémentations natives devront respecter :
+
+- `AsrDataSource` : `initialize(language:, modelPath:)`, `startStreaming()`,
+  `stopStreaming()`, `dispose()`, `isReady` ;
+- `LlmDataSource` : `load(modelPath, params:)`, `unload()`, `run(prompt)`,
+  `isLoaded`.
+
+`startStreaming()` ne prend pas de paramètre audio : le datasource possède la
+capture micro et pousse le PCM vers son isolate. Un `AsrChunk` porte
+l'hypothèse **complète** (pas les mots ajoutés) et un drapeau `isFinal` : l'écran
+remplace son texte à chaque fragment, et le dernier fragment marque la fin du
+flux. Le POC émettait `committed` + `partial` séparément ; l'app n'a besoin que
+d'une seule chaîne par fragment, le découpage en segments viendra si l'export
+l'exige.
+
+Ces contrats ne contiennent aucune logique : pas de test. Les implémentations
+(`SherpaAsrDataSource`, `EdgeAiLlmDataSource`) arrivent dans les branches
+suivantes, avec leurs propres tests sur les parties pures (PCM, découpage).
 
 ---
 
