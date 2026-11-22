@@ -8,6 +8,52 @@ part of 'dictation_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Source de transcription on-device, partagée par toute l'application.
+
+@ProviderFor(asrDataSource)
+final asrDataSourceProvider = AsrDataSourceProvider._();
+
+/// Source de transcription on-device, partagée par toute l'application.
+
+final class AsrDataSourceProvider
+    extends $FunctionalProvider<AsrDataSource, AsrDataSource, AsrDataSource>
+    with $Provider<AsrDataSource> {
+  /// Source de transcription on-device, partagée par toute l'application.
+  AsrDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'asrDataSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$asrDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsrDataSource> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AsrDataSource create(Ref ref) {
+    return asrDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsrDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsrDataSource>(value),
+    );
+  }
+}
+
+String _$asrDataSourceHash() => r'ba8312447b7f20f8063260be78952df635ac039e';
+
 /// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
 ///
 /// `null` quand le catalogue ne propose aucun modèle ASR pour cette

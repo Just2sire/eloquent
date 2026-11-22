@@ -3,9 +3,14 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 import "../../../../core/constants/model_catalog.dart";
 import "../../../ai/domain/entities/index.dart";
 import "../../../ai/domain/enums/index.dart";
+import "../../data/datasources/index.dart";
 import "../../domain/enums/index.dart";
 
 part "dictation_providers.g.dart";
+
+/// Source de transcription on-device, partagée par toute l'application.
+@Riverpod(keepAlive: true)
+AsrDataSource asrDataSource(Ref ref) => SherpaAsrDataSource();
 
 /// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
 ///

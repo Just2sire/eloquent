@@ -56,7 +56,7 @@ final class OnboardingProvider
   }
 }
 
-String _$onboardingHash() => r'bf75294ae9201d6ed80ce18c7e77315949312699';
+String _$onboardingHash() => r'e91427d3aa4ac621439d6aec5b17b26e0df1bfc6';
 
 /// Prépare les modèles du palier détecté au premier lancement.
 ///
