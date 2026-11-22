@@ -478,6 +478,9 @@ avec une sonde factice).
   `device_info_plus` ; seuils du POC à 8 Go et 12 Go, mémoire illisible → Tier 1.
 - **Vulkan** : `supportsVulkan` renvoie `false` faute d'API Dart fiable ; le
   pipeline LLM utilise OpenCL, une sonde native viendra si un runtime l'exige.
+- **Composition inter-features** : un provider peut lire les providers d'une autre
+  feature (`onboarding` → `aiModelRepositoryProvider`) ; seules les pages et les
+  widgets restent cloisonnés par feature.
 
 ### Points restants
 
