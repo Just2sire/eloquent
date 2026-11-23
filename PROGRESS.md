@@ -542,6 +542,27 @@ Tests : `edge_ai_llm_data_source_test.dart` (9 cas) — lecture des paramètres
 demandé, backend inconnu) et reconnaissance du gabarit (Qwen3, Qwen 2.5,
 inconnu). Les appels natifs demandent un appareil.
 
+### 3.18 Prompts de nettoyage (branche `feature/llm-prompts`)
+
+`dictation/data/services/prompts.dart` reprend la section 7 des specs :
+
+- `buildCleanPrompt(rawText:, language:, customWords:)` assemble les consignes
+  de nettoyage FR ou EN, la clause de vocabulaire personnalisé quand le
+  dictionnaire n'est pas vide, puis la transcription brute ;
+- `buildTransformPrompt(text:, type:, language:)` préfixe le texte par les
+  consignes de l'outil demandé ;
+- `kTransformPrompts` porte les cinq outils (`formal`, `summary`, `short`,
+  `long`, `bullets`) dans les deux langues.
+
+Tout arrive dans **un seul tour** : le contrat `LlmDataSource.run(prompt)`
+n'accepte qu'une chaîne, il n'y a pas de `systemInstruction` séparé (voir le
+point ouvert du §3.17).
+
+Tests : `prompts_test.dart` (7 cas) — position de la transcription, absence de
+clause vide, injection du vocabulaire dans l'ordre fourni, consignes anglaises,
+texte placé après les consignes, langue de sortie, et couverture exhaustive des
+outils × langues.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
