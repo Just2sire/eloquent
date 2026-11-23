@@ -602,6 +602,40 @@ appui, fragments, nettoyage, repli sur le texte brut, transcription vide,
 échec d'arrêt, transformation et persistance, refus sans modèle chargé, et les
 deux helpers `countWords` / `wordsPerMinute`.
 
+### 3.20 Écran de dictée (branche `feature/dictation-page`)
+
+`DictationPage` remplace le placeholder de `AppRoutes.dictation` et rend chaque
+état du notifier :
+
+- **inactif** : titre, rappel que la transcription reste sur l'appareil et gros
+  bouton micro ;
+- **préparation** : indicateur circulaire et rappel que le premier lancement
+  charge le modèle ;
+- **enregistrement** : pastille rouge, hypothèse courante dans une zone
+  défilante, bouton d'arrêt ;
+- **nettoyage** : indicateur, puis texte partiel remplacé token par token ;
+- **prêt** : statistiques (mots, durée, mots/minute), texte sélectionnable,
+  puces des cinq outils, bouton copier et bouton « Nouvelle dictée » ;
+- **erreur** : message localisé selon la nature de l'échec et retour à
+  l'inactif.
+
+Widgets de la feature (`presentation/widgets/`) : `DictationMicButton` (anneau
+animé, libellé d'accessibilité), `DictationTransformChips` (un `ChoiceChip` par
+outil, désactivé pendant une transformation) et `DictationStats`.
+
+Deux points de conception :
+
+- les `AppError` portent un message technique en anglais (contrat existant) ;
+  l'écran choisit la phrase française : permission micro refusée, modèle absent,
+  ou message générique. Aucun message technique n'atteint l'utilisateur ;
+- le bouton d'erreur ramène à l'inactif plutôt que de relancer directement :
+  réessayer après un refus de permission demande de toute façon une nouvelle
+  action de l'utilisateur.
+
+Tests : `dictation_page_test.dart` (7 cas) avec un notifier factice qui
+enregistre les appels — démarrage depuis l'inactif, préparation, hypothèse et
+arrêt, résumé chiffré, puce de transformation, message d'erreur micro.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -614,8 +648,9 @@ deux helpers `countWords` / `wordsPerMinute`.
    - [x] `onboarding_providers.dart` (`OnboardingStatus` + orchestration)
    - [x] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm` (`llamadart` restant)
    - [x] implémenter `SherpaAsrDataSource`, `EdgeAiLlmDataSource`
-2. **Sprint 1.3 → 1.6** : ASR temps réel, LLM + prompts, écrans historique /
-   dictionnaire, réglages, release interne.
+   - [x] orchestrer le pipeline (`Dictation`) et poser l'écran de dictée
+2. **Sprint 1.3 → 1.6** : écrans historique / dictionnaire, réglages,
+   release interne.
 
 ---
 
