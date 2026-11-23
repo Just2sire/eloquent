@@ -12,6 +12,10 @@ part "dictation_providers.g.dart";
 @Riverpod(keepAlive: true)
 AsrDataSource asrDataSource(Ref ref) => SherpaAsrDataSource();
 
+/// Source de nettoyage LLM on-device, partagée par toute l'application.
+@Riverpod(keepAlive: true)
+LlmDataSource llmDataSource(Ref ref) => EdgeAiLlmDataSource();
+
 /// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
 ///
 /// `null` quand le catalogue ne propose aucun modèle ASR pour cette

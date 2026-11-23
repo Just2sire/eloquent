@@ -39,6 +39,9 @@ dependencies:
   sherpa_onnx: ^2.0.1
   record: ^7.2.0
   permission_handler: ^13.0.2
+  #  AI — nettoyage local du texte (LiteRT-LM, GPU OpenCL)
+  flutter_edge_ai: ^2.6.0
+  flutter_edge_ai_litertlm: ^1.20.1
 
 dev_dependencies:
   flutter_test:
