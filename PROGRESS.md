@@ -563,6 +563,45 @@ clause vide, injection du vocabulaire dans l'ordre fourni, consignes anglaises,
 texte placé après les consignes, langue de sortie, et couverture exhaustive des
 outils × langues.
 
+### 3.19 Orchestration de la dictée (branche `feature/dictation-notifier`)
+
+`DictationState` (sealed) et `Dictation` (`@Riverpod(keepAlive: true)`) portent
+le pipeline complet :
+
+`DictationIdle → DictationPreparing → DictationRecording → DictationCleaning →
+DictationReady`, plus `DictationError`.
+
+- `start()` charge le modèle ASR si la langue ou le chemin a changé, tente de
+  charger le LLM (sans lui, la dictée reste possible), puis ouvre le flux ;
+- les fragments remplacent `partialText` : l'écran émet une hypothèse complète,
+  pas des mots ajoutés ;
+- `stop()` coupe la capture, **attend la livraison du dernier fragment** avant
+  de lire le texte, nettoie via le LLM en publiant `partialClean` à chaque
+  token, calcule mots et mots/minute, puis enregistre la session ;
+- `transform(type)` applique un outil au texte nettoyé et met à jour la session
+  déjà enregistrée (même `uid`, upsert Isar) ;
+- `reset()` ramène l'écran à l'inactif.
+
+Écarts assumés par rapport aux specs :
+
+- `DictationPreparing` est ajouté : sans lui, l'écran resterait sur « inactif »
+  pendant le chargement du modèle et l'appui suivant serait pris pour un arrêt ;
+- `DictationError` ne porte que `AppError` (`error.message` sert de message) ;
+  `waveformData` est omis, aucun capteur ne le produit aujourd'hui ;
+- `DictationReady` expose `uid` et `createdAt` pour pouvoir réenregistrer la
+  session après une transformation.
+
+Un échec de chargement du LLM, de lecture du dictionnaire ou d'écriture dans
+l'historique est loggé et n'interrompt pas la dictée : le texte brut reste
+disponible. En revanche, un échec de transcription ou de transformation passe
+l'écran en `DictationError` — le texte déjà produit reste dans l'historique.
+
+Tests : `dictation_notifier_test.dart` (16 cas) avec des faux datasources ASR et
+LLM, un faux repository d'historique et un faux modèle : démarrage et double
+appui, fragments, nettoyage, repli sur le texte brut, transcription vide,
+échec d'arrêt, transformation et persistance, refus sans modèle chargé, et les
+deux helpers `countWords` / `wordsPerMinute`.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
