@@ -636,6 +636,27 @@ Tests : `dictation_page_test.dart` (7 cas) avec un notifier factice qui
 enregistre les appels — démarrage depuis l'inactif, préparation, hypothèse et
 arrêt, résumé chiffré, puce de transformation, message d'erreur micro.
 
+### 3.21 Coquille à onglets (branche `feature/app-shell`)
+
+L'application a maintenant une navigation principale : `AppShell` compose sa
+propre `Scaffold` avec une `NavigationBar` à quatre onglets — Dictée,
+Historique, Dictionnaire, Réglages. C'est l'exception prévue au §5.5 : toutes
+les pages hébergées gardent `AppScaffold` et leur propre barre d'application.
+
+- le routeur utilise `StatefulShellRoute.indexedStack` : chaque onglet conserve
+  sa pile de navigation et son état quand on en change ;
+- réappuyer sur l'onglet actif le ramène à sa racine
+  (`goBranch(initialLocation: index == currentIndex)`) ;
+- la racine `/` redirige vers `/dictation` : l'écran de dictée est désormais
+  celui du lancement. L'onboarding prendra cette redirection à sa charge au
+  premier lancement ;
+- les sous-pages (`/history/:id`, `/settings/models`…) restent dans leur onglet,
+  barre visible.
+
+Tests : `app_shell_test.dart` (2 cas) sur le vrai routeur — la racine affiche la
+dictée avec quatre destinations, et l'onglet Réglages ouvre bien l'écran des
+paramètres.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -649,8 +670,9 @@ arrêt, résumé chiffré, puce de transformation, message d'erreur micro.
    - [x] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm` (`llamadart` restant)
    - [x] implémenter `SherpaAsrDataSource`, `EdgeAiLlmDataSource`
    - [x] orchestrer le pipeline (`Dictation`) et poser l'écran de dictée
-2. **Sprint 1.3 → 1.6** : écrans historique / dictionnaire, réglages,
-   release interne.
+2. **Sprint 1.3 → 1.6** :
+   - [x] coquille à onglets (`AppShell`) et écran de dictée
+   - [ ] écrans historique / dictionnaire, réglages, release interne
 
 ---
 
@@ -703,6 +725,10 @@ arrêt, résumé chiffré, puce de transformation, message d'erreur micro.
 - **Onboarding en `Notifier`** : `start()` explicite plutôt qu'un `AsyncNotifier`
   dont le `build()` lancerait le téléchargement dès la première lecture ; la
   progression est agrégée sur les octets de tout le palier.
+- **Navigation principale** : quatre onglets (Dictée, Historique, Dictionnaire,
+  Réglages) sous `StatefulShellRoute.indexedStack`, chacun avec sa propre pile ;
+  la racine redirige vers la dictée et l'onboarding s'y branchera au premier
+  lancement.
 
 ### Points restants
 
