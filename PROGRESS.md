@@ -657,6 +657,41 @@ Tests : `app_shell_test.dart` (2 cas) sur le vrai routeur — la racine affiche 
 dictée avec quatre destinations, et l'onglet Réglages ouvre bien l'écran des
 paramètres.
 
+### 3.22 Parcours de premier lancement (branche `feature/onboarding-flow`)
+
+L'application ne peut plus être utilisée sans modèles : la garde d'entrée du
+routeur impose l'onboarding tant que `isFirstLaunch` est vrai. `OnboardingPage`
+tient les trois étapes dans un seul écran (`AnimatedSwitcher`) — accueil,
+langue, téléchargement — afin qu'un téléchargement de près d'un gigaoctet ne
+se perde pas au changement d'étape.
+
+- **accueil** : rappel que la dictée reste sur l'appareil ;
+- **langue** : `SegmentedButton` FR/EN, persistée dès l'appui via
+  `settingsProvider.notifier.setAsrLanguage` ;
+- **téléchargement** : palier détecté et taille cumulée, puis progression
+  agrégée (modèle courant, pourcentage, octets), succès ou échec avec
+  « Réessayer ».
+
+Points de conception :
+
+- la garde (`_onboardingGuard`) est asynchrone et reçoit `onboardingRequired`
+  en paramètre : `router()` reste pur, `appRouterProvider` y branche la lecture
+  de `settingsProvider.future`. Une erreur de lecture retombe sur « pas
+  d'onboarding » plutôt que de bloquer l'app sur un parcours dont la fin ne
+  pourrait pas être enregistrée ;
+- `AppRoutes.onboarding` reste la seule route réelle : les anciennes
+  sous-routes (`/onboarding/language`, `/tier`, `/download`) redirigent vers le
+  début du parcours, donc les liens existants ne cassent pas ;
+- le retour n'est proposé que hors téléchargement actif ou terminé ; abandonner
+  en cours laisserait des fichiers `.part` sur le disque ;
+- les tailles sont formatées avec le séparateur décimal de la locale et les
+  unités `Mo`/`Go` ou `MB`/`GB` selon la langue.
+
+Tests : `onboarding_page_test.dart` (7 cas) et `app_router_test.dart` (4 cas) —
+étapes, persistance de la langue, lancement du téléchargement, progression,
+échec générique (jamais le message technique), garde dans les deux sens, lien de
+sous-étape, et fin du parcours qui ouvre la dictée.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -672,6 +707,7 @@ paramètres.
    - [x] orchestrer le pipeline (`Dictation`) et poser l'écran de dictée
 2. **Sprint 1.3 → 1.6** :
    - [x] coquille à onglets (`AppShell`) et écran de dictée
+   - [x] parcours de premier lancement et garde de routeur
    - [ ] écrans historique / dictionnaire, réglages, release interne
 
 ---
@@ -727,8 +763,12 @@ paramètres.
   progression est agrégée sur les octets de tout le palier.
 - **Navigation principale** : quatre onglets (Dictée, Historique, Dictionnaire,
   Réglages) sous `StatefulShellRoute.indexedStack`, chacun avec sa propre pile ;
-  la racine redirige vers la dictée et l'onboarding s'y branchera au premier
+  la racine redirige vers la dictée et l'onboarding s'y branche au premier
   lancement.
+- **Garde d'onboarding** : `router()` prend un callback `onboardingRequired`
+  asynchrone plutôt que de lire les réglages lui-même ; `appRouterProvider` y
+  branche `settingsProvider`, ce qui garde `core/` indépendant des features et
+  laisse les tests de routeur piloter la garde sans base locale.
 
 ### Points restants
 
