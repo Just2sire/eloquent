@@ -322,5 +322,20 @@
   "@dictationErrorModel": { "description": "Erreur affichée quand le modèle ASR est absent ou illisible" },
 
   "dictationErrorGeneric": "Une erreur est survenue pendant la dictée. Réessaie.",
-  "@dictationErrorGeneric": { "description": "Erreur affichée pour tout autre échec du pipeline" }
+  "@dictationErrorGeneric": { "description": "Erreur affichée pour tout autre échec du pipeline" },
+
+  "@__sectionShell": {
+    "description": "━━━ SHELL — Barre d'onglets principale ━━━"
+  },
+  "navDictation": "Dictée",
+  "@navDictation": { "description": "Onglet de l'écran de dictée" },
+
+  "navHistory": "Historique",
+  "@navHistory": { "description": "Onglet des sessions enregistrées" },
+
+  "navDictionary": "Dictionnaire",
+  "@navDictionary": { "description": "Onglet du vocabulaire personnalisé" },
+
+  "navSettings": "Réglages",
+  "@navSettings": { "description": "Onglet des réglages de l'application" }
 }

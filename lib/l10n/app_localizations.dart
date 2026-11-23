@@ -595,6 +595,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une erreur est survenue pendant la dictée. Réessaie.'**
   String get dictationErrorGeneric;
+
+  /// Onglet de l'écran de dictée
+  ///
+  /// In fr, this message translates to:
+  /// **'Dictée'**
+  String get navDictation;
+
+  /// Onglet des sessions enregistrées
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get navHistory;
+
+  /// Onglet du vocabulaire personnalisé
+  ///
+  /// In fr, this message translates to:
+  /// **'Dictionnaire'**
+  String get navDictionary;
+
+  /// Onglet des réglages de l'application
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get navSettings;
 }
 
 class _AppLocalizationsDelegate
