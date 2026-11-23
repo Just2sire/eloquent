@@ -337,5 +337,111 @@
   "@navDictionary": { "description": "Tab of the custom vocabulary" },
 
   "navSettings": "Settings",
-  "@navSettings": { "description": "Tab of the application settings" }
+  "@navSettings": { "description": "Tab of the application settings" },
+
+  "@__sectionOnboardingFlow": {
+    "description": "━━━ ONBOARDING FLOW — First launch and model download ━━━"
+  },
+  "onboardingTitle": "Welcome",
+  "@onboardingTitle": { "description": "App bar title of the onboarding" },
+
+  "onboardingWelcomeTitle": "Your dictation stays on your phone",
+  "@onboardingWelcomeTitle": { "description": "Title of the onboarding welcome step" },
+
+  "onboardingWelcomeBody": "Eloquent transcribes your voice and cleans the text right on the device. No audio is sent to a server.",
+  "@onboardingWelcomeBody": { "description": "Offline-first explanation of the welcome step" },
+
+  "onboardingStartAction": "Get started",
+  "@onboardingStartAction": { "description": "Button of the first onboarding step" },
+
+  "onboardingLanguageTitle": "Dictation language",
+  "@onboardingLanguageTitle": { "description": "Title of the language step" },
+
+  "onboardingLanguageBody": "Pick the language you will dictate in most often. You can change it later in the settings.",
+  "@onboardingLanguageBody": { "description": "Explanation of the language step" },
+
+  "onboardingLanguageFr": "Français",
+  "@onboardingLanguageFr": { "description": "French language choice, shown in its own language" },
+
+  "onboardingLanguageEn": "English",
+  "@onboardingLanguageEn": { "description": "English language choice, shown in its own language" },
+
+  "onboardingContinueAction": "Continue",
+  "@onboardingContinueAction": { "description": "Confirm button of an onboarding step" },
+
+  "onboardingModelsTitle": "Local models",
+  "@onboardingModelsTitle": { "description": "Title of the model download step" },
+
+  "onboardingModelsBody": "Two models are needed: speech recognition and text cleaning. They are downloaded once, then the app works offline.",
+  "@onboardingModelsBody": { "description": "Explanation of the models needed for offline operation" },
+
+  "onboardingTier1": "Light configuration (under 8 GB of RAM)",
+  "@onboardingTier1": { "description": "Label of hardware tier 1" },
+
+  "onboardingTier2": "Balanced configuration (8 to 12 GB of RAM)",
+  "@onboardingTier2": { "description": "Label of hardware tier 2" },
+
+  "onboardingTier3": "Full configuration (12 GB or more)",
+  "@onboardingTier3": { "description": "Label of hardware tier 3" },
+
+  "onboardingSizeMegabytes": "MB",
+  "@onboardingSizeMegabytes": { "description": "Model size unit, in megabytes" },
+
+  "onboardingSizeGigabytes": "GB",
+  "@onboardingSizeGigabytes": { "description": "Model size unit, in gigabytes" },
+
+  "onboardingModelsSize": "Total size: {size}",
+  "@onboardingModelsSize": {
+    "description": "Cumulative size of the models to download",
+    "placeholders": {
+      "size": { "type": "String", "example": "2.1 GB" }
+    }
+  },
+
+  "onboardingDownloadAction": "Download the models",
+  "@onboardingDownloadAction": { "description": "Button starting the model download" },
+
+  "onboardingRetryAction": "Try again",
+  "@onboardingRetryAction": { "description": "Button restarting an interrupted download" },
+
+  "onboardingDetectingTier": "Detecting your device…",
+  "@onboardingDetectingTier": { "description": "Message shown while reading the hardware tier" },
+
+  "onboardingDownloadingModel": "Model {index} of {count}",
+  "@onboardingDownloadingModel": {
+    "description": "Rank of the model being downloaded",
+    "placeholders": {
+      "index": { "type": "int", "example": "1" },
+      "count": { "type": "int", "example": "2" }
+    }
+  },
+
+  "onboardingDownloadProgress": "{percent}%",
+  "@onboardingDownloadProgress": {
+    "description": "Downloaded percentage of all models",
+    "placeholders": {
+      "percent": { "type": "int", "example": "42" }
+    }
+  },
+
+  "onboardingDownloadedBytes": "{downloaded} of {total}",
+  "@onboardingDownloadedBytes": {
+    "description": "Downloaded bytes out of the total, already formatted",
+    "placeholders": {
+      "downloaded": { "type": "String", "example": "640 MB" },
+      "total": { "type": "String", "example": "2.1 GB" }
+    }
+  },
+
+  "onboardingReadyTitle": "All set",
+  "@onboardingReadyTitle": { "description": "Title shown when the models are installed" },
+
+  "onboardingReadyBody": "You can dictate offline right now.",
+  "@onboardingReadyBody": { "description": "Message shown when the models are installed" },
+
+  "onboardingReadyAction": "Start dictating",
+  "@onboardingReadyAction": { "description": "Button opening the dictation at the end of onboarding" },
+
+  "onboardingErrorBody": "The download failed. Check your connection and try again.",
+  "@onboardingErrorBody": { "description": "Failure message of the model download" }
 }
