@@ -197,4 +197,110 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get routerComingSoon => 'Écran en cours de développement';
+
+  @override
+  String get dictationTitle => 'Dictée';
+
+  @override
+  String get dictationIdleTitle => 'Prêt à dicter';
+
+  @override
+  String get dictationIdleSubtitle =>
+      'Appuie sur le micro et parle. La transcription reste sur ton téléphone.';
+
+  @override
+  String get dictationStartAction => 'Démarrer la dictée';
+
+  @override
+  String get dictationStopAction => 'Arrêter la dictée';
+
+  @override
+  String get dictationPreparingLabel => 'Préparation du moteur local…';
+
+  @override
+  String get dictationPreparingHint =>
+      'Le premier lancement charge le modèle : quelques secondes suffisent.';
+
+  @override
+  String get dictationRecordingLabel => 'Écoute en cours…';
+
+  @override
+  String get dictationRecordingPlaceholder => 'Parle, le texte apparaîtra ici.';
+
+  @override
+  String get dictationCleaningLabel => 'Nettoyage du texte…';
+
+  @override
+  String get dictationCleaningHint =>
+      'Le modèle local corrige la ponctuation et retire les hésitations.';
+
+  @override
+  String get dictationReadyTitle => 'Transcription prête';
+
+  @override
+  String dictationWordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mots',
+      one: '1 mot',
+      zero: 'Aucun mot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dictationDurationLabel(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String dictationWpmLabel(String wpm) {
+    return '$wpm mots/min';
+  }
+
+  @override
+  String get dictationTransformTitle => 'Transformer';
+
+  @override
+  String get dictationTransformFormal => 'Formel';
+
+  @override
+  String get dictationTransformSummary => 'Points clés';
+
+  @override
+  String get dictationTransformShort => 'Raccourcir';
+
+  @override
+  String get dictationTransformLong => 'Développer';
+
+  @override
+  String get dictationTransformBullets => 'Liste';
+
+  @override
+  String get dictationTransformingLabel => 'Transformation en cours…';
+
+  @override
+  String get dictationCopyAction => 'Copier';
+
+  @override
+  String get dictationCopiedMessage => 'Texte copié';
+
+  @override
+  String get dictationNewAction => 'Nouvelle dictée';
+
+  @override
+  String get dictationErrorTitle => 'La dictée s\'est arrêtée';
+
+  @override
+  String get dictationErrorMicrophone =>
+      'Micro inaccessible. Autorise le microphone dans les réglages Android, puis réessaie.';
+
+  @override
+  String get dictationErrorModel =>
+      'Le modèle de reconnaissance n\'est pas disponible. Termine le téléchargement puis réessaie.';
+
+  @override
+  String get dictationErrorGeneric =>
+      'Une erreur est survenue pendant la dictée. Réessaie.';
 }

@@ -217,5 +217,110 @@
   },
 
   "routerComingSoon": "Écran en cours de développement",
-  "@routerComingSoon": { "description": "Badge affiché sur les écrans placeholder non encore implémentés" }
+  "@routerComingSoon": { "description": "Badge affiché sur les écrans placeholder non encore implémentés" },
+
+  "@__sectionDictation": {
+    "description": "━━━ DICTATION — Écran de dictée vocale ━━━"
+  },
+  "dictationTitle": "Dictée",
+  "@dictationTitle": { "description": "Titre de la barre d'application de l'écran de dictée" },
+
+  "dictationIdleTitle": "Prêt à dicter",
+  "@dictationIdleTitle": { "description": "Titre affiché quand aucune dictée n'est en cours" },
+
+  "dictationIdleSubtitle": "Appuie sur le micro et parle. La transcription reste sur ton téléphone.",
+  "@dictationIdleSubtitle": { "description": "Explication affichée au repos, sous le titre" },
+
+  "dictationStartAction": "Démarrer la dictée",
+  "@dictationStartAction": { "description": "Libellé du bouton et de l'action d'accessibilité pour démarrer la capture" },
+
+  "dictationStopAction": "Arrêter la dictée",
+  "@dictationStopAction": { "description": "Libellé du bouton et de l'action d'accessibilité pour arrêter la capture" },
+
+  "dictationPreparingLabel": "Préparation du moteur local…",
+  "@dictationPreparingLabel": { "description": "Message affiché pendant le chargement des modèles" },
+
+  "dictationPreparingHint": "Le premier lancement charge le modèle : quelques secondes suffisent.",
+  "@dictationPreparingHint": { "description": "Précision affichée sous le message de préparation" },
+
+  "dictationRecordingLabel": "Écoute en cours…",
+  "@dictationRecordingLabel": { "description": "Statut affiché pendant la capture micro" },
+
+  "dictationRecordingPlaceholder": "Parle, le texte apparaîtra ici.",
+  "@dictationRecordingPlaceholder": { "description": "Invite affichée dans la zone de texte tant que rien n'est transcrit" },
+
+  "dictationCleaningLabel": "Nettoyage du texte…",
+  "@dictationCleaningLabel": { "description": "Statut affiché pendant le nettoyage par le modèle local" },
+
+  "dictationCleaningHint": "Le modèle local corrige la ponctuation et retire les hésitations.",
+  "@dictationCleaningHint": { "description": "Précision affichée sous le message de nettoyage" },
+
+  "dictationReadyTitle": "Transcription prête",
+  "@dictationReadyTitle": { "description": "Titre affiché quand la dictée est terminée" },
+
+  "dictationWordCount": "{count, plural, =0{Aucun mot} =1{1 mot} other{{count} mots}}",
+  "@dictationWordCount": {
+    "description": "Nombre de mots de la transcription",
+    "placeholders": {
+      "count": { "type": "int", "example": "12" }
+    }
+  },
+
+  "dictationDurationLabel": "{seconds} s",
+  "@dictationDurationLabel": {
+    "description": "Durée de la dictée en secondes",
+    "placeholders": {
+      "seconds": { "type": "int", "example": "42" }
+    }
+  },
+
+  "dictationWpmLabel": "{wpm} mots/min",
+  "@dictationWpmLabel": {
+    "description": "Débit de dictée en mots par minute, déjà arrondi",
+    "placeholders": {
+      "wpm": { "type": "String", "example": "96" }
+    }
+  },
+
+  "dictationTransformTitle": "Transformer",
+  "@dictationTransformTitle": { "description": "Titre du groupe d'outils de transformation" },
+
+  "dictationTransformFormal": "Formel",
+  "@dictationTransformFormal": { "description": "Outil de transformation : registre formel" },
+
+  "dictationTransformSummary": "Points clés",
+  "@dictationTransformSummary": { "description": "Outil de transformation : liste des points clés" },
+
+  "dictationTransformShort": "Raccourcir",
+  "@dictationTransformShort": { "description": "Outil de transformation : résumé court" },
+
+  "dictationTransformLong": "Développer",
+  "@dictationTransformLong": { "description": "Outil de transformation : texte développé" },
+
+  "dictationTransformBullets": "Liste",
+  "@dictationTransformBullets": { "description": "Outil de transformation : liste à puces" },
+
+  "dictationTransformingLabel": "Transformation en cours…",
+  "@dictationTransformingLabel": { "description": "Message affiché pendant l'application d'un outil de transformation" },
+
+  "dictationCopyAction": "Copier",
+  "@dictationCopyAction": { "description": "Bouton copiant le texte dans le presse-papiers" },
+
+  "dictationCopiedMessage": "Texte copié",
+  "@dictationCopiedMessage": { "description": "Confirmation affichée après la copie du texte" },
+
+  "dictationNewAction": "Nouvelle dictée",
+  "@dictationNewAction": { "description": "Bouton ramenant l'écran à l'état inactif" },
+
+  "dictationErrorTitle": "La dictée s'est arrêtée",
+  "@dictationErrorTitle": { "description": "Titre affiché quand une étape du pipeline échoue" },
+
+  "dictationErrorMicrophone": "Micro inaccessible. Autorise le microphone dans les réglages Android, puis réessaie.",
+  "@dictationErrorMicrophone": { "description": "Erreur affichée quand la permission micro est refusée" },
+
+  "dictationErrorModel": "Le modèle de reconnaissance n'est pas disponible. Termine le téléchargement puis réessaie.",
+  "@dictationErrorModel": { "description": "Erreur affichée quand le modèle ASR est absent ou illisible" },
+
+  "dictationErrorGeneric": "Une erreur est survenue pendant la dictée. Réessaie.",
+  "@dictationErrorGeneric": { "description": "Erreur affichée pour tout autre échec du pipeline" }
 }

@@ -217,5 +217,110 @@
   },
 
   "routerComingSoon": "Screen under development",
-  "@routerComingSoon": { "description": "Badge shown on placeholder screens that are not implemented yet" }
+  "@routerComingSoon": { "description": "Badge shown on placeholder screens that are not implemented yet" },
+
+  "@__sectionDictation": {
+    "description": "━━━ DICTATION — Voice dictation screen ━━━"
+  },
+  "dictationTitle": "Dictation",
+  "@dictationTitle": { "description": "App bar title of the dictation screen" },
+
+  "dictationIdleTitle": "Ready to dictate",
+  "@dictationIdleTitle": { "description": "Title shown when no dictation is running" },
+
+  "dictationIdleSubtitle": "Tap the microphone and speak. The transcript stays on your phone.",
+  "@dictationIdleSubtitle": { "description": "Explanation shown at rest, under the title" },
+
+  "dictationStartAction": "Start dictation",
+  "@dictationStartAction": { "description": "Button and accessibility label to start the capture" },
+
+  "dictationStopAction": "Stop dictation",
+  "@dictationStopAction": { "description": "Button and accessibility label to stop the capture" },
+
+  "dictationPreparingLabel": "Preparing the local engine…",
+  "@dictationPreparingLabel": { "description": "Message shown while the models load" },
+
+  "dictationPreparingHint": "The first launch loads the model: a few seconds is enough.",
+  "@dictationPreparingHint": { "description": "Detail shown under the preparing message" },
+
+  "dictationRecordingLabel": "Listening…",
+  "@dictationRecordingLabel": { "description": "Status shown while the microphone captures" },
+
+  "dictationRecordingPlaceholder": "Speak, the text will appear here.",
+  "@dictationRecordingPlaceholder": { "description": "Prompt shown in the text area while nothing is transcribed" },
+
+  "dictationCleaningLabel": "Cleaning the text…",
+  "@dictationCleaningLabel": { "description": "Status shown while the local model cleans the text" },
+
+  "dictationCleaningHint": "The local model fixes punctuation and removes filler words.",
+  "@dictationCleaningHint": { "description": "Detail shown under the cleaning message" },
+
+  "dictationReadyTitle": "Transcript ready",
+  "@dictationReadyTitle": { "description": "Title shown when the dictation is finished" },
+
+  "dictationWordCount": "{count, plural, =0{No words} =1{1 word} other{{count} words}}",
+  "@dictationWordCount": {
+    "description": "Word count of the transcript",
+    "placeholders": {
+      "count": { "type": "int", "example": "12" }
+    }
+  },
+
+  "dictationDurationLabel": "{seconds}s",
+  "@dictationDurationLabel": {
+    "description": "Dictation duration in seconds",
+    "placeholders": {
+      "seconds": { "type": "int", "example": "42" }
+    }
+  },
+
+  "dictationWpmLabel": "{wpm} words/min",
+  "@dictationWpmLabel": {
+    "description": "Dictation rate in words per minute, already rounded",
+    "placeholders": {
+      "wpm": { "type": "String", "example": "96" }
+    }
+  },
+
+  "dictationTransformTitle": "Transform",
+  "@dictationTransformTitle": { "description": "Title of the transformation tools group" },
+
+  "dictationTransformFormal": "Formal",
+  "@dictationTransformFormal": { "description": "Transformation tool: formal register" },
+
+  "dictationTransformSummary": "Key points",
+  "@dictationTransformSummary": { "description": "Transformation tool: key points list" },
+
+  "dictationTransformShort": "Shorten",
+  "@dictationTransformShort": { "description": "Transformation tool: short summary" },
+
+  "dictationTransformLong": "Expand",
+  "@dictationTransformLong": { "description": "Transformation tool: expanded text" },
+
+  "dictationTransformBullets": "List",
+  "@dictationTransformBullets": { "description": "Transformation tool: bullet list" },
+
+  "dictationTransformingLabel": "Transforming…",
+  "@dictationTransformingLabel": { "description": "Message shown while a transformation tool runs" },
+
+  "dictationCopyAction": "Copy",
+  "@dictationCopyAction": { "description": "Button copying the text to the clipboard" },
+
+  "dictationCopiedMessage": "Text copied",
+  "@dictationCopiedMessage": { "description": "Confirmation shown after copying the text" },
+
+  "dictationNewAction": "New dictation",
+  "@dictationNewAction": { "description": "Button sending the screen back to the idle state" },
+
+  "dictationErrorTitle": "The dictation stopped",
+  "@dictationErrorTitle": { "description": "Title shown when a pipeline step fails" },
+
+  "dictationErrorMicrophone": "Microphone unavailable. Allow the microphone in the Android settings, then try again.",
+  "@dictationErrorMicrophone": { "description": "Error shown when the microphone permission is denied" },
+
+  "dictationErrorModel": "The recognition model is unavailable. Finish the download, then try again.",
+  "@dictationErrorModel": { "description": "Error shown when the ASR model is missing or unreadable" },
+
+  "dictationErrorGeneric": "Something went wrong during the dictation. Try again.",
+  "@dictationErrorGeneric": { "description": "Error shown for any other pipeline failure" }
 }
