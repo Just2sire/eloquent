@@ -509,6 +509,39 @@ Tests : `pcm_test.dart` (3 cas) — conversion petit-boutiste, tampon impair,
 tampon vide. Les chemins natifs (isolate, FFI, micro) demandent un appareil et
 sont couverts par les tests d'intégration à venir.
 
+### 3.17 Nettoyage LLM (branche `feature/edge-ai-llm`)
+
+`EdgeAiLlmDataSource` implémente `LlmDataSource` sur LiteRT-LM :
+
+- le runtime natif rend la main entre deux tokens, donc **pas d'isolate** ici,
+  contrairement à sherpa-onnx ;
+- `load` installe le bundle « sur place » (`installModel(...).fromFile(...)`,
+  aucune copie des 977 Mo) puis le charge via `getActiveModel` ;
+- `run` ouvre une **session neuve à chaque exécution** et la ferme dans un
+  `finally` : le KV cache ne survit pas d'un texte à l'autre, et une annulation
+  du flux ne laisse pas de session ouverte ;
+- `unload` ferme la session puis le modèle, et absorbe les erreurs de fermeture
+  (elles ne doivent pas masquer l'échec initial) ;
+- les paramètres viennent de `AiModelConfig.params` : `LlmInferenceParams.fromMap`
+  lit `maxTokens`, `temperature`, `maxOutputTokens`, `topK`, `randomSeed` et
+  `backend`, avec des valeurs par défaut si une clé manque ou est mal typée ;
+- `litertlmModelType` déduit la famille du bundle de son nom : `flutter_edge_ai`
+  en tire le gabarit de conversation, et étiqueter Qwen3 comme un modèle
+  générique activerait le mode « réflexion » ;
+- au **premier build** Android, le plugin télécharge les bibliothèques natives
+  LiteRT-LM (archive vérifiée par checksum) et les met en cache dans
+  `%LOCALAPPDATA%\litertlm_dart\native` : les builds suivants sont hors ligne.
+
+Point ouvert : le contrat `LlmDataSource.run(prompt)` n'accepte qu'un seul tour,
+alors que le POC plaçait les consignes dans `systemInstruction`. Les consignes
+sont donc envoyées dans le tour utilisateur. Si la qualité mesurée baisse, il
+faudra proposer à l'auteur un `run(prompt, {String? systemInstruction})`.
+
+Tests : `edge_ai_llm_data_source_test.dart` (9 cas) — lecture des paramètres
+(défauts, catalogue, valeur mal typée, entier accepté comme décimal, backend
+demandé, backend inconnu) et reconnaissance du gabarit (Qwen3, Qwen 2.5,
+inconnu). Les appels natifs demandent un appareil.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -519,8 +552,8 @@ sont couverts par les tests d'intégration à venir.
    - [x] `AiModelRepositoryImpl` + `aiModelRepositoryProvider`
    - [x] `DeviceCapabilityProbe` (seuils du POC) + `detectedTierProvider`
    - [x] `onboarding_providers.dart` (`OnboardingStatus` + orchestration)
-   - [ ] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm`, `llamadart`
-   - [ ] implémenter `SherpaAsrDataSource`, `EdgeAiLlmDataSource`
+   - [x] ajouter `sherpa_onnx`, `flutter_edge_ai_litertlm` (`llamadart` restant)
+   - [x] implémenter `SherpaAsrDataSource`, `EdgeAiLlmDataSource`
 2. **Sprint 1.3 → 1.6** : ASR temps réel, LLM + prompts, écrans historique /
    dictionnaire, réglages, release interne.
 
