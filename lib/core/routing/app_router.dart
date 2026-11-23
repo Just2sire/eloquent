@@ -3,6 +3,7 @@ import "package:eloquent/core/theme/app_spacing.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../features/dictation/presentation/pages/dictation_page.dart";
 import "../../shared/presentation/widgets/layouts/app_scaffold.dart";
 import "../configs/env.dart";
 import "index.dart";
@@ -71,10 +72,7 @@ GoRouter router() => GoRouter(
       pageBuilder: (context, state) => AppTransitions.fade(
         context: context,
         state: state,
-        child: const _Placeholder(
-          title: "Dictée",
-          subtitle: "Transcription en temps réel",
-        ),
+        child: const DictationPage(),
       ),
     ),
 

@@ -421,6 +421,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Écran en cours de développement'**
   String get routerComingSoon;
+
+  /// Titre de la barre d'application de l'écran de dictée
+  ///
+  /// In fr, this message translates to:
+  /// **'Dictée'**
+  String get dictationTitle;
+
+  /// Titre affiché quand aucune dictée n'est en cours
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt à dicter'**
+  String get dictationIdleTitle;
+
+  /// Explication affichée au repos, sous le titre
+  ///
+  /// In fr, this message translates to:
+  /// **'Appuie sur le micro et parle. La transcription reste sur ton téléphone.'**
+  String get dictationIdleSubtitle;
+
+  /// Libellé du bouton et de l'action d'accessibilité pour démarrer la capture
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer la dictée'**
+  String get dictationStartAction;
+
+  /// Libellé du bouton et de l'action d'accessibilité pour arrêter la capture
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter la dictée'**
+  String get dictationStopAction;
+
+  /// Message affiché pendant le chargement des modèles
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation du moteur local…'**
+  String get dictationPreparingLabel;
+
+  /// Précision affichée sous le message de préparation
+  ///
+  /// In fr, this message translates to:
+  /// **'Le premier lancement charge le modèle : quelques secondes suffisent.'**
+  String get dictationPreparingHint;
+
+  /// Statut affiché pendant la capture micro
+  ///
+  /// In fr, this message translates to:
+  /// **'Écoute en cours…'**
+  String get dictationRecordingLabel;
+
+  /// Invite affichée dans la zone de texte tant que rien n'est transcrit
+  ///
+  /// In fr, this message translates to:
+  /// **'Parle, le texte apparaîtra ici.'**
+  String get dictationRecordingPlaceholder;
+
+  /// Statut affiché pendant le nettoyage par le modèle local
+  ///
+  /// In fr, this message translates to:
+  /// **'Nettoyage du texte…'**
+  String get dictationCleaningLabel;
+
+  /// Précision affichée sous le message de nettoyage
+  ///
+  /// In fr, this message translates to:
+  /// **'Le modèle local corrige la ponctuation et retire les hésitations.'**
+  String get dictationCleaningHint;
+
+  /// Titre affiché quand la dictée est terminée
+  ///
+  /// In fr, this message translates to:
+  /// **'Transcription prête'**
+  String get dictationReadyTitle;
+
+  /// Nombre de mots de la transcription
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun mot} =1{1 mot} other{{count} mots}}'**
+  String dictationWordCount(int count);
+
+  /// Durée de la dictée en secondes
+  ///
+  /// In fr, this message translates to:
+  /// **'{seconds} s'**
+  String dictationDurationLabel(int seconds);
+
+  /// Débit de dictée en mots par minute, déjà arrondi
+  ///
+  /// In fr, this message translates to:
+  /// **'{wpm} mots/min'**
+  String dictationWpmLabel(String wpm);
+
+  /// Titre du groupe d'outils de transformation
+  ///
+  /// In fr, this message translates to:
+  /// **'Transformer'**
+  String get dictationTransformTitle;
+
+  /// Outil de transformation : registre formel
+  ///
+  /// In fr, this message translates to:
+  /// **'Formel'**
+  String get dictationTransformFormal;
+
+  /// Outil de transformation : liste des points clés
+  ///
+  /// In fr, this message translates to:
+  /// **'Points clés'**
+  String get dictationTransformSummary;
+
+  /// Outil de transformation : résumé court
+  ///
+  /// In fr, this message translates to:
+  /// **'Raccourcir'**
+  String get dictationTransformShort;
+
+  /// Outil de transformation : texte développé
+  ///
+  /// In fr, this message translates to:
+  /// **'Développer'**
+  String get dictationTransformLong;
+
+  /// Outil de transformation : liste à puces
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste'**
+  String get dictationTransformBullets;
+
+  /// Message affiché pendant l'application d'un outil de transformation
+  ///
+  /// In fr, this message translates to:
+  /// **'Transformation en cours…'**
+  String get dictationTransformingLabel;
+
+  /// Bouton copiant le texte dans le presse-papiers
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier'**
+  String get dictationCopyAction;
+
+  /// Confirmation affichée après la copie du texte
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte copié'**
+  String get dictationCopiedMessage;
+
+  /// Bouton ramenant l'écran à l'état inactif
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle dictée'**
+  String get dictationNewAction;
+
+  /// Titre affiché quand une étape du pipeline échoue
+  ///
+  /// In fr, this message translates to:
+  /// **'La dictée s\'est arrêtée'**
+  String get dictationErrorTitle;
+
+  /// Erreur affichée quand la permission micro est refusée
+  ///
+  /// In fr, this message translates to:
+  /// **'Micro inaccessible. Autorise le microphone dans les réglages Android, puis réessaie.'**
+  String get dictationErrorMicrophone;
+
+  /// Erreur affichée quand le modèle ASR est absent ou illisible
+  ///
+  /// In fr, this message translates to:
+  /// **'Le modèle de reconnaissance n\'est pas disponible. Termine le téléchargement puis réessaie.'**
+  String get dictationErrorModel;
+
+  /// Erreur affichée pour tout autre échec du pipeline
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue pendant la dictée. Réessaie.'**
+  String get dictationErrorGeneric;
 }
 
 class _AppLocalizationsDelegate
