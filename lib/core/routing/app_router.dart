@@ -4,6 +4,7 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../features/dictation/presentation/pages/dictation_page.dart";
+import "../../features/onboarding/presentation/pages/onboarding_page.dart";
 import "../../shared/presentation/widgets/layouts/app_scaffold.dart";
 import "../configs/env.dart";
 import "index.dart";
@@ -11,55 +12,47 @@ import "index.dart";
 // Shell navigator key pour la bottom navigation bar
 // final _shellNavigatorKey = GlobalKey<NavigatorState>(debugLabel: "shell");
 
-GoRouter router() => GoRouter(
+/// Routeur de l'application.
+///
+/// [onboardingRequired] est consultée à chaque navigation : quand elle répond
+/// `true`, toute destination hors onboarding ramène au premier lancement.
+GoRouter router({Future<bool> Function()? onboardingRequired}) => GoRouter(
   initialLocation: AppRoutes.root,
   navigatorKey: AppNavigatorKey.instance,
   debugLogDiagnostics: Env.enableLogging,
+  redirect: (context, state) => _onboardingGuard(state, onboardingRequired),
   errorBuilder: (context, state) => const _RouterErrorPage(),
   routes: [
     // ── Racine ────────────────────────────────────────────────────────────
-    // L'accueil provisoire ouvre la dictée ; l'onboarding prendra le relais ici
-    // au premier lancement.
+    // La racine ouvre la dictée ; la garde d'onboarding décide si le premier
+    // lancement doit passer avant.
     GoRoute(
       path: AppRoutes.root,
       redirect: (context, state) => AppRoutes.dictation,
     ),
 
     // ── Onboarding (1er lancement) ───────────────────────────────────────────
+    // Un seul écran porte les trois étapes ; les anciennes sous-routes restent
+    // acceptées et ramènent au début du parcours.
     GoRoute(
       path: AppRoutes.onboarding,
       pageBuilder: (context, state) => AppTransitions.fade(
         context: context,
         state: state,
-        child: const _Placeholder(
-          title: "Bienvenue",
-          subtitle: "Dictée vocale on-device",
-        ),
+        child: const OnboardingPage(),
       ),
       routes: [
         GoRoute(
           path: "language",
-          pageBuilder: (context, state) => AppTransitions.slide(
-            context: context,
-            state: state,
-            child: const _Placeholder(title: "Langue de dictée"),
-          ),
+          redirect: (context, state) => AppRoutes.onboarding,
         ),
         GoRoute(
           path: "tier",
-          pageBuilder: (context, state) => AppTransitions.slide(
-            context: context,
-            state: state,
-            child: const _Placeholder(title: "Profil matériel"),
-          ),
+          redirect: (context, state) => AppRoutes.onboarding,
         ),
         GoRoute(
           path: "download",
-          pageBuilder: (context, state) => AppTransitions.slide(
-            context: context,
-            state: state,
-            child: const _Placeholder(title: "Téléchargement des modèles"),
-          ),
+          redirect: (context, state) => AppRoutes.onboarding,
         ),
       ],
     ),
@@ -190,6 +183,26 @@ GoRouter router() => GoRouter(
     ),
   ],
 );
+
+/// Garde d'entrée du routeur.
+///
+/// Tant que le premier lancement n'est pas terminé, toute destination hors
+/// onboarding ramène au parcours d'installation des modèles. Une fois les
+/// réglages chargés, l'ancienne page d'onboarding n'est plus accessible.
+Future<String?> _onboardingGuard(
+  GoRouterState state,
+  Future<bool> Function()? onboardingRequired,
+) async {
+  final required = await onboardingRequired?.call() ?? false;
+  final location = state.matchedLocation;
+  final inOnboarding =
+      location == AppRoutes.onboarding ||
+      location.startsWith("${AppRoutes.onboarding}/");
+
+  if (required && !inOnboarding) return AppRoutes.onboarding;
+  if (!required && inOnboarding) return AppRoutes.dictation;
+  return null;
+}
 
 /// Écran placeholder réutilisable — affiche le titre et sous-titre.
 class _Placeholder extends StatelessWidget {

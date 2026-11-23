@@ -312,4 +312,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSettings => 'Settings';
+
+  @override
+  String get onboardingTitle => 'Welcome';
+
+  @override
+  String get onboardingWelcomeTitle => 'Your dictation stays on your phone';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Eloquent transcribes your voice and cleans the text right on the device. No audio is sent to a server.';
+
+  @override
+  String get onboardingStartAction => 'Get started';
+
+  @override
+  String get onboardingLanguageTitle => 'Dictation language';
+
+  @override
+  String get onboardingLanguageBody =>
+      'Pick the language you will dictate in most often. You can change it later in the settings.';
+
+  @override
+  String get onboardingLanguageFr => 'Français';
+
+  @override
+  String get onboardingLanguageEn => 'English';
+
+  @override
+  String get onboardingContinueAction => 'Continue';
+
+  @override
+  String get onboardingModelsTitle => 'Local models';
+
+  @override
+  String get onboardingModelsBody =>
+      'Two models are needed: speech recognition and text cleaning. They are downloaded once, then the app works offline.';
+
+  @override
+  String get onboardingTier1 => 'Light configuration (under 8 GB of RAM)';
+
+  @override
+  String get onboardingTier2 => 'Balanced configuration (8 to 12 GB of RAM)';
+
+  @override
+  String get onboardingTier3 => 'Full configuration (12 GB or more)';
+
+  @override
+  String get onboardingSizeMegabytes => 'MB';
+
+  @override
+  String get onboardingSizeGigabytes => 'GB';
+
+  @override
+  String onboardingModelsSize(String size) {
+    return 'Total size: $size';
+  }
+
+  @override
+  String get onboardingDownloadAction => 'Download the models';
+
+  @override
+  String get onboardingRetryAction => 'Try again';
+
+  @override
+  String get onboardingDetectingTier => 'Detecting your device…';
+
+  @override
+  String onboardingDownloadingModel(int index, int count) {
+    return 'Model $index of $count';
+  }
+
+  @override
+  String onboardingDownloadProgress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String onboardingDownloadedBytes(String downloaded, String total) {
+    return '$downloaded of $total';
+  }
+
+  @override
+  String get onboardingReadyTitle => 'All set';
+
+  @override
+  String get onboardingReadyBody => 'You can dictate offline right now.';
+
+  @override
+  String get onboardingReadyAction => 'Start dictating';
+
+  @override
+  String get onboardingErrorBody =>
+      'The download failed. Check your connection and try again.';
 }

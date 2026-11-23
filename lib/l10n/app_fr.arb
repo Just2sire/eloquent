@@ -337,5 +337,111 @@
   "@navDictionary": { "description": "Onglet du vocabulaire personnalisé" },
 
   "navSettings": "Réglages",
-  "@navSettings": { "description": "Onglet des réglages de l'application" }
+  "@navSettings": { "description": "Onglet des réglages de l'application" },
+
+  "@__sectionOnboardingFlow": {
+    "description": "━━━ ONBOARDING FLOW — Premier lancement et téléchargement des modèles ━━━"
+  },
+  "onboardingTitle": "Bienvenue",
+  "@onboardingTitle": { "description": "Titre de la barre d'application de l'onboarding" },
+
+  "onboardingWelcomeTitle": "Ta dictée reste sur ton téléphone",
+  "@onboardingWelcomeTitle": { "description": "Titre de l'étape d'accueil de l'onboarding" },
+
+  "onboardingWelcomeBody": "Eloquent transcrit ta voix et nettoie le texte directement sur l'appareil. Aucun audio n'est envoyé à un serveur.",
+  "@onboardingWelcomeBody": { "description": "Explication offline-first de l'étape d'accueil" },
+
+  "onboardingStartAction": "Commencer",
+  "@onboardingStartAction": { "description": "Bouton de la première étape de l'onboarding" },
+
+  "onboardingLanguageTitle": "Langue de dictée",
+  "@onboardingLanguageTitle": { "description": "Titre de l'étape de choix de langue" },
+
+  "onboardingLanguageBody": "Choisis la langue que tu dicteras le plus souvent. Tu pourras la changer dans les réglages.",
+  "@onboardingLanguageBody": { "description": "Explication de l'étape de choix de langue" },
+
+  "onboardingLanguageFr": "Français",
+  "@onboardingLanguageFr": { "description": "Choix de la langue française, affiché dans sa propre langue" },
+
+  "onboardingLanguageEn": "English",
+  "@onboardingLanguageEn": { "description": "Choix de la langue anglaise, affiché dans sa propre langue" },
+
+  "onboardingContinueAction": "Continuer",
+  "@onboardingContinueAction": { "description": "Bouton de validation d'une étape de l'onboarding" },
+
+  "onboardingModelsTitle": "Modèles locaux",
+  "@onboardingModelsTitle": { "description": "Titre de l'étape de téléchargement des modèles" },
+
+  "onboardingModelsBody": "Deux modèles sont nécessaires : la reconnaissance vocale et le nettoyage du texte. Ils sont téléchargés une seule fois, puis l'app fonctionne hors-ligne.",
+  "@onboardingModelsBody": { "description": "Explication des modèles nécessaires au fonctionnement hors-ligne" },
+
+  "onboardingTier1": "Configuration légère (moins de 8 Go de RAM)",
+  "@onboardingTier1": { "description": "Libellé du palier matériel 1" },
+
+  "onboardingTier2": "Configuration équilibrée (8 à 12 Go de RAM)",
+  "@onboardingTier2": { "description": "Libellé du palier matériel 2" },
+
+  "onboardingTier3": "Configuration complète (12 Go ou plus)",
+  "@onboardingTier3": { "description": "Libellé du palier matériel 3" },
+
+  "onboardingSizeMegabytes": "Mo",
+  "@onboardingSizeMegabytes": { "description": "Unité de taille des modèles, en mégaoctets" },
+
+  "onboardingSizeGigabytes": "Go",
+  "@onboardingSizeGigabytes": { "description": "Unité de taille des modèles, en gigaoctets" },
+
+  "onboardingModelsSize": "Taille totale : {size}",
+  "@onboardingModelsSize": {
+    "description": "Taille cumulée des modèles à télécharger",
+    "placeholders": {
+      "size": { "type": "String", "example": "2,1 Go" }
+    }
+  },
+
+  "onboardingDownloadAction": "Télécharger les modèles",
+  "@onboardingDownloadAction": { "description": "Bouton de lancement du téléchargement des modèles" },
+
+  "onboardingRetryAction": "Réessayer",
+  "@onboardingRetryAction": { "description": "Bouton relançant un téléchargement interrompu" },
+
+  "onboardingDetectingTier": "Détection de ton appareil…",
+  "@onboardingDetectingTier": { "description": "Message affiché pendant la lecture du palier matériel" },
+
+  "onboardingDownloadingModel": "Modèle {index} sur {count}",
+  "@onboardingDownloadingModel": {
+    "description": "Rang du modèle en cours de téléchargement",
+    "placeholders": {
+      "index": { "type": "int", "example": "1" },
+      "count": { "type": "int", "example": "2" }
+    }
+  },
+
+  "onboardingDownloadProgress": "{percent} %",
+  "@onboardingDownloadProgress": {
+    "description": "Pourcentage téléchargé de l'ensemble des modèles",
+    "placeholders": {
+      "percent": { "type": "int", "example": "42" }
+    }
+  },
+
+  "onboardingDownloadedBytes": "{downloaded} sur {total}",
+  "@onboardingDownloadedBytes": {
+    "description": "Octets téléchargés sur le total, déjà formatés",
+    "placeholders": {
+      "downloaded": { "type": "String", "example": "640 Mo" },
+      "total": { "type": "String", "example": "2,1 Go" }
+    }
+  },
+
+  "onboardingReadyTitle": "Tout est prêt",
+  "@onboardingReadyTitle": { "description": "Titre affiché quand les modèles sont installés" },
+
+  "onboardingReadyBody": "Tu peux dicter hors-ligne dès maintenant.",
+  "@onboardingReadyBody": { "description": "Message affiché quand les modèles sont installés" },
+
+  "onboardingReadyAction": "Commencer à dicter",
+  "@onboardingReadyAction": { "description": "Bouton ouvrant la dictée à la fin de l'onboarding" },
+
+  "onboardingErrorBody": "Le téléchargement a échoué. Vérifie ta connexion et réessaie.",
+  "@onboardingErrorBody": { "description": "Message d'échec du téléchargement des modèles" }
 }

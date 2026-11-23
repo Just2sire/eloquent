@@ -315,4 +315,97 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navSettings => 'Réglages';
+
+  @override
+  String get onboardingTitle => 'Bienvenue';
+
+  @override
+  String get onboardingWelcomeTitle => 'Ta dictée reste sur ton téléphone';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Eloquent transcrit ta voix et nettoie le texte directement sur l\'appareil. Aucun audio n\'est envoyé à un serveur.';
+
+  @override
+  String get onboardingStartAction => 'Commencer';
+
+  @override
+  String get onboardingLanguageTitle => 'Langue de dictée';
+
+  @override
+  String get onboardingLanguageBody =>
+      'Choisis la langue que tu dicteras le plus souvent. Tu pourras la changer dans les réglages.';
+
+  @override
+  String get onboardingLanguageFr => 'Français';
+
+  @override
+  String get onboardingLanguageEn => 'English';
+
+  @override
+  String get onboardingContinueAction => 'Continuer';
+
+  @override
+  String get onboardingModelsTitle => 'Modèles locaux';
+
+  @override
+  String get onboardingModelsBody =>
+      'Deux modèles sont nécessaires : la reconnaissance vocale et le nettoyage du texte. Ils sont téléchargés une seule fois, puis l\'app fonctionne hors-ligne.';
+
+  @override
+  String get onboardingTier1 => 'Configuration légère (moins de 8 Go de RAM)';
+
+  @override
+  String get onboardingTier2 => 'Configuration équilibrée (8 à 12 Go de RAM)';
+
+  @override
+  String get onboardingTier3 => 'Configuration complète (12 Go ou plus)';
+
+  @override
+  String get onboardingSizeMegabytes => 'Mo';
+
+  @override
+  String get onboardingSizeGigabytes => 'Go';
+
+  @override
+  String onboardingModelsSize(String size) {
+    return 'Taille totale : $size';
+  }
+
+  @override
+  String get onboardingDownloadAction => 'Télécharger les modèles';
+
+  @override
+  String get onboardingRetryAction => 'Réessayer';
+
+  @override
+  String get onboardingDetectingTier => 'Détection de ton appareil…';
+
+  @override
+  String onboardingDownloadingModel(int index, int count) {
+    return 'Modèle $index sur $count';
+  }
+
+  @override
+  String onboardingDownloadProgress(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String onboardingDownloadedBytes(String downloaded, String total) {
+    return '$downloaded sur $total';
+  }
+
+  @override
+  String get onboardingReadyTitle => 'Tout est prêt';
+
+  @override
+  String get onboardingReadyBody => 'Tu peux dicter hors-ligne dès maintenant.';
+
+  @override
+  String get onboardingReadyAction => 'Commencer à dicter';
+
+  @override
+  String get onboardingErrorBody =>
+      'Le téléchargement a échoué. Vérifie ta connexion et réessaie.';
 }

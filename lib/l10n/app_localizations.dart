@@ -619,6 +619,168 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réglages'**
   String get navSettings;
+
+  /// Titre de la barre d'application de l'onboarding
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue'**
+  String get onboardingTitle;
+
+  /// Titre de l'étape d'accueil de l'onboarding
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta dictée reste sur ton téléphone'**
+  String get onboardingWelcomeTitle;
+
+  /// Explication offline-first de l'étape d'accueil
+  ///
+  /// In fr, this message translates to:
+  /// **'Eloquent transcrit ta voix et nettoie le texte directement sur l\'appareil. Aucun audio n\'est envoyé à un serveur.'**
+  String get onboardingWelcomeBody;
+
+  /// Bouton de la première étape de l'onboarding
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer'**
+  String get onboardingStartAction;
+
+  /// Titre de l'étape de choix de langue
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue de dictée'**
+  String get onboardingLanguageTitle;
+
+  /// Explication de l'étape de choix de langue
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis la langue que tu dicteras le plus souvent. Tu pourras la changer dans les réglages.'**
+  String get onboardingLanguageBody;
+
+  /// Choix de la langue française, affiché dans sa propre langue
+  ///
+  /// In fr, this message translates to:
+  /// **'Français'**
+  String get onboardingLanguageFr;
+
+  /// Choix de la langue anglaise, affiché dans sa propre langue
+  ///
+  /// In fr, this message translates to:
+  /// **'English'**
+  String get onboardingLanguageEn;
+
+  /// Bouton de validation d'une étape de l'onboarding
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get onboardingContinueAction;
+
+  /// Titre de l'étape de téléchargement des modèles
+  ///
+  /// In fr, this message translates to:
+  /// **'Modèles locaux'**
+  String get onboardingModelsTitle;
+
+  /// Explication des modèles nécessaires au fonctionnement hors-ligne
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux modèles sont nécessaires : la reconnaissance vocale et le nettoyage du texte. Ils sont téléchargés une seule fois, puis l\'app fonctionne hors-ligne.'**
+  String get onboardingModelsBody;
+
+  /// Libellé du palier matériel 1
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration légère (moins de 8 Go de RAM)'**
+  String get onboardingTier1;
+
+  /// Libellé du palier matériel 2
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration équilibrée (8 à 12 Go de RAM)'**
+  String get onboardingTier2;
+
+  /// Libellé du palier matériel 3
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration complète (12 Go ou plus)'**
+  String get onboardingTier3;
+
+  /// Unité de taille des modèles, en mégaoctets
+  ///
+  /// In fr, this message translates to:
+  /// **'Mo'**
+  String get onboardingSizeMegabytes;
+
+  /// Unité de taille des modèles, en gigaoctets
+  ///
+  /// In fr, this message translates to:
+  /// **'Go'**
+  String get onboardingSizeGigabytes;
+
+  /// Taille cumulée des modèles à télécharger
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille totale : {size}'**
+  String onboardingModelsSize(String size);
+
+  /// Bouton de lancement du téléchargement des modèles
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger les modèles'**
+  String get onboardingDownloadAction;
+
+  /// Bouton relançant un téléchargement interrompu
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get onboardingRetryAction;
+
+  /// Message affiché pendant la lecture du palier matériel
+  ///
+  /// In fr, this message translates to:
+  /// **'Détection de ton appareil…'**
+  String get onboardingDetectingTier;
+
+  /// Rang du modèle en cours de téléchargement
+  ///
+  /// In fr, this message translates to:
+  /// **'Modèle {index} sur {count}'**
+  String onboardingDownloadingModel(int index, int count);
+
+  /// Pourcentage téléchargé de l'ensemble des modèles
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent} %'**
+  String onboardingDownloadProgress(int percent);
+
+  /// Octets téléchargés sur le total, déjà formatés
+  ///
+  /// In fr, this message translates to:
+  /// **'{downloaded} sur {total}'**
+  String onboardingDownloadedBytes(String downloaded, String total);
+
+  /// Titre affiché quand les modèles sont installés
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est prêt'**
+  String get onboardingReadyTitle;
+
+  /// Message affiché quand les modèles sont installés
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu peux dicter hors-ligne dès maintenant.'**
+  String get onboardingReadyBody;
+
+  /// Bouton ouvrant la dictée à la fin de l'onboarding
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer à dicter'**
+  String get onboardingReadyAction;
+
+  /// Message d'échec du téléchargement des modèles
+  ///
+  /// In fr, this message translates to:
+  /// **'Le téléchargement a échoué. Vérifie ta connexion et réessaie.'**
+  String get onboardingErrorBody;
 }
 
 class _AppLocalizationsDelegate
