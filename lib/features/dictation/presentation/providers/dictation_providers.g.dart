@@ -54,6 +54,52 @@ final class AsrDataSourceProvider
 
 String _$asrDataSourceHash() => r'ba8312447b7f20f8063260be78952df635ac039e';
 
+/// Source de nettoyage LLM on-device, partagée par toute l'application.
+
+@ProviderFor(llmDataSource)
+final llmDataSourceProvider = LlmDataSourceProvider._();
+
+/// Source de nettoyage LLM on-device, partagée par toute l'application.
+
+final class LlmDataSourceProvider
+    extends $FunctionalProvider<LlmDataSource, LlmDataSource, LlmDataSource>
+    with $Provider<LlmDataSource> {
+  /// Source de nettoyage LLM on-device, partagée par toute l'application.
+  LlmDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'llmDataSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$llmDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<LlmDataSource> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LlmDataSource create(Ref ref) {
+    return llmDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LlmDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LlmDataSource>(value),
+    );
+  }
+}
+
+String _$llmDataSourceHash() => r'dcbcdfe3034d0480fe280d1837015c433ce908db';
+
 /// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
 ///
 /// `null` quand le catalogue ne propose aucun modèle ASR pour cette
