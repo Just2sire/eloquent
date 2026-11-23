@@ -300,4 +300,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dictationErrorGeneric =>
       'Something went wrong during the dictation. Try again.';
+
+  @override
+  String get navDictation => 'Dictation';
+
+  @override
+  String get navHistory => 'History';
+
+  @override
+  String get navDictionary => 'Dictionary';
+
+  @override
+  String get navSettings => 'Settings';
 }

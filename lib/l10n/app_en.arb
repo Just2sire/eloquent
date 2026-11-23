@@ -322,5 +322,20 @@
   "@dictationErrorModel": { "description": "Error shown when the ASR model is missing or unreadable" },
 
   "dictationErrorGeneric": "Something went wrong during the dictation. Try again.",
-  "@dictationErrorGeneric": { "description": "Error shown for any other pipeline failure" }
+  "@dictationErrorGeneric": { "description": "Error shown for any other pipeline failure" },
+
+  "@__sectionShell": {
+    "description": "━━━ SHELL — Main tab bar ━━━"
+  },
+  "navDictation": "Dictation",
+  "@navDictation": { "description": "Tab of the dictation screen" },
+
+  "navHistory": "History",
+  "@navHistory": { "description": "Tab of the saved sessions" },
+
+  "navDictionary": "Dictionary",
+  "@navDictionary": { "description": "Tab of the custom vocabulary" },
+
+  "navSettings": "Settings",
+  "@navSettings": { "description": "Tab of the application settings" }
 }

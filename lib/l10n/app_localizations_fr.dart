@@ -303,4 +303,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dictationErrorGeneric =>
       'Une erreur est survenue pendant la dictée. Réessaie.';
+
+  @override
+  String get navDictation => 'Dictée';
+
+  @override
+  String get navHistory => 'Historique';
+
+  @override
+  String get navDictionary => 'Dictionnaire';
+
+  @override
+  String get navSettings => 'Réglages';
 }

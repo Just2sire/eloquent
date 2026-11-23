@@ -17,14 +17,12 @@ GoRouter router() => GoRouter(
   debugLogDiagnostics: Env.enableLogging,
   errorBuilder: (context, state) => const _RouterErrorPage(),
   routes: [
-    // ── Splash / Racine ───────────────────────────────────────────────────────
+    // ── Racine ────────────────────────────────────────────────────────────
+    // L'accueil provisoire ouvre la dictée ; l'onboarding prendra le relais ici
+    // au premier lancement.
     GoRoute(
       path: AppRoutes.root,
-      pageBuilder: (context, state) => AppTransitions.fade(
-        context: context,
-        state: state,
-        child: const _Placeholder(title: "EloquentDroid", subtitle: ""),
-      ),
+      redirect: (context, state) => AppRoutes.dictation,
     ),
 
     // ── Onboarding (1er lancement) ───────────────────────────────────────────
@@ -66,100 +64,127 @@ GoRouter router() => GoRouter(
       ],
     ),
 
-    // ── Accueil / Dictée ──────────────────────────────────────────────────────
-    GoRoute(
-      path: AppRoutes.dictation,
-      pageBuilder: (context, state) => AppTransitions.fade(
-        context: context,
-        state: state,
-        child: const DictationPage(),
-      ),
-    ),
-
-    // ── Historique ───────────────────────────────────────────────────────────
-    GoRoute(
-      path: AppRoutes.history,
-      pageBuilder: (context, state) => AppTransitions.fade(
-        context: context,
-        state: state,
-        child: const _Placeholder(title: "Historique"),
-      ),
-      routes: [
-        GoRoute(
-          path: ":id",
-          pageBuilder: (context, state) => AppTransitions.slide(
-            context: context,
-            state: state,
-            child: _Placeholder(
-              title: "Session",
-              subtitle: state.pathParameters["id"] ?? "",
+    // ── Onglets principaux ───────────────────────────────────────────────────
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AppShell(navigationShell: navigationShell),
+      branches: [
+        // ── Accueil / Dictée ──────────────────────────────────────────────────
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.dictation,
+              pageBuilder: (context, state) => AppTransitions.fade(
+                context: context,
+                state: state,
+                child: const DictationPage(),
+              ),
             ),
-          ),
+          ],
         ),
-      ],
-    ),
 
-    // ── Dictionnaire personnalisé ────────────────────────────────────────────
-    GoRoute(
-      path: AppRoutes.dictionary,
-      pageBuilder: (context, state) => AppTransitions.fade(
-        context: context,
-        state: state,
-        child: const _Placeholder(
-          title: "Dictionnaire",
-          subtitle: "Mots et termes personnalisés",
+        // ── Historique ──────────────────────────────
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.history,
+              pageBuilder: (context, state) => AppTransitions.fade(
+                context: context,
+                state: state,
+                child: const _Placeholder(title: "Historique"),
+              ),
+              routes: [
+                GoRoute(
+                  path: ":id",
+                  pageBuilder: (context, state) => AppTransitions.slide(
+                    context: context,
+                    state: state,
+                    child: _Placeholder(
+                      title: "Session",
+                      subtitle: state.pathParameters["id"] ?? "",
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      ),
-    ),
 
-    // ── Paramètres ───────────────────────────────────────────────────────────
-    GoRoute(
-      path: AppRoutes.settings,
-      pageBuilder: (context, state) => AppTransitions.fade(
-        context: context,
-        state: state,
-        child: const _Placeholder(title: "Paramètres"),
-      ),
-      routes: [
-        GoRoute(
-          path: "models",
-          pageBuilder: (context, state) => AppTransitions.slide(
-            context: context,
-            state: state,
-            child: const _Placeholder(title: "Gestion des modèles"),
-          ),
+        // ── Dictionnaire personnalisé ───────────────
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.dictionary,
+              pageBuilder: (context, state) => AppTransitions.fade(
+                context: context,
+                state: state,
+                child: const _Placeholder(
+                  title: "Dictionnaire",
+                  subtitle: "Mots et termes personnalisés",
+                ),
+              ),
+            ),
+          ],
         ),
-        GoRoute(
-          path: "language",
-          pageBuilder: (context, state) => AppTransitions.slide(
-            context: context,
-            state: state,
-            child: const _Placeholder(title: "Langue de dictée"),
-          ),
-        ),
-        GoRoute(
-          path: "dictionary",
-          pageBuilder: (context, state) => AppTransitions.slide(
-            context: context,
-            state: state,
-            child: const _Placeholder(title: "Dictionnaire personnalisé"),
-          ),
-        ),
-        GoRoute(
-          path: "cloud",
-          pageBuilder: (context, state) => AppTransitions.slide(
-            context: context,
-            state: state,
-            child: const _Placeholder(title: "Mode cloud (Gemini API)"),
-          ),
-        ),
-        GoRoute(
-          path: "about",
-          pageBuilder: (context, state) => AppTransitions.slide(
-            context: context,
-            state: state,
-            child: const _Placeholder(title: "À propos / Confidentialité"),
-          ),
+
+        // ── Paramètres ──────────────────────────────
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.settings,
+              pageBuilder: (context, state) => AppTransitions.fade(
+                context: context,
+                state: state,
+                child: const _Placeholder(title: "Paramètres"),
+              ),
+              routes: [
+                GoRoute(
+                  path: "models",
+                  pageBuilder: (context, state) => AppTransitions.slide(
+                    context: context,
+                    state: state,
+                    child: const _Placeholder(title: "Gestion des modèles"),
+                  ),
+                ),
+                GoRoute(
+                  path: "language",
+                  pageBuilder: (context, state) => AppTransitions.slide(
+                    context: context,
+                    state: state,
+                    child: const _Placeholder(title: "Langue de dictée"),
+                  ),
+                ),
+                GoRoute(
+                  path: "dictionary",
+                  pageBuilder: (context, state) => AppTransitions.slide(
+                    context: context,
+                    state: state,
+                    child: const _Placeholder(
+                      title: "Dictionnaire personnalisé",
+                    ),
+                  ),
+                ),
+                GoRoute(
+                  path: "cloud",
+                  pageBuilder: (context, state) => AppTransitions.slide(
+                    context: context,
+                    state: state,
+                    child: const _Placeholder(title: "Mode cloud (Gemini API)"),
+                  ),
+                ),
+                GoRoute(
+                  path: "about",
+                  pageBuilder: (context, state) => AppTransitions.slide(
+                    context: context,
+                    state: state,
+                    child: const _Placeholder(
+                      title: "À propos / Confidentialité",
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ],
     ),
