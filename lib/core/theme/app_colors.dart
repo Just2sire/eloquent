@@ -161,6 +161,17 @@ class AppColors {
   static const Color semanticInfoBgDark = Color(0xFF1E3A5F);
   static const Color semanticInfoBorderDark = Color(0xFF1D4ED8);
 
+  // ── Diff de dictée (brut → nettoyé) ───────────────────────────────────────
+  // Vert pour le texte ajouté par le nettoyage, rouge barré pour le retiré.
+
+  static const Color diffAdded = Color(0xFF0F7A3D);
+  static const Color diffAddedBg = Color(0xFFD7EEDD);
+  static const Color diffRemoved = Color(0xFFC2402F);
+
+  static const Color diffAddedDark = Color(0xFF6ED79A);
+  static const Color diffAddedBgDark = Color(0xFF123524);
+  static const Color diffRemovedDark = Color(0xFFF08C7E);
+
   // ── Ombres ────────────────────────────────────────────────────────────────
 
   static const Color shadowSm = Color(0x0A0A0A0A); // 4 % noir
@@ -258,6 +269,17 @@ extension AppSemanticColors on BuildContext {
   Color get info => _dark ? AppColors.semanticInfoDark : AppColors.semanticInfo;
   Color get infoSoft =>
       _dark ? AppColors.semanticInfoBgDark : AppColors.semanticInfoBg;
+
+  /// Texte ajouté par le nettoyage (diff).
+  Color get diffAdded => _dark ? AppColors.diffAddedDark : AppColors.diffAdded;
+
+  /// Surlignage du texte ajouté par le nettoyage (diff).
+  Color get diffAddedSoft =>
+      _dark ? AppColors.diffAddedBgDark : AppColors.diffAddedBg;
+
+  /// Texte retiré par le nettoyage (diff), barré.
+  Color get diffRemoved =>
+      _dark ? AppColors.diffRemovedDark : AppColors.diffRemoved;
 
   // ignore: comment_references
   /// Texte sur un fond [primary] (noir clair / blanc sombre).
