@@ -74,10 +74,75 @@ void main() {
     expect(find.text("Impossible de charger le dictionnaire."), findsOneWidget);
     expect(find.text("Réessayer"), findsOneWidget);
   });
+
+  testWidgets("la catégorie d'un mot s'affiche en chip", (tester) async {
+    // Arrange / Act
+    await _pumpPage(
+      tester,
+      dict: _StubDict([_entry("LiteRT", id: 1, category: "Projects")]),
+    );
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.text("Projects"), findsOneWidget);
+  });
+
+  testWidgets("taper un mot ouvre la feuille de catégorie", (tester) async {
+    // Arrange
+    await _pumpPage(tester, dict: _StubDict([_entry("Kossi", id: 1)]));
+    await tester.pumpAndSettle();
+
+    // Act
+    await tester.tap(find.text("Kossi"));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.text("Catégorie"), findsOneWidget);
+  });
+
+  testWidgets("« Aucune catégorie » appelle setCategory", (tester) async {
+    // Arrange
+    final dict = _StubDict([_entry("LiteRT", id: 5, category: "Projects")]);
+    await _pumpPage(tester, dict: dict);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("LiteRT"));
+    await tester.pumpAndSettle();
+
+    // Act
+    await tester.tap(find.text("Aucune catégorie"));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(dict.categorized, [(5, null)]);
+  });
+
+  testWidgets("l'onglet Collections groupe les mots par catégorie", (
+    tester,
+  ) async {
+    // Arrange
+    await _pumpPage(
+      tester,
+      dict: _StubDict([_entry("LiteRT", id: 1, category: "Projects")]),
+    );
+    await tester.pumpAndSettle();
+
+    // Act
+    await tester.tap(find.text("Collections"));
+    await tester.pumpAndSettle();
+
+    // Assert : l'en-tête de groupe et le mot apparaissent dans l'onglet.
+    expect(find.text("LiteRT"), findsOneWidget);
+    expect(find.text("Projects"), findsWidgets);
+  });
 }
 
-DictEntry _entry(String word, {int? id}) {
-  return DictEntry(word: word, id: id, addedAt: DateTime(2026));
+DictEntry _entry(String word, {int? id, String? category}) {
+  return DictEntry(
+    word: word,
+    id: id,
+    category: category,
+    addedAt: DateTime(2026),
+  );
 }
 
 Future<void> _pumpPage(WidgetTester tester, {required _StubDict dict}) async {
@@ -109,6 +174,7 @@ class _StubDict extends Dict {
 
   final List<String> added = [];
   final List<int> deleted = [];
+  final List<(int?, String?)> categorized = [];
 
   @override
   Future<List<DictEntry>> build() async {
@@ -125,5 +191,10 @@ class _StubDict extends Dict {
   @override
   Future<void> delete(int id) async {
     deleted.add(id);
+  }
+
+  @override
+  Future<void> setCategory(DictEntry entry, String? category) async {
+    categorized.add((entry.id, category));
   }
 }

@@ -890,6 +890,54 @@ abstract class AppLocalizations {
   /// **'Impossible de charger le dictionnaire.'**
   String get dictionaryErrorBody;
 
+  /// Onglet listant tous les mots
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les mots'**
+  String get dictionaryTabAll;
+
+  /// Onglet groupant les mots par catégorie
+  ///
+  /// In fr, this message translates to:
+  /// **'Collections'**
+  String get dictionaryTabCollections;
+
+  /// Groupe des mots sans catégorie
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans catégorie'**
+  String get dictionaryUncategorized;
+
+  /// Titre de la feuille de choix de catégorie
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get dictionaryCategoryTitle;
+
+  /// Option retirant la catégorie d'un mot
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune catégorie'**
+  String get dictionaryCategoryNone;
+
+  /// Invite de création d'une catégorie
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle catégorie'**
+  String get dictionaryCategoryNewHint;
+
+  /// Bouton de création d'une catégorie
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get dictionaryCategoryCreate;
+
+  /// Message de l'onglet Collections vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune collection. Touche un mot pour lui donner une catégorie.'**
+  String get dictionaryCollectionsEmpty;
+
   /// Titre de l'étape de téléchargement des modèles
   ///
   /// In fr, this message translates to:

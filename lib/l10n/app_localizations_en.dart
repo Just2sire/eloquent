@@ -465,6 +465,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dictionaryErrorBody => 'Couldn\'t load the dictionary.';
 
   @override
+  String get dictionaryTabAll => 'All words';
+
+  @override
+  String get dictionaryTabCollections => 'Collections';
+
+  @override
+  String get dictionaryUncategorized => 'Uncategorized';
+
+  @override
+  String get dictionaryCategoryTitle => 'Category';
+
+  @override
+  String get dictionaryCategoryNone => 'No category';
+
+  @override
+  String get dictionaryCategoryNewHint => 'New category';
+
+  @override
+  String get dictionaryCategoryCreate => 'Create';
+
+  @override
+  String get dictionaryCollectionsEmpty =>
+      'No collections yet. Tap a word to give it a category.';
+
+  @override
   String get onboardingModelsTitle => 'Local models';
 
   @override
