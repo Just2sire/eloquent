@@ -469,6 +469,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dictionaryErrorBody => 'Impossible de charger le dictionnaire.';
 
   @override
+  String get dictionaryTabAll => 'Tous les mots';
+
+  @override
+  String get dictionaryTabCollections => 'Collections';
+
+  @override
+  String get dictionaryUncategorized => 'Sans catégorie';
+
+  @override
+  String get dictionaryCategoryTitle => 'Catégorie';
+
+  @override
+  String get dictionaryCategoryNone => 'Aucune catégorie';
+
+  @override
+  String get dictionaryCategoryNewHint => 'Nouvelle catégorie';
+
+  @override
+  String get dictionaryCategoryCreate => 'Créer';
+
+  @override
+  String get dictionaryCollectionsEmpty =>
+      'Aucune collection. Touche un mot pour lui donner une catégorie.';
+
+  @override
   String get onboardingModelsTitle => 'Modèles locaux';
 
   @override

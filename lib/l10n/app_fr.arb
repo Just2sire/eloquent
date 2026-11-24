@@ -480,6 +480,30 @@
   "dictionaryErrorBody": "Impossible de charger le dictionnaire.",
   "@dictionaryErrorBody": { "description": "Erreur de chargement du dictionnaire" },
 
+  "dictionaryTabAll": "Tous les mots",
+  "@dictionaryTabAll": { "description": "Onglet listant tous les mots" },
+
+  "dictionaryTabCollections": "Collections",
+  "@dictionaryTabCollections": { "description": "Onglet groupant les mots par catégorie" },
+
+  "dictionaryUncategorized": "Sans catégorie",
+  "@dictionaryUncategorized": { "description": "Groupe des mots sans catégorie" },
+
+  "dictionaryCategoryTitle": "Catégorie",
+  "@dictionaryCategoryTitle": { "description": "Titre de la feuille de choix de catégorie" },
+
+  "dictionaryCategoryNone": "Aucune catégorie",
+  "@dictionaryCategoryNone": { "description": "Option retirant la catégorie d'un mot" },
+
+  "dictionaryCategoryNewHint": "Nouvelle catégorie",
+  "@dictionaryCategoryNewHint": { "description": "Invite de création d'une catégorie" },
+
+  "dictionaryCategoryCreate": "Créer",
+  "@dictionaryCategoryCreate": { "description": "Bouton de création d'une catégorie" },
+
+  "dictionaryCollectionsEmpty": "Aucune collection. Touche un mot pour lui donner une catégorie.",
+  "@dictionaryCollectionsEmpty": { "description": "Message de l'onglet Collections vide" },
+
   "onboardingModelsTitle": "Modèles locaux",
   "@onboardingModelsTitle": { "description": "Titre de l'étape de téléchargement des modèles" },
 

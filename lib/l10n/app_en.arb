@@ -480,6 +480,30 @@
   "dictionaryErrorBody": "Couldn't load the dictionary.",
   "@dictionaryErrorBody": { "description": "Dictionary loading error" },
 
+  "dictionaryTabAll": "All words",
+  "@dictionaryTabAll": { "description": "Tab listing all words" },
+
+  "dictionaryTabCollections": "Collections",
+  "@dictionaryTabCollections": { "description": "Tab grouping words by category" },
+
+  "dictionaryUncategorized": "Uncategorized",
+  "@dictionaryUncategorized": { "description": "Group of words without a category" },
+
+  "dictionaryCategoryTitle": "Category",
+  "@dictionaryCategoryTitle": { "description": "Title of the category chooser sheet" },
+
+  "dictionaryCategoryNone": "No category",
+  "@dictionaryCategoryNone": { "description": "Option removing a word's category" },
+
+  "dictionaryCategoryNewHint": "New category",
+  "@dictionaryCategoryNewHint": { "description": "Hint for creating a category" },
+
+  "dictionaryCategoryCreate": "Create",
+  "@dictionaryCategoryCreate": { "description": "Button to create a category" },
+
+  "dictionaryCollectionsEmpty": "No collections yet. Tap a word to give it a category.",
+  "@dictionaryCollectionsEmpty": { "description": "Message of the empty Collections tab" },
+
   "onboardingModelsTitle": "Local models",
   "@onboardingModelsTitle": { "description": "Title of the model download step" },
 
