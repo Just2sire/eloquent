@@ -46,3 +46,9 @@ class History extends _$History {
     });
   }
 }
+
+/// Session isolée, chargée depuis la base pour la page de détail.
+@riverpod
+Future<TranscriptionSession?> historySession(Ref ref, String uid) {
+  return ref.watch(historyRepositoryProvider).getSession(uid);
+}
