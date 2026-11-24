@@ -6,6 +6,7 @@ import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_spacing.dart";
 import "../../../../l10n/app_localizations.dart";
 import "../../../../shared/presentation/widgets/layouts/app_scaffold.dart";
+import "../../../../shared/presentation/widgets/others/index.dart";
 import "../../../ai/domain/enums/index.dart";
 import "../../../ai/presentation/providers/index.dart";
 import "../../../dictation/domain/enums/index.dart";
@@ -51,68 +52,79 @@ class _SettingsBody extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Section(
-          title: l10n.settingsSectionDictation,
-          children: [
-            _RowLabel(label: l10n.settingsLanguageLabel),
-            AppSpacing.gapVSm,
-            SegmentedButton<DictationLanguage>(
-              segments: [
-                ButtonSegment(
-                  value: DictationLanguage.fr,
-                  label: Text(l10n.onboardingLanguageFr),
-                ),
-                ButtonSegment(
-                  value: DictationLanguage.en,
-                  label: Text(l10n.onboardingLanguageEn),
-                ),
-              ],
-              selected: {settings.asrLanguage},
-              onSelectionChanged: (selection) =>
-                  notifier.setAsrLanguage(selection.first),
-            ),
-            AppSpacing.gapVLg,
-            _SwitchRow(
-              label: l10n.settingsAutoCleanLabel,
-              body: l10n.settingsAutoCleanBody,
-              value: settings.autoClean,
-              onChanged: notifier.setAutoClean,
-            ),
-          ],
-        ),
-        AppSpacing.gapVMd,
-        _EngineSection(
-          strategy: settings.modelStrategy,
-          tier: settings.tier,
-          onSelected: notifier.setModelStrategy,
-        ),
-        AppSpacing.gapVMd,
-        _Section(
-          title: l10n.settingsSectionAdvanced,
-          children: [
-            _RowLabel(label: l10n.settingsUnloadLabel),
-            AppSpacing.gapVXs,
-            _BodyText(text: l10n.settingsUnloadBody),
-            AppSpacing.gapVSm,
-            SegmentedButton<int>(
-              segments: [
-                for (final minutes in kUnloadMinuteOptions)
+        AppFadeSlideIn(
+          child: _Section(
+            title: l10n.settingsSectionDictation,
+            children: [
+              _RowLabel(label: l10n.settingsLanguageLabel),
+              AppSpacing.gapVSm,
+              SegmentedButton<DictationLanguage>(
+                segments: [
                   ButtonSegment(
-                    value: minutes,
-                    label: Text(l10n.settingsUnloadMinutes(minutes)),
+                    value: DictationLanguage.fr,
+                    label: Text(l10n.onboardingLanguageFr),
                   ),
-              ],
-              selected: {_selectedUnload(settings.inactivityUnloadMinutes)},
-              onSelectionChanged: (selection) =>
-                  notifier.setInactivityUnloadMinutes(selection.first),
-            ),
-          ],
+                  ButtonSegment(
+                    value: DictationLanguage.en,
+                    label: Text(l10n.onboardingLanguageEn),
+                  ),
+                ],
+                selected: {settings.asrLanguage},
+                onSelectionChanged: (selection) =>
+                    notifier.setAsrLanguage(selection.first),
+              ),
+              AppSpacing.gapVLg,
+              _SwitchRow(
+                label: l10n.settingsAutoCleanLabel,
+                body: l10n.settingsAutoCleanBody,
+                value: settings.autoClean,
+                onChanged: notifier.setAutoClean,
+              ),
+            ],
+          ),
+        ),
+        AppSpacing.gapVMd,
+        AppFadeSlideIn(
+          delay: const Duration(milliseconds: 80),
+          child: _EngineSection(
+            strategy: settings.modelStrategy,
+            tier: settings.tier,
+            onSelected: notifier.setModelStrategy,
+          ),
+        ),
+        AppSpacing.gapVMd,
+        AppFadeSlideIn(
+          delay: const Duration(milliseconds: 160),
+          child: _Section(
+            title: l10n.settingsSectionAdvanced,
+            children: [
+              _RowLabel(label: l10n.settingsUnloadLabel),
+              AppSpacing.gapVXs,
+              _BodyText(text: l10n.settingsUnloadBody),
+              AppSpacing.gapVSm,
+              SegmentedButton<int>(
+                segments: [
+                  for (final minutes in kUnloadMinuteOptions)
+                    ButtonSegment(
+                      value: minutes,
+                      label: Text(l10n.settingsUnloadMinutes(minutes)),
+                    ),
+                ],
+                selected: {_selectedUnload(settings.inactivityUnloadMinutes)},
+                onSelectionChanged: (selection) =>
+                    notifier.setInactivityUnloadMinutes(selection.first),
+              ),
+            ],
+          ),
         ),
         AppSpacing.gapVLg,
-        OutlinedButton.icon(
-          onPressed: () => _reset(context, ref),
-          icon: const Icon(Icons.restart_alt_rounded),
-          label: Text(l10n.settingsResetAction),
+        AppFadeSlideIn(
+          delay: const Duration(milliseconds: 240),
+          child: OutlinedButton.icon(
+            onPressed: () => _reset(context, ref),
+            icon: const Icon(Icons.restart_alt_rounded),
+            label: Text(l10n.settingsResetAction),
+          ),
         ),
         AppSpacing.gapVXl,
       ],
