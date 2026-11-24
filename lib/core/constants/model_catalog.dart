@@ -16,6 +16,8 @@ const _huggingFace = "https://huggingface.co";
 const _zipformerRepo =
     "$_huggingFace/csukuangfj/"
     "sherpa-onnx-streaming-zipformer-fr-kroko-2025-08-06/resolve/main";
+const _gemma4Repo =
+    "$_huggingFace/litert-community/gemma-4-E2B-it-litert-lm/resolve/main";
 
 // ── ASR ─────────────────────────────────────────────────────────────
 
@@ -104,12 +106,7 @@ const kQwen3Int4 = AiModelConfig(
   name: "Qwen3 1.7B INT4 (Tier 1 LLM)",
   type: AiModelType.llm,
   minTier: DeviceTier.tier1,
-  params: {
-    "maxTokens": 1024,
-    "temperature": 0.2,
-    "topK": 40,
-    "randomSeed": 42,
-  },
+  params: {"maxTokens": 1024, "temperature": 0.2, "topK": 40, "randomSeed": 42},
   files: [
     AiModelFile(
       name: "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",
@@ -129,12 +126,7 @@ const kQwen25Int8 = AiModelConfig(
   name: "Qwen 2.5 1.5B Q8 (fallback, qualité max)",
   type: AiModelType.llm,
   minTier: DeviceTier.tier1,
-  params: {
-    "maxTokens": 1024,
-    "temperature": 0.2,
-    "topK": 40,
-    "randomSeed": 42,
-  },
+  params: {"maxTokens": 1024, "temperature": 0.2, "topK": 40, "randomSeed": 42},
   files: [
     AiModelFile(
       name: "qwen2.5_1.5b_it_q8.litertlm",
@@ -146,6 +138,38 @@ const kQwen25Int8 = AiModelConfig(
 
 // Tier 2 : Qwen 2.5 3B Q4 (bundle .litertlm pas encore disponible — à
 // surveiller). En attendant, kQwen3Int4 sert aussi sur Tier 2 et 3.
+
+// ── Modèle multimodal (mode « single » : ASR + nettoyage) ───────────
+
+/// Gemma 4 E2B INT4, bundle multimodal (texte + audio) pour le mode `single`.
+///
+/// Hébergé sur `litert-community` (Apache-2.0, non protégé), comme Qwen3. Son
+/// empreinte SHA-256 reste à renseigner : tant que `isVerified` est faux, il
+/// n'est pas téléchargé automatiquement (il entre dans `kTierModels` au
+/// Sprint 1.2b, avec le pipeline ASR par fichier).
+const kGemma4E2B = AiModelConfig(
+  id: "gemma-4-e2b-it",
+  name: "Gemma 4 E2B (multimodal, ASR + nettoyage)",
+  type: AiModelType.llm,
+  minTier: DeviceTier.tier2,
+  supportsAudioAsr: true,
+  params: {
+    "maxTokens": 2048,
+    "temperature": 0.2,
+    "topK": 40,
+    "randomSeed": 42,
+    "supportAudio": true,
+  },
+  files: [
+    AiModelFile(
+      name: "gemma-4-E2B-it.litertlm",
+      url: "$_gemma4Repo/gemma-4-E2B-it.litertlm",
+      // Taille officielle annoncée (~2583 Mo) ; octets exacts à confirmer avec
+      // le SHA-256 au Sprint 1.2b.
+      sizeBytes: 2708834304,
+    ),
+  ],
+);
 
 // ── Embeddings (Phase 2 — chargement à la demande) ──────────────────
 
