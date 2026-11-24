@@ -57,6 +57,41 @@ class Dict extends _$Dict {
       return repository.getEntries();
     });
   }
+
+  /// Change la catégorie d'un mot existant (upsert par identifiant).
+  ///
+  /// Une catégorie vide est normalisée en « aucune ».
+  Future<void> setCategory(DictEntry entry, String? category) async {
+    final normalized = category?.trim();
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final repository = ref.read(dictRepositoryProvider);
+      await repository.add(
+        DictEntry(
+          id: entry.id,
+          word: entry.word,
+          phonetic: entry.phonetic,
+          category: (normalized == null || normalized.isEmpty)
+              ? null
+              : normalized,
+          addedAt: entry.addedAt,
+        ),
+      );
+      return repository.getEntries();
+    });
+  }
+}
+
+/// Catégories distinctes présentes dans le dictionnaire, triées.
+@riverpod
+List<String> dictCategories(Ref ref) {
+  final entries = ref.watch(dictProvider).value ?? const <DictEntry>[];
+  final categories = <String>{};
+  for (final entry in entries) {
+    final category = entry.category;
+    if (category != null && category.isNotEmpty) categories.add(category);
+  }
+  return categories.toList()..sort();
 }
 
 /// Mots bruts à injecter dans les prompts LLM.
