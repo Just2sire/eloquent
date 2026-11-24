@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/services.dart" show Clipboard, ClipboardData;
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
@@ -22,7 +24,6 @@ class DictationPage extends ConsumerWidget {
     final notifier = ref.read(dictationProvider.notifier);
 
     return AppScaffold(
-      appBar: AppBar(title: Text(context.l10n.dictationTitle)),
       body: switch (state) {
         DictationIdle() => _IdleView(onStart: notifier.start),
         DictationPreparing() => const _PreparingView(),
@@ -60,6 +61,16 @@ String _errorMessage(AppLocalizations l10n, AppError error) {
   };
 }
 
+/// Durée en `mm:ss`, ou `h:mm:ss` au-delà d'une heure.
+String _formatElapsed(int seconds) {
+  final h = seconds ~/ 3600;
+  final m = (seconds % 3600) ~/ 60;
+  final s = seconds % 60;
+  final mm = m.toString().padLeft(2, "0");
+  final ss = s.toString().padLeft(2, "0");
+  return h > 0 ? "$h:$mm:$ss" : "$mm:$ss";
+}
+
 class _IdleView extends StatelessWidget {
   const _IdleView({required this.onStart});
 
@@ -72,6 +83,7 @@ class _IdleView extends StatelessWidget {
 
     return Column(
       children: [
+        const _BrandHeader(),
         const Spacer(),
         Text(
           l10n.dictationIdleTitle,
@@ -105,75 +117,136 @@ class _PreparingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
 
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(
-            width: AppSpacing.xxl + AppSpacing.sm,
-            height: AppSpacing.xxl + AppSpacing.sm,
-            child: CircularProgressIndicator(strokeWidth: 3),
-          ),
-          AppSpacing.gapVXl,
-          Text(
-            l10n.dictationPreparingLabel,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium,
-          ),
-          AppSpacing.gapVSm,
-          Text(
-            l10n.dictationPreparingHint,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        const _BrandHeader(),
+        AppSpacing.gapVLg,
+        _StatusCard(
+          icon: Icons.auto_awesome_rounded,
+          title: l10n.dictationPreparingLabel,
+          subtitle: l10n.dictationPreparingHint,
+          showSpinner: true,
+        ),
+        const Spacer(),
+      ],
     );
   }
 }
 
-class _RecordingView extends StatelessWidget {
+class _RecordingView extends StatefulWidget {
   const _RecordingView({required this.partialText, required this.onStop});
 
   final String partialText;
   final VoidCallback onStop;
 
   @override
+  State<_RecordingView> createState() => _RecordingViewState();
+}
+
+class _RecordingViewState extends State<_RecordingView> {
+  Timer? _timer;
+  int _elapsed = 0;
+  bool _expanded = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _elapsed++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final hasText = partialText.trim().isNotEmpty;
+    final hasText = widget.partialText.trim().isNotEmpty;
 
     return Column(
       children: [
-        _StatusDot(
-          label: l10n.dictationRecordingLabel,
-          color: theme.colorScheme.error,
+        _BrandHeader(
+          status: l10n.dictationRecordingLabel,
+          statusIcon: Icons.mic_rounded,
+          statusColor: theme.colorScheme.error,
         ),
         AppSpacing.gapVLg,
         Expanded(
-          child: _TextSurface(
-            child: SelectableText(
-              hasText ? partialText : l10n.dictationRecordingPlaceholder,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                height: 1.5,
-                color: hasText
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurfaceVariant,
-              ),
+          child: _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InkWell(
+                  onTap: () => setState(() => _expanded = !_expanded),
+                  borderRadius: AppSpacing.roundedSm,
+                  child: Padding(
+                    padding: AppSpacing.insetVXs,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.dictationLiveTranscription,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          _expanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_expanded) ...[
+                  AppSpacing.gapVSm,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Text(
+                        hasText
+                            ? widget.partialText
+                            : l10n.dictationRecordingPlaceholder,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          height: 1.5,
+                          fontStyle: FontStyle.italic,
+                          color: hasText
+                              ? theme.colorScheme.onSurface
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
         AppSpacing.gapVLg,
+        Text(
+          _formatElapsed(_elapsed),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        AppSpacing.gapVSm,
+        DictationWaveform(color: theme.colorScheme.primary),
+        AppSpacing.gapVLg,
         DictationMicButton(
           label: l10n.dictationStopAction,
           isRecording: true,
-          onPressed: onStop,
+          onPressed: widget.onStop,
         ),
+        AppSpacing.gapVXl,
       ],
     );
   }
@@ -193,35 +266,22 @@ class _CleaningView extends StatelessWidget {
 
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const SizedBox(
-              width: AppSpacing.iconSm,
-              height: AppSpacing.iconSm,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            AppSpacing.gapHSm,
-            Text(
-              l10n.dictationCleaningLabel,
-              style: theme.textTheme.titleSmall,
-            ),
-          ],
-        ),
-        AppSpacing.gapVSm,
-        Text(
-          l10n.dictationCleaningHint,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        const _BrandHeader(),
+        AppSpacing.gapVLg,
+        _StatusCard(
+          icon: Icons.auto_awesome_rounded,
+          title: l10n.dictationCleaningLabel,
+          subtitle: l10n.dictationCleaningStatsHint,
+          showSpinner: true,
         ),
         AppSpacing.gapVLg,
         Expanded(
-          child: _TextSurface(
-            child: SelectableText(
-              text,
-              style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+          child: _Card(
+            child: SingleChildScrollView(
+              child: Text(
+                text,
+                style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+              ),
             ),
           ),
         ),
@@ -230,7 +290,7 @@ class _CleaningView extends StatelessWidget {
   }
 }
 
-class _ReadyView extends StatelessWidget {
+class _ReadyView extends StatefulWidget {
   const _ReadyView({
     required this.state,
     required this.onTransform,
@@ -242,45 +302,70 @@ class _ReadyView extends StatelessWidget {
   final VoidCallback onReset;
 
   @override
+  State<_ReadyView> createState() => _ReadyViewState();
+}
+
+class _ReadyViewState extends State<_ReadyView> {
+  bool _showDiff = false;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final state = widget.state;
     final displayed = state.transformResult ?? state.cleanedText;
+
+    // Le diff n'a de sens que sur le texte nettoyé (pas une transformation) et
+    // s'il y a réellement eu des corrections.
+    final canDiff =
+        state.transformResult == null && state.rawText != state.cleanedText;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Icon(
-              Icons.check_circle_rounded,
-              size: AppSpacing.iconLg,
-              color: context.success,
-            ),
-            AppSpacing.gapHSm,
-            Expanded(
-              child: Text(
-                l10n.dictationReadyTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
+        _BrandHeader(
+          status: l10n.dictationReadyTitle,
+          statusIcon: Icons.check_circle_rounded,
+          statusColor: context.success,
         ),
-        AppSpacing.gapVSm,
+        AppSpacing.gapVLg,
         DictationStats(
           wordCount: state.wordCount,
           durationSeconds: state.durationSeconds,
           wpm: state.wpm,
         ),
-        AppSpacing.gapVLg,
+        if (canDiff) ...[
+          AppSpacing.gapVSm,
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _showDiff = !_showDiff),
+              icon: Icon(
+                _showDiff
+                    ? Icons.visibility_off_outlined
+                    : Icons.difference_outlined,
+                size: AppSpacing.iconMd,
+              ),
+              label: Text(
+                _showDiff ? l10n.dictationHideDiff : l10n.dictationShowDiff,
+              ),
+            ),
+          ),
+        ],
+        AppSpacing.gapVSm,
         Expanded(
-          child: _TextSurface(
-            child: SelectableText(
-              displayed,
-              style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+          child: _Card(
+            child: SingleChildScrollView(
+              child: _showDiff && canDiff
+                  ? DictationDiffText(
+                      raw: state.rawText,
+                      cleaned: state.cleanedText,
+                    )
+                  : SelectableText(
+                      displayed,
+                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                    ),
             ),
           ),
         ),
@@ -295,7 +380,7 @@ class _ReadyView extends StatelessWidget {
         DictationTransformChips(
           selected: state.transformType,
           isBusy: state.isTransforming,
-          onSelected: onTransform,
+          onSelected: widget.onTransform,
         ),
         if (state.isTransforming) ...[
           AppSpacing.gapVSm,
@@ -327,7 +412,7 @@ class _ReadyView extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
-            onPressed: onReset,
+            onPressed: widget.onReset,
             icon: const Icon(Icons.refresh_rounded),
             label: Text(l10n.dictationNewAction),
           ),
@@ -354,34 +439,148 @@ class _ErrorView extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
 
-    return Center(
+    return Column(
+      children: [
+        const _BrandHeader(),
+        const Spacer(),
+        Icon(
+          Icons.error_outline_rounded,
+          size: AppSpacing.iconXxl,
+          color: theme.colorScheme.error,
+        ),
+        AppSpacing.gapVXl,
+        Text(
+          l10n.dictationErrorTitle,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleMedium,
+        ),
+        AppSpacing.gapVSm,
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        AppSpacing.gapVXl,
+        FilledButton.icon(
+          onPressed: onReset,
+          icon: const Icon(Icons.refresh_rounded),
+          label: Text(l10n.dictationNewAction),
+        ),
+        const Spacer(),
+      ],
+    );
+  }
+}
+
+/// En-tête de marque commun à tous les états, avec un libellé d'état optionnel.
+class _BrandHeader extends StatelessWidget {
+  const _BrandHeader({this.status, this.statusIcon, this.statusColor});
+
+  final String? status;
+  final IconData? statusIcon;
+  final Color? statusColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.auto_awesome_rounded,
+              size: AppSpacing.iconMd,
+              color: theme.colorScheme.tertiary,
+            ),
+            AppSpacing.gapHSm,
+            Text(
+              context.l10n.appName,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        if (status != null) ...[
+          AppSpacing.gapVMd,
+          Row(
+            children: [
+              if (statusIcon != null) ...[
+                Icon(
+                  statusIcon,
+                  size: AppSpacing.iconMd,
+                  color: statusColor ?? theme.colorScheme.onSurfaceVariant,
+                ),
+                AppSpacing.gapHSm,
+              ],
+              Text(
+                status!,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: statusColor ?? theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Carte de statut (préparation, nettoyage) : icône, titre et sous-titre.
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.showSpinner = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool showSpinner;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return _Card(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.error_outline_rounded,
-            size: AppSpacing.iconXxl,
-            color: theme.colorScheme.error,
-          ),
-          AppSpacing.gapVXl,
-          Text(
-            l10n.dictationErrorTitle,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium,
+          Row(
+            children: [
+              Icon(icon, size: AppSpacing.iconMd, color: context.primaryText),
+              AppSpacing.gapHSm,
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (showSpinner)
+                const SizedBox(
+                  width: AppSpacing.iconSm,
+                  height: AppSpacing.iconSm,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+            ],
           ),
           AppSpacing.gapVSm,
           Text(
-            message,
-            textAlign: TextAlign.center,
+            subtitle,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
-          ),
-          AppSpacing.gapVXl,
-          FilledButton.icon(
-            onPressed: onReset,
-            icon: const Icon(Icons.refresh_rounded),
-            label: Text(l10n.dictationNewAction),
           ),
         ],
       ),
@@ -389,9 +588,9 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
-/// Zone de texte encadrée, défilante quand le contenu dépasse.
-class _TextSurface extends StatelessWidget {
-  const _TextSurface({required this.child});
+/// Carte blanche arrondie qui flotte sur le dégradé ambiant.
+class _Card extends StatelessWidget {
+  const _Card({required this.child});
 
   final Widget child;
 
@@ -401,38 +600,15 @@ class _TextSurface extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: AppSpacing.insetLg,
+      padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: AppSpacing.roundedLg,
+        color: theme.colorScheme.surfaceContainer,
+        borderRadius: AppSpacing.roundedXl,
+        boxShadow: context.isDarkMode
+            ? AppSpacing.elevationShadowSmDark
+            : AppSpacing.elevationShadowSm,
       ),
-      child: SingleChildScrollView(child: child),
-    );
-  }
-}
-
-/// Pastille de couleur suivie d'un libellé d'état.
-class _StatusDot extends StatelessWidget {
-  const _StatusDot({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Container(
-          width: AppSpacing.sm,
-          height: AppSpacing.sm,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        AppSpacing.gapHSm,
-        Text(label, style: theme.textTheme.titleSmall?.copyWith(color: color)),
-      ],
+      child: child,
     );
   }
 }

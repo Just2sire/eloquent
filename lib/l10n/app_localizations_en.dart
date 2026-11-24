@@ -232,6 +232,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'The local model fixes punctuation and removes filler words.';
 
   @override
+  String get dictationLiveTranscription => 'Live transcription';
+
+  @override
+  String get dictationCleaningStatsHint =>
+      'Calculating stats for this session…';
+
+  @override
+  String get dictationShowDiff => 'Show changes';
+
+  @override
+  String get dictationHideDiff => 'Hide changes';
+
+  @override
   String get dictationReadyTitle => 'Transcript ready';
 
   @override

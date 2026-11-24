@@ -255,6 +255,18 @@
   "dictationCleaningHint": "Le modèle local corrige la ponctuation et retire les hésitations.",
   "@dictationCleaningHint": { "description": "Précision affichée sous le message de nettoyage" },
 
+  "dictationLiveTranscription": "Transcription live",
+  "@dictationLiveTranscription": { "description": "Titre de la carte de transcription en direct pendant la capture" },
+
+  "dictationCleaningStatsHint": "Calcul des statistiques de la session…",
+  "@dictationCleaningStatsHint": { "description": "Message secondaire affiché pendant le nettoyage" },
+
+  "dictationShowDiff": "Voir les modifications",
+  "@dictationShowDiff": { "description": "Bouton affichant le diff entre le texte brut et le texte nettoyé" },
+
+  "dictationHideDiff": "Masquer les modifications",
+  "@dictationHideDiff": { "description": "Bouton masquant le diff pour revenir au texte propre" },
+
   "dictationReadyTitle": "Transcription prête",
   "@dictationReadyTitle": { "description": "Titre affiché quand la dictée est terminée" },
 

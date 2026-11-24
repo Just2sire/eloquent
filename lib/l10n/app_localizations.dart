@@ -488,6 +488,30 @@ abstract class AppLocalizations {
   /// **'Le modèle local corrige la ponctuation et retire les hésitations.'**
   String get dictationCleaningHint;
 
+  /// Titre de la carte de transcription en direct pendant la capture
+  ///
+  /// In fr, this message translates to:
+  /// **'Transcription live'**
+  String get dictationLiveTranscription;
+
+  /// Message secondaire affiché pendant le nettoyage
+  ///
+  /// In fr, this message translates to:
+  /// **'Calcul des statistiques de la session…'**
+  String get dictationCleaningStatsHint;
+
+  /// Bouton affichant le diff entre le texte brut et le texte nettoyé
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les modifications'**
+  String get dictationShowDiff;
+
+  /// Bouton masquant le diff pour revenir au texte propre
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer les modifications'**
+  String get dictationHideDiff;
+
   /// Titre affiché quand la dictée est terminée
   ///
   /// In fr, this message translates to:

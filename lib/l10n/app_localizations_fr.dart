@@ -235,6 +235,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le modèle local corrige la ponctuation et retire les hésitations.';
 
   @override
+  String get dictationLiveTranscription => 'Transcription live';
+
+  @override
+  String get dictationCleaningStatsHint =>
+      'Calcul des statistiques de la session…';
+
+  @override
+  String get dictationShowDiff => 'Voir les modifications';
+
+  @override
+  String get dictationHideDiff => 'Masquer les modifications';
+
+  @override
   String get dictationReadyTitle => 'Transcription prête';
 
   @override

@@ -255,6 +255,18 @@
   "dictationCleaningHint": "The local model fixes punctuation and removes filler words.",
   "@dictationCleaningHint": { "description": "Detail shown under the cleaning message" },
 
+  "dictationLiveTranscription": "Live transcription",
+  "@dictationLiveTranscription": { "description": "Title of the live transcription card during capture" },
+
+  "dictationCleaningStatsHint": "Calculating stats for this session…",
+  "@dictationCleaningStatsHint": { "description": "Secondary message shown during cleaning" },
+
+  "dictationShowDiff": "Show changes",
+  "@dictationShowDiff": { "description": "Button revealing the diff between raw and cleaned text" },
+
+  "dictationHideDiff": "Hide changes",
+  "@dictationHideDiff": { "description": "Button hiding the diff to show the clean text again" },
+
   "dictationReadyTitle": "Transcript ready",
   "@dictationReadyTitle": { "description": "Title shown when the dictation is finished" },
 
