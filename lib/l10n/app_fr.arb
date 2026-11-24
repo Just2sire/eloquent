@@ -488,5 +488,41 @@
   "@onboardingReadyAction": { "description": "Bouton ouvrant la dictée à la fin de l'onboarding" },
 
   "onboardingErrorBody": "Le téléchargement a échoué. Vérifie ta connexion et réessaie.",
-  "@onboardingErrorBody": { "description": "Message d'échec du téléchargement des modèles" }
+  "@onboardingErrorBody": { "description": "Message d'échec du téléchargement des modèles" },
+
+  "@__sectionHistory": {
+    "description": "━━━ HISTORIQUE — Sessions de dictée ━━━"
+  },
+  "historyTitle": "Historique",
+  "@historyTitle": { "description": "Titre de la barre d'application de l'historique" },
+
+  "historyEmptyTitle": "Aucune dictée enregistrée",
+  "@historyEmptyTitle": { "description": "Titre de l'historique vide" },
+
+  "historyEmptyBody": "Tes transcriptions apparaîtront ici après ta première dictée.",
+  "@historyEmptyBody": { "description": "Explication de l'historique vide" },
+
+  "historyErrorBody": "Impossible de charger l'historique.",
+  "@historyErrorBody": { "description": "Message d'échec du chargement de l'historique" },
+
+  "historyDeleteAction": "Supprimer",
+  "@historyDeleteAction": { "description": "Action de suppression d'une session" },
+
+  "historyDeleteConfirmBody": "Cette session sera définitivement supprimée.",
+  "@historyDeleteConfirmBody": { "description": "Confirmation avant la suppression d'une session" },
+
+  "historyDeletedMessage": "Session supprimée",
+  "@historyDeletedMessage": { "description": "Confirmation affichée après la suppression d'une session" },
+
+  "historyDetailTitle": "Session",
+  "@historyDetailTitle": { "description": "Titre de la page de détail d'une session" },
+
+  "historyCleanedTitle": "Texte nettoyé",
+  "@historyCleanedTitle": { "description": "Étiquette du texte nettoyé" },
+
+  "historyRawTitle": "Texte brut",
+  "@historyRawTitle": { "description": "Étiquette de la transcription brute" },
+
+  "historyNotFoundBody": "Cette session n'existe plus.",
+  "@historyNotFoundBody": { "description": "Message affiché quand la session demandée est introuvable" }
 }

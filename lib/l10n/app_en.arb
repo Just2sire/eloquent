@@ -488,5 +488,41 @@
   "@onboardingReadyAction": { "description": "Button opening the dictation at the end of onboarding" },
 
   "onboardingErrorBody": "The download failed. Check your connection and try again.",
-  "@onboardingErrorBody": { "description": "Failure message of the model download" }
+  "@onboardingErrorBody": { "description": "Failure message of the model download" },
+
+  "@__sectionHistory": {
+    "description": "━━━ HISTORY — Dictation sessions ━━━"
+  },
+  "historyTitle": "History",
+  "@historyTitle": { "description": "App bar title of the history screen" },
+
+  "historyEmptyTitle": "No dictation yet",
+  "@historyEmptyTitle": { "description": "Title of the empty history" },
+
+  "historyEmptyBody": "Your transcripts will appear here after your first dictation.",
+  "@historyEmptyBody": { "description": "Explanation of the empty history" },
+
+  "historyErrorBody": "The history could not be loaded.",
+  "@historyErrorBody": { "description": "Failure message when loading the history" },
+
+  "historyDeleteAction": "Delete",
+  "@historyDeleteAction": { "description": "Action deleting a session" },
+
+  "historyDeleteConfirmBody": "This session will be permanently deleted.",
+  "@historyDeleteConfirmBody": { "description": "Confirmation before deleting a session" },
+
+  "historyDeletedMessage": "Session deleted",
+  "@historyDeletedMessage": { "description": "Confirmation shown after deleting a session" },
+
+  "historyDetailTitle": "Session",
+  "@historyDetailTitle": { "description": "Title of the session detail page" },
+
+  "historyCleanedTitle": "Cleaned text",
+  "@historyCleanedTitle": { "description": "Label of the cleaned text" },
+
+  "historyRawTitle": "Raw text",
+  "@historyRawTitle": { "description": "Label of the raw transcript" },
+
+  "historyNotFoundBody": "This session no longer exists.",
+  "@historyNotFoundBody": { "description": "Message shown when the requested session is missing" }
 }

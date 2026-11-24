@@ -4,6 +4,8 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../features/dictation/presentation/pages/dictation_page.dart";
+import "../../features/history/presentation/pages/history_detail_page.dart";
+import "../../features/history/presentation/pages/history_page.dart";
 import "../../features/onboarding/presentation/pages/onboarding_page.dart";
 import "../../shared/presentation/widgets/layouts/app_scaffold.dart";
 import "../configs/env.dart";
@@ -84,7 +86,7 @@ GoRouter router({Future<bool> Function()? onboardingRequired}) => GoRouter(
               pageBuilder: (context, state) => AppTransitions.fade(
                 context: context,
                 state: state,
-                child: const _Placeholder(title: "Historique"),
+                child: const HistoryPage(),
               ),
               routes: [
                 GoRoute(
@@ -92,9 +94,8 @@ GoRouter router({Future<bool> Function()? onboardingRequired}) => GoRouter(
                   pageBuilder: (context, state) => AppTransitions.slide(
                     context: context,
                     state: state,
-                    child: _Placeholder(
-                      title: "Session",
-                      subtitle: state.pathParameters["id"] ?? "",
+                    child: HistoryDetailPage(
+                      uid: state.pathParameters["id"] ?? "",
                     ),
                   ),
                 ),

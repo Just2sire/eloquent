@@ -460,4 +460,39 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get onboardingErrorBody =>
       'Le téléchargement a échoué. Vérifie ta connexion et réessaie.';
+
+  @override
+  String get historyTitle => 'Historique';
+
+  @override
+  String get historyEmptyTitle => 'Aucune dictée enregistrée';
+
+  @override
+  String get historyEmptyBody =>
+      'Tes transcriptions apparaîtront ici après ta première dictée.';
+
+  @override
+  String get historyErrorBody => 'Impossible de charger l\'historique.';
+
+  @override
+  String get historyDeleteAction => 'Supprimer';
+
+  @override
+  String get historyDeleteConfirmBody =>
+      'Cette session sera définitivement supprimée.';
+
+  @override
+  String get historyDeletedMessage => 'Session supprimée';
+
+  @override
+  String get historyDetailTitle => 'Session';
+
+  @override
+  String get historyCleanedTitle => 'Texte nettoyé';
+
+  @override
+  String get historyRawTitle => 'Texte brut';
+
+  @override
+  String get historyNotFoundBody => 'Cette session n\'existe plus.';
 }
