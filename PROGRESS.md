@@ -917,6 +917,23 @@ statique si réduites, cascade, points animés/statiques, appui). `flutter analy
 > Suite : appliquer la boîte à outils écran par écran (dictée, listes, onboarding/
 > réglages), puis la Phase 2 du dictionnaire (catégories/collections/chips).
 
+### 3.30 Animation de l'écran de dictée (branche `feature/animate-dictation`)
+
+Première application de la boîte à outils de motion :
+
+- **Transitions d'état** : le corps de la page passe d'un état à l'autre
+  (inactif → préparation → enregistrement → nettoyage → prêt) via un
+  `AnimatedSwitcher` fondu+glissé, au lieu d'un remplacement sec.
+- **Loader à points** : la carte de statut (préparation / nettoyage) affiche
+  l'`AppDotsLoader` à la place du spinner — fidèle au « Polishing transcript… »
+  des maquettes.
+- **Entrée au premier affichage** : l'écran inactif fait monter en douceur son
+  titre/sous-titre puis le bouton micro (l'`AnimatedSwitcher` n'animant pas son
+  premier enfant).
+
+Tests inchangés (9 cas de `dictation_page_test` toujours verts). `flutter analyze`
+: 0/0. `flutter test` : 191 tests verts.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
