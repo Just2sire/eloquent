@@ -14,10 +14,10 @@ class AppColors {
 
   static const Color white = Color(0xFFFFFFFF);
   // noir doux, moins agressif que #000
-  static const Color black = Color(0xFF0A0A0A); 
+  static const Color black = Color(0xFF0A0A0A);
 
   static const MaterialColor neutralScale = MaterialColor(0xFF0A0A0A, {
-    50:  Color(0xFFF7F7F7),
+    50: Color(0xFFF7F7F7),
     100: Color(0xFFEFEFEF),
     200: Color(0xFFDCDCDC),
     300: Color(0xFFB8B8B8),
@@ -34,9 +34,9 @@ class AppColors {
   // Très discret : n'est visible que sur les champs et les sélections actives.
 
   // mode clair
-  static const Color accent = Color(0xFF5B7FBF);     
+  static const Color accent = Color(0xFF5B7FBF);
   // mode sombre (plus lumineux)
-  static const Color accentDark = Color(0xFF8AAEE8); 
+  static const Color accentDark = Color(0xFF8AAEE8);
 
   // ── Primary (mode clair) — noir ────────────────────────────────────────────
 
@@ -94,18 +94,18 @@ class AppColors {
 
   // ── Surfaces (mode clair) ──────────────────────────────────────────────────
 
-  static const Color surfacePage = white;             // fond principal blanc
-  static const Color surfaceCard = white;             // cartes blanches
+  static const Color surfacePage = white; // fond principal blanc
+  static const Color surfaceCard = white; // cartes blanches
   static const Color surfaceRaised = Color(0xFFF7F7F7); // légèrement surélevé
   static const Color surfaceSunken = Color(0xFFEFEFEF); // inputs, insets
-  static const Color surfaceInverse = black;          // tooltips, snackbars
-  static const Color surfaceNav = white;              // bottom nav / nav rail
+  static const Color surfaceInverse = black; // tooltips, snackbars
+  static const Color surfaceNav = white; // bottom nav / nav rail
 
   // ── Surfaces (mode sombre) ─────────────────────────────────────────────────
 
-  static const Color surfacePageDark = black;             // fond #0A0A0A
+  static const Color surfacePageDark = black; // fond #0A0A0A
   // cartes légèrement plus claires
-  static const Color surfaceCardDark = Color(0xFF141414); 
+  static const Color surfaceCardDark = Color(0xFF141414);
   static const Color surfaceRaisedDark = Color(0xFF242424);
   static const Color surfaceSunkenDark = Color(0xFF080808);
   static const Color surfaceInverseDark = Color(0xFFF7F7F7);
@@ -114,9 +114,9 @@ class AppColors {
   // ── Bordures (mode clair) ──────────────────────────────────────────────────
 
   static const Color borderHairline = Color(0xFFEFEFEF); // séparateurs subtils
-  static const Color borderDefault = Color(0xFFDCDCDC);  // bordures standard
-  static const Color borderStrong = Color(0xFF929292);   // bordures marquées
-  static const Color borderFocus = accent;               // focus ring bleu-gris
+  static const Color borderDefault = Color(0xFFDCDCDC); // bordures standard
+  static const Color borderStrong = Color(0xFF929292); // bordures marquées
+  static const Color borderFocus = accent; // focus ring bleu-gris
 
   // ── Bordures (mode sombre) ─────────────────────────────────────────────────
 
@@ -171,7 +171,7 @@ class AppColors {
 
   // ── Ramp gris neutres (purement achromatique) ────────────────────────────
 
-  static const Color neutral50  = Color(0xFFF7F7F7);
+  static const Color neutral50 = Color(0xFFF7F7F7);
   static const Color neutral100 = Color(0xFFEFEFEF);
   static const Color neutral200 = Color(0xFFDCDCDC);
   static const Color neutral300 = Color(0xFFB8B8B8);
@@ -203,6 +203,36 @@ class AppColors {
     Color(0x40FFFFFF),
     Color(0x00FFFFFF),
   ];
+
+  // ── Fond ambiant de page (style Google AI Edge) ───────────────────────────
+  // Dégradé vertical teinté très doux posé derrière tous les écrans. Les
+  // cartes restent blanches/nettes par-dessus. Peint par `AppGradientBackground`.
+
+  /// Dégradé vertical de page, mode clair : lavande → blanc cassé → mint froid.
+  static const List<Color> pageAmbientLight = [
+    Color(0xFFEDEBF7),
+    Color(0xFFF6F5FB),
+    Color(0xFFEAF1F3),
+  ];
+
+  /// Dégradé vertical de page, mode sombre : bleu-violet profond → noir doux.
+  static const List<Color> pageAmbientDark = [
+    Color(0xFF101019),
+    Color(0xFF0C0C12),
+    Color(0xFF0A0A0A),
+  ];
+
+  /// Halo radial supérieur (lavande) posé sur le fond clair, très discret.
+  static const Color glowTopLight = Color(0x26C9B8F0);
+
+  /// Halo radial inférieur (mint) posé sur le fond clair, très discret.
+  static const Color glowBottomLight = Color(0x24B7E4CB);
+
+  /// Halo radial supérieur (violet) posé sur le fond sombre.
+  static const Color glowTopDark = Color(0x332A2250);
+
+  /// Halo radial inférieur (bleu) posé sur le fond sombre.
+  static const Color glowBottomDark = Color(0x2219314F);
 }
 
 /// Couleurs sémantiques résolues selon le mode (clair/sombre).
@@ -231,6 +261,5 @@ extension AppSemanticColors on BuildContext {
 
   // ignore: comment_references
   /// Texte sur un fond [primary] (noir clair / blanc sombre).
-  Color get onPrimary =>
-      _dark ? AppColors.onPrimaryDark : AppColors.onPrimary;
+  Color get onPrimary => _dark ? AppColors.onPrimaryDark : AppColors.onPrimary;
 }
