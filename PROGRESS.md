@@ -728,7 +728,54 @@ préexistantes). `flutter test` : 138 tests verts.
 
 > Prochaines étapes de ce chantier visuel : refonte des écrans selon les
 > maquettes (dictée, dictionnaire, barre de navigation à pastille), puis le
-> chantier Modèle (Gemma 3n + sélecteur).
+> chantier Modèle (Gemma 4 + sélecteur).
+
+### 3.25 Stratégie de modèles + garde-fous RAM (branche `feature/model-strategy`)
+
+Premier volet (**3a**) du chantier Modèle : le choix utilisateur entre un modèle
+polyvalent et deux modèles dédiés, plus les avertissements mémoire. **Le pipeline
+réel du mode `single` (ASR par fichier + nettoyage) et le téléchargement de Gemma
+restent pour 3b.**
+
+| Fichier | Rôle |
+|---------|------|
+| `ai/domain/enums/model_strategy.dart` | `ModelStrategy { dual, single }` |
+| `ai/domain/enums/memory_fit.dart` | `MemoryFit { comfortable, tight, insufficient }` |
+| `ai/domain/usecases/memory_advisor.dart` | `assessMemory(requiredMb, availableMb)`, fonction pure |
+| `ai/domain/entities/ai_model_config.dart` | Champ additif `supportsAudioAsr` |
+| `core/constants/model_catalog.dart` | `kGemma4E2B` (litert-community, Apache-2.0, non-gated) |
+| `ai/presentation/providers/model_strategy_providers.dart` | RAM dispo, modèle single par palier, adéquation mémoire |
+| `settings/.../app_settings*` | `modelStrategy` persisté (défaut `dual`) + setter |
+| `onboarding/.../onboarding_strategy_step.dart` | Étape « Choix du moteur » + avertissement RAM |
+
+Décisions / faits :
+
+- **Le modèle est Gemma 4 E2B**, pas Gemma 3n. Bundle officiel
+  `gemma-4-E2B-it.litertlm` (~2,58 Go) sur `litert-community`, **Apache-2.0 et
+  non protégé** — donc téléchargeable en anonyme comme Qwen3 (le blocage « gated »
+  de Gemma 3n ne s'applique pas). Audio (ASR) supporté.
+- **Gemma reste non vérifié** (SHA-256 à renseigner) : `isVerified` faux → hors
+  `kTierModels`, pas téléchargé automatiquement. Il entre dans les paliers en 3b
+  avec le pipeline ASR par fichier.
+- **`single` réservé au Tier 2+** (`minTier: tier2`, ≥ 8 Go). Le sélecteur
+  désactive l'option et avertit si le palier est trop faible ou la RAM
+  insuffisante ; il avertit sans bloquer quand la mémoire est juste suffisante.
+- **Sélecteur en onboarding uniquement** pour 3a. Le toggle Réglages viendra avec
+  l'écran Réglages (inexistant aujourd'hui).
+- **Honnêteté 3a** : choisir `single` persiste la préférence et montre
+  l'avertissement RAM, mais l'onboarding télécharge toujours le set `dual` tant
+  que 3b n'a pas branché Gemma ; l'option est étiquetée « Avancé ».
+
+Tests : `memory_advisor_test` (4 seuils), `model_strategy_providers_test`
+(modèle par palier + adéquation RAM via sonde factice), `onboarding_strategy_step_test`
+(rendu, sélection, indisponible, RAM insuffisante), `model_catalog_test` (Gemma
+multimodal mais hors paliers), + sérialisation `modelStrategy`. `flutter analyze` :
+0/0. `flutter test` : 163 tests verts.
+
+> Reste pour **3b** : renseigner le SHA-256 de Gemma 4, l'ajouter aux paliers,
+> implémenter l'ASR par fichier (enregistrer puis transcrire avec mise à jour
+> rapide pour un semblant de streaming) et le nettoyage par le même modèle, puis
+> brancher le mode `single` dans le pipeline `Dictation`.
 
 ### 3.24 Refonte de l'écran de dictée (branche `feature/ambient-screens`)
 
