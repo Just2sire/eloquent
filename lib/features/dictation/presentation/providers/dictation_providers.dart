@@ -8,13 +8,23 @@ import "../../domain/enums/index.dart";
 
 part "dictation_providers.g.dart";
 
-/// Source de transcription on-device, partagée par toute l'application.
+/// Source de transcription streaming (mode `dual`, Sherpa), partagée.
 @Riverpod(keepAlive: true)
 AsrDataSource asrDataSource(Ref ref) => SherpaAsrDataSource();
 
-/// Source de nettoyage LLM on-device, partagée par toute l'application.
+/// Source de nettoyage LLM (mode `dual`, Qwen), partagée.
 @Riverpod(keepAlive: true)
 LlmDataSource llmDataSource(Ref ref) => EdgeAiLlmDataSource();
+
+/// Modèle multimodal unique (mode `single`, Gemma 4) : ASR + nettoyage.
+@Riverpod(keepAlive: true)
+MultimodalDataSource multimodalDataSource(Ref ref) =>
+    EdgeAiMultimodalDataSource();
+
+/// ASR « semblant de streaming » (mode `single`) adossé au modèle multimodal.
+@Riverpod(keepAlive: true)
+AsrDataSource multimodalAsrDataSource(Ref ref) =>
+    MultimodalAsrDataSource(ref.watch(multimodalDataSourceProvider));
 
 /// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
 ///

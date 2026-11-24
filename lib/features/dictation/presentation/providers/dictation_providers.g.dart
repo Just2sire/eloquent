@@ -8,17 +8,17 @@ part of 'dictation_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Source de transcription on-device, partagée par toute l'application.
+/// Source de transcription streaming (mode `dual`, Sherpa), partagée.
 
 @ProviderFor(asrDataSource)
 final asrDataSourceProvider = AsrDataSourceProvider._();
 
-/// Source de transcription on-device, partagée par toute l'application.
+/// Source de transcription streaming (mode `dual`, Sherpa), partagée.
 
 final class AsrDataSourceProvider
     extends $FunctionalProvider<AsrDataSource, AsrDataSource, AsrDataSource>
     with $Provider<AsrDataSource> {
-  /// Source de transcription on-device, partagée par toute l'application.
+  /// Source de transcription streaming (mode `dual`, Sherpa), partagée.
   AsrDataSourceProvider._()
     : super(
         from: null,
@@ -54,17 +54,17 @@ final class AsrDataSourceProvider
 
 String _$asrDataSourceHash() => r'ba8312447b7f20f8063260be78952df635ac039e';
 
-/// Source de nettoyage LLM on-device, partagée par toute l'application.
+/// Source de nettoyage LLM (mode `dual`, Qwen), partagée.
 
 @ProviderFor(llmDataSource)
 final llmDataSourceProvider = LlmDataSourceProvider._();
 
-/// Source de nettoyage LLM on-device, partagée par toute l'application.
+/// Source de nettoyage LLM (mode `dual`, Qwen), partagée.
 
 final class LlmDataSourceProvider
     extends $FunctionalProvider<LlmDataSource, LlmDataSource, LlmDataSource>
     with $Provider<LlmDataSource> {
-  /// Source de nettoyage LLM on-device, partagée par toute l'application.
+  /// Source de nettoyage LLM (mode `dual`, Qwen), partagée.
   LlmDataSourceProvider._()
     : super(
         from: null,
@@ -99,6 +99,106 @@ final class LlmDataSourceProvider
 }
 
 String _$llmDataSourceHash() => r'dcbcdfe3034d0480fe280d1837015c433ce908db';
+
+/// Modèle multimodal unique (mode `single`, Gemma 4) : ASR + nettoyage.
+
+@ProviderFor(multimodalDataSource)
+final multimodalDataSourceProvider = MultimodalDataSourceProvider._();
+
+/// Modèle multimodal unique (mode `single`, Gemma 4) : ASR + nettoyage.
+
+final class MultimodalDataSourceProvider
+    extends
+        $FunctionalProvider<
+          MultimodalDataSource,
+          MultimodalDataSource,
+          MultimodalDataSource
+        >
+    with $Provider<MultimodalDataSource> {
+  /// Modèle multimodal unique (mode `single`, Gemma 4) : ASR + nettoyage.
+  MultimodalDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'multimodalDataSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$multimodalDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<MultimodalDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  MultimodalDataSource create(Ref ref) {
+    return multimodalDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MultimodalDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MultimodalDataSource>(value),
+    );
+  }
+}
+
+String _$multimodalDataSourceHash() =>
+    r'048125fefd0ca3649f6928a354fd632dfc980345';
+
+/// ASR « semblant de streaming » (mode `single`) adossé au modèle multimodal.
+
+@ProviderFor(multimodalAsrDataSource)
+final multimodalAsrDataSourceProvider = MultimodalAsrDataSourceProvider._();
+
+/// ASR « semblant de streaming » (mode `single`) adossé au modèle multimodal.
+
+final class MultimodalAsrDataSourceProvider
+    extends $FunctionalProvider<AsrDataSource, AsrDataSource, AsrDataSource>
+    with $Provider<AsrDataSource> {
+  /// ASR « semblant de streaming » (mode `single`) adossé au modèle multimodal.
+  MultimodalAsrDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'multimodalAsrDataSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$multimodalAsrDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsrDataSource> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AsrDataSource create(Ref ref) {
+    return multimodalAsrDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsrDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsrDataSource>(value),
+    );
+  }
+}
+
+String _$multimodalAsrDataSourceHash() =>
+    r'5667183e5ccc2c62c0f2a214d12a1b9f6ce30b0f';
 
 /// Modèle de reconnaissance vocale d'un palier pour une langue donnée.
 ///

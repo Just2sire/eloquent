@@ -6,12 +6,14 @@ import "package:uuid/uuid.dart";
 import "../../../../core/configs/logger.dart";
 import "../../../../core/errors/app_error.dart";
 import "../../../ai/domain/entities/index.dart";
+import "../../../ai/domain/enums/index.dart";
 import "../../../ai/presentation/providers/index.dart";
 import "../../../dictionary/presentation/providers/dict_providers.dart";
 import "../../../history/domain/entities/index.dart";
 import "../../../history/presentation/providers/history_providers.dart";
 import "../../../settings/domain/entities/index.dart";
 import "../../../settings/presentation/providers/settings_providers.dart";
+import "../../data/datasources/index.dart";
 import "../../data/services/prompts.dart";
 import "../../domain/entities/index.dart";
 import "../../domain/enums/index.dart";
@@ -67,10 +69,18 @@ class Dictation extends _$Dictation {
     state = const DictationPreparing();
     try {
       final settings = ref.read(currentSettingsProvider);
-      final asrPath = await _prepareAsr(settings);
-      _llmPath = await _prepareLlm(settings);
+      final String asrPath;
+      if (_isSingle(settings)) {
+        // Un seul modèle (Gemma) sert l'ASR et le nettoyage : on le charge une
+        // fois, et `_llmPath` pointe le même bundle.
+        asrPath = await _prepareSingle(settings);
+        _llmPath = asrPath;
+      } else {
+        asrPath = await _prepareAsr(settings);
+        _llmPath = await _prepareLlm(settings);
+      }
 
-      final stream = ref.read(asrDataSourceProvider).startStreaming();
+      final stream = _asr(settings).startStreaming();
       final drained = Completer<void>();
       _drained = drained;
       _rawText = "";
@@ -102,7 +112,7 @@ class Dictation extends _$Dictation {
     final durationSeconds = elapsedSeconds > 0 ? elapsedSeconds : 1;
 
     try {
-      await ref.read(asrDataSourceProvider).stopStreaming();
+      await _asr(ref.read(currentSettingsProvider)).stopStreaming();
       // Le dernier fragment arrive par le flux : on attend qu'il soit traité
       // avant de lire `_rawText`.
       await _drained?.future;
@@ -133,8 +143,8 @@ class Dictation extends _$Dictation {
     final current = state;
     if (current is! DictationReady || current.isTransforming) return;
 
-    final llm = ref.read(llmDataSourceProvider);
-    if (_llmPath == null || !llm.isLoaded) {
+    final settings = ref.read(currentSettingsProvider);
+    if (_llmPath == null || !_cleanerLoaded(settings)) {
       state = const DictationError(
         error: LlmInferenceError("Nettoyage indisponible : modèle non chargé"),
       );
@@ -142,7 +152,6 @@ class Dictation extends _$Dictation {
     }
 
     state = current.copyWith(isTransforming: true);
-    final settings = ref.read(currentSettingsProvider);
     final buffer = StringBuffer();
 
     try {
@@ -151,7 +160,7 @@ class Dictation extends _$Dictation {
         type: type,
         language: settings.asrLanguage,
       );
-      await for (final token in llm.run(prompt)) {
+      await for (final token in _cleanerRun(settings, prompt)) {
         buffer.write(token);
       }
     } on AppError catch (error) {
@@ -189,6 +198,57 @@ class Dictation extends _$Dictation {
     _rawText = "";
     state = DictationError(error: error);
     Log.e("Dictée interrompue", tag: "dictation", error: error.message);
+  }
+
+  bool _isSingle(AppSettings settings) =>
+      settings.modelStrategy == ModelStrategy.single;
+
+  /// Source ASR active selon la stratégie : Gemma multimodal ou Sherpa.
+  AsrDataSource _asr(AppSettings settings) => _isSingle(settings)
+      ? ref.read(multimodalAsrDataSourceProvider)
+      : ref.read(asrDataSourceProvider);
+
+  /// Flux de nettoyage selon la stratégie : Gemma multimodal ou Qwen.
+  Stream<String> _cleanerRun(AppSettings settings, String prompt) =>
+      _isSingle(settings)
+      ? ref.read(multimodalDataSourceProvider).run(prompt)
+      : ref.read(llmDataSourceProvider).run(prompt);
+
+  bool _cleanerLoaded(AppSettings settings) => _isSingle(settings)
+      ? ref.read(multimodalDataSourceProvider).isLoaded
+      : ref.read(llmDataSourceProvider).isLoaded;
+
+  /// Charge Gemma une fois (ASR + nettoyage) et initialise l'ASR multimodal.
+  Future<String> _prepareSingle(AppSettings settings) async {
+    final config = ref.read(singleStrategyModelProvider(settings.tier));
+    if (config == null) {
+      throw const AsrInitError(
+        "Modèle multimodal indisponible sur cet appareil",
+      );
+    }
+
+    await _ensureDownloaded(
+      config,
+      const AsrInitError("Modèle multimodal non téléchargé"),
+    );
+
+    final path = ref.read(modelManagerDataSourceProvider).getModelPath(config);
+    final multimodal = ref.read(multimodalDataSourceProvider);
+    if (!multimodal.isLoaded || _llmPath != path) {
+      await multimodal.load(path, params: config.params);
+    }
+
+    final asr = ref.read(multimodalAsrDataSourceProvider);
+    final key = "${settings.asrLanguage.name}|$path";
+    if (!asr.isReady || _asrKey != key) {
+      await asr.initialize(
+        language: settings.asrLanguage.name,
+        modelPath: path,
+      );
+      _asrKey = key;
+    }
+
+    return path;
   }
 
   Future<String> _prepareAsr(AppSettings settings) async {
@@ -263,7 +323,7 @@ class Dictation extends _$Dictation {
         language: settings.asrLanguage,
         customWords: await _customWords(),
       );
-      await for (final token in ref.read(llmDataSourceProvider).run(prompt)) {
+      await for (final token in _cleanerRun(settings, prompt)) {
         buffer.write(token);
         state = DictationCleaning(
           rawText: raw,

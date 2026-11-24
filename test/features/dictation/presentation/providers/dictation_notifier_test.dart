@@ -1,8 +1,10 @@
 import "dart:async";
+import "dart:typed_data";
 
 import "package:eloquent/core/errors/app_error.dart";
 import "package:eloquent/features/ai/data/datasources/index.dart";
 import "package:eloquent/features/ai/domain/entities/index.dart";
+import "package:eloquent/features/ai/domain/enums/index.dart";
 import "package:eloquent/features/ai/domain/repositories/index.dart";
 import "package:eloquent/features/ai/presentation/providers/index.dart";
 import "package:eloquent/features/dictation/data/datasources/index.dart";
@@ -154,10 +156,7 @@ void main() {
       await notifier.stop();
 
       // Assert
-      expect(
-        history.saved.single.wordCount,
-        3,
-      );
+      expect(history.saved.single.wordCount, 3);
     });
 
     test("conserve le texte brut quand le nettoyage est coupé", () async {
@@ -278,6 +277,63 @@ void main() {
       expect(container.read(dictationProvider), isA<DictationError>());
     });
   });
+
+  group("Dictation mode single", () {
+    test("charge Gemma une fois et nettoie via le modèle multimodal", () async {
+      // Arrange
+      final asr = _FakeAsr();
+      final multimodal = _FakeMultimodal(tokens: const ["Bonjour le monde."]);
+      final history = _FakeHistory();
+      final container = _container(
+        multimodalAsr: asr,
+        multimodal: multimodal,
+        history: history,
+        settings: const AppSettings(
+          modelStrategy: ModelStrategy.single,
+          tier: DeviceTier.tier2,
+        ),
+      );
+      final notifier = container.read(dictationProvider.notifier);
+
+      // Act
+      await notifier.start();
+      asr.emit("bonjour le monde");
+      await pumpEventQueue();
+      await notifier.stop();
+
+      // Assert : Gemma chargé une seule fois, nettoyage via le multimodal.
+      expect(multimodal.loadCount, 1);
+      expect(multimodal.runCount, 1);
+      expect(
+        container.read(dictationProvider),
+        isA<DictationReady>().having(
+          (state) => state.cleanedText,
+          "cleanedText",
+          "Bonjour le monde.",
+        ),
+      );
+    });
+
+    test("échoue si le modèle polyvalent manque sur l'appareil", () async {
+      // Arrange : Tier 1 (défaut) ne propose pas le mode single.
+      final container = _container(
+        settings: const AppSettings(modelStrategy: ModelStrategy.single),
+      );
+
+      // Act
+      await container.read(dictationProvider.notifier).start();
+
+      // Assert
+      expect(
+        container.read(dictationProvider),
+        isA<DictationError>().having(
+          (state) => state.error,
+          "error",
+          isA<AsrInitError>(),
+        ),
+      );
+    });
+  });
 }
 
 ProviderContainer _container({
@@ -285,12 +341,20 @@ ProviderContainer _container({
   _FakeLlm? llm,
   _FakeHistory? history,
   _FakeModels? models,
+  _FakeMultimodal? multimodal,
+  _FakeAsr? multimodalAsr,
   AppSettings settings = const AppSettings(),
 }) {
   return ProviderContainer.test(
     overrides: [
       asrDataSourceProvider.overrideWithValue(asr ?? _FakeAsr()),
       llmDataSourceProvider.overrideWithValue(llm ?? _FakeLlm()),
+      multimodalDataSourceProvider.overrideWithValue(
+        multimodal ?? _FakeMultimodal(),
+      ),
+      multimodalAsrDataSourceProvider.overrideWithValue(
+        multimodalAsr ?? _FakeAsr(),
+      ),
       modelManagerDataSourceProvider.overrideWithValue(_FakeModelManager()),
       aiModelRepositoryProvider.overrideWithValue(models ?? _FakeModels()),
       historyRepositoryProvider.overrideWithValue(history ?? _FakeHistory()),
@@ -375,6 +439,45 @@ class _FakeLlm implements LlmDataSource {
     for (final token in tokens) {
       yield token;
     }
+  }
+}
+
+class _FakeMultimodal implements MultimodalDataSource {
+  _FakeMultimodal({this.tokens = const ["texte nettoyé"]});
+
+  List<String> tokens;
+  int loadCount = 0;
+  int runCount = 0;
+  int transcribeCount = 0;
+  bool _loaded = false;
+
+  @override
+  bool get isLoaded => _loaded;
+
+  @override
+  Future<void> load(
+    String modelPath, {
+    Map<String, dynamic> params = const {},
+  }) async {
+    loadCount++;
+    _loaded = true;
+  }
+
+  @override
+  Future<void> unload() async => _loaded = false;
+
+  @override
+  Stream<String> run(String prompt) async* {
+    runCount++;
+    for (final token in tokens) {
+      yield token;
+    }
+  }
+
+  @override
+  Stream<String> transcribe(Uint8List wav, {String? language}) async* {
+    transcribeCount++;
+    yield "transcription";
   }
 }
 
