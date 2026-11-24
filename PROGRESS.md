@@ -1,6 +1,6 @@
 # PROGRESS — Eloquent
 
-> Dernière mise à jour : 21 novembre 2026  
+> Dernière mise à jour : 24 novembre 2026  
 > Phase : **Phase 1 — MVP** · Sprint **1.2 — couche IA et modèles**  
 > Statut : **en cours** — fondations IA et stockage local des modèles en place.
 
@@ -691,6 +691,44 @@ Tests : `onboarding_page_test.dart` (7 cas) et `app_router_test.dart` (4 cas) �
 étapes, persistance de la langue, lancement du téléchargement, progression,
 échec générique (jamais le message technique), garde dans les deux sens, lien de
 sous-étape, et fin du parcours qui ouvre la dictée.
+
+### 3.23 Fond ambiant dégradé (branche `feature/ambient-theme`)
+
+Les fonds de page étaient blanc pur / noir plat. Ils adoptent maintenant le
+dégradé teinté très doux des apps Google AI Edge, les cartes restant nettes
+par-dessus.
+
+| Fichier | Rôle |
+|---------|------|
+| `core/theme/app_colors.dart` | Tokens `pageAmbientLight/Dark` (dégradé vertical) + 4 halos radiaux désaturés |
+| `shared/presentation/widgets/others/app_gradient_background.dart` | Widget partagé : dégradé vertical + 2 halos radiaux, sensible au mode clair/sombre |
+| `shared/presentation/widgets/layouts/app_scaffold.dart` | Fond transparent + dégradé plein écran par défaut, flag `ambientBackground` |
+| `core/theme/app_theme.dart` | AppBar transparent + légère élévation des cartes claires |
+| `core/routing/app_shell.dart` | Dégradé continu derrière les onglets et la barre de navigation |
+
+Décisions :
+
+- **Dégradé plein écran, pas seulement la zone sûre.** `AppGradientBackground`
+  enveloppe la `Scaffold` entière (fond transparent) pour monter jusqu'à la
+  barre de statut ; la couleur de barre de statut passe à transparent dans ce
+  cas.
+- **AppBar transparent globalement.** Le dégradé est continu de haut en bas ;
+  `scrolledUnderElevation` est aussi mis à zéro pour ne pas réintroduire un
+  bandeau au défilement. À surveiller sur device : une page qui fait défiler du
+  contenu sous une barre de titre le verra transparaître (voulu pour l'esthétique
+  Edge).
+- **Opt-out par `color` ou `ambientBackground: false`.** Un écran qui impose une
+  couleur de fond pleine (ou le désactive) retrouve l'ancien comportement.
+- **Teintes volontairement subtiles.** On devine la couleur sans qu'elle crie,
+  conformément aux maquettes.
+
+Tests : `app_gradient_background_test.dart` (3 cas — rend l'enfant, stops clairs,
+stops sombres). `flutter analyze` : 0 erreur / 0 warning (2 infos l10n
+préexistantes). `flutter test` : 138 tests verts.
+
+> Prochaines étapes de ce chantier visuel : refonte des écrans selon les
+> maquettes (dictée, dictionnaire, barre de navigation à pastille), puis le
+> chantier Modèle (Gemma 3n + sélecteur).
 
 ---
 
