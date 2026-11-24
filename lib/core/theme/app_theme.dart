@@ -139,9 +139,11 @@ class AppTheme {
       textTheme: textTheme,
 
       appBarTheme: AppBarTheme(
-        backgroundColor: lightColorScheme.surface,
+        // Transparent : le dégradé ambiant monte jusqu'à la barre de statut.
+        backgroundColor: Colors.transparent,
         foregroundColor: lightColorScheme.onSurface,
         elevation: AppSpacing.elevationNone,
+        scrolledUnderElevation: AppSpacing.elevationNone,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         toolbarHeight: AppSpacing.appBarHeight,
@@ -246,7 +248,8 @@ class AppTheme {
 
       cardTheme: CardThemeData(
         color: lightColorScheme.surfaceContainer,
-        elevation: AppSpacing.elevationNone,
+        // Légère élévation pour que la carte blanche flotte sur le dégradé.
+        elevation: AppSpacing.elevationSm,
         shape: shapeMedium,
         margin: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
@@ -392,9 +395,11 @@ class AppTheme {
       textTheme: textTheme,
 
       appBarTheme: AppBarTheme(
-        backgroundColor: darkColorScheme.surface,
+        // Transparent : le dégradé ambiant monte jusqu'à la barre de statut.
+        backgroundColor: Colors.transparent,
         foregroundColor: darkColorScheme.onSurface,
         elevation: AppSpacing.elevationNone,
+        scrolledUnderElevation: AppSpacing.elevationNone,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         toolbarHeight: AppSpacing.appBarHeight,

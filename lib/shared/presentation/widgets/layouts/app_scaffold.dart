@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../../../core/extensions/build_context_extension.dart";
 import "../../../../../core/theme/app_spacing.dart";
+import "../others/app_gradient_background.dart";
 
 /// Structure de page commune à tous les écrans.
 ///
@@ -28,6 +29,7 @@ class AppScaffold extends StatelessWidget {
     this.floatingActionButton,
     this.floatingActionButtonLocation,
     this.backgroundBuilder,
+    this.ambientBackground = true,
     this.onRefresh,
     this.showOfflineBanner = false,
   });
@@ -68,6 +70,10 @@ class AppScaffold extends StatelessWidget {
 
   final Widget Function(Widget child)? backgroundBuilder;
 
+  /// Peint le dégradé ambiant plein écran derrière l'écran. Désactivé quand une
+  /// couleur de fond explicite est fournie via [color].
+  final bool ambientBackground;
+
   // ---------------------------------------------------------------------------
   // Refresh
   // ---------------------------------------------------------------------------
@@ -85,8 +91,16 @@ class AppScaffold extends StatelessWidget {
     final theme = Theme.of(context);
     final isDarkMode = context.isDarkMode;
 
+    // Le dégradé ambiant ne s'applique que si aucune couleur de fond n'est
+    // imposée par l'appelant.
+    final useAmbient = ambientBackground && color == null;
+
     final overlayStyle = SystemUiOverlayStyle(
-      statusBarColor: statusBarColor ?? theme.scaffoldBackgroundColor,
+      // Transparent derrière le dégradé pour qu'il monte jusqu'à la barre de
+      // statut ; sinon on garde le fond de scaffold.
+      statusBarColor:
+          statusBarColor ??
+          (useAmbient ? Colors.transparent : theme.scaffoldBackgroundColor),
       statusBarIconBrightness: isDarkMode
           ? Brightness.light
           : Brightness.dark, // Android
@@ -97,83 +111,91 @@ class AppScaffold extends StatelessWidget {
 
     final isScrollable = scrollable || onRefresh != null;
 
+    final scaffoldBackground =
+        color ??
+        (useAmbient ? Colors.transparent : theme.scaffoldBackgroundColor);
+
+    final scaffold = Scaffold(
+      appBar: appBar,
+      extendBody: extendBody,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      backgroundColor: scaffoldBackground,
+      bottomNavigationBar: bottomNavigationBar,
+      floatingActionButton: floatingActionButton,
+      floatingActionButtonLocation: floatingActionButtonLocation,
+
+      body: SafeArea(
+        bottom: bottomSafeArea && !extendBody,
+        child: Builder(
+          builder: (context) {
+            final resolvedPadding = padding.resolve(Directionality.of(context));
+
+            // The SafeArea already handled the system insets, so we only
+            // apply the caller's decorative padding here. Behind a bottom
+            // bar (extendBody) we drop the bottom padding.
+            final effectivePadding = extendBody
+                ? resolvedPadding.copyWith(bottom: 0)
+                : resolvedPadding;
+
+            Widget content;
+
+            if (isScrollable) {
+              // ─── Scrollable ──────────────────────────────────────────
+              // AlwaysScrollablePhysics lets the RefreshIndicator trigger
+              // even when the content is shorter than the viewport.
+              content = SingleChildScrollView(
+                physics: onRefresh != null
+                    ? const AlwaysScrollableScrollPhysics()
+                    : null,
+                reverse: scrollReverse,
+                child: Padding(
+                  // The scroll view already gives full width; no need to
+                  // force `size.width`.
+                  padding: effectivePadding,
+                  child: body,
+                ),
+              );
+
+              if (onRefresh != null) {
+                content = RefreshIndicator(
+                  onRefresh: onRefresh!,
+                  child: content,
+                );
+              }
+            } else {
+              // ─── Non-scrollable ──────────────────────────────────────
+              content = Container(
+                constraints: const BoxConstraints.expand(),
+                color: color,
+                padding: effectivePadding,
+                child: body,
+              );
+            }
+
+            if (backgroundBuilder != null && body != null) {
+              content = backgroundBuilder!(content);
+            }
+
+            // if (showOfflineBanner) {
+            //   content = _OfflineBanner(child: content);
+            // }
+
+            return content;
+          },
+        ),
+      ),
+    );
+
+    final decorated = useAmbient
+        ? AppGradientBackground(child: scaffold)
+        : scaffold;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlayStyle,
       child: PopScope(
         canPop: canPop,
         onPopInvokedWithResult: onPopInvokedWithResult,
-        child: Scaffold(
-          appBar: appBar,
-          extendBody: extendBody,
-          resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-          backgroundColor: color ?? theme.scaffoldBackgroundColor,
-          bottomNavigationBar: bottomNavigationBar,
-          floatingActionButton: floatingActionButton,
-          floatingActionButtonLocation: floatingActionButtonLocation,
-
-          body: SafeArea(
-            bottom: bottomSafeArea && !extendBody,
-            child: Builder(
-              builder: (context) {
-                final resolvedPadding = padding.resolve(
-                  Directionality.of(context),
-                );
-
-                // The SafeArea already handled the system insets, so we only
-                // apply the caller's decorative padding here. Behind a bottom
-                // bar (extendBody) we drop the bottom padding.
-                final effectivePadding = extendBody
-                    ? resolvedPadding.copyWith(bottom: 0)
-                    : resolvedPadding;
-
-                Widget content;
-
-                if (isScrollable) {
-                  // ─── Scrollable ──────────────────────────────────────────
-                  // AlwaysScrollablePhysics lets the RefreshIndicator trigger
-                  // even when the content is shorter than the viewport.
-                  content = SingleChildScrollView(
-                    physics: onRefresh != null
-                        ? const AlwaysScrollableScrollPhysics()
-                        : null,
-                    reverse: scrollReverse,
-                    child: Padding(
-                      // The scroll view already gives full width; no need to
-                      // force `size.width`.
-                      padding: effectivePadding,
-                      child: body,
-                    ),
-                  );
-
-                  if (onRefresh != null) {
-                    content = RefreshIndicator(
-                      onRefresh: onRefresh!,
-                      child: content,
-                    );
-                  }
-                } else {
-                  // ─── Non-scrollable ──────────────────────────────────────
-                  content = Container(
-                    constraints: const BoxConstraints.expand(),
-                    color: color,
-                    padding: effectivePadding,
-                    child: body,
-                  );
-                }
-
-                if (backgroundBuilder != null && body != null) {
-                  content = backgroundBuilder!(content);
-                }
-
-                // if (showOfflineBanner) {
-                //   content = _OfflineBanner(child: content);
-                // }
-
-                return content;
-              },
-            ),
-          ),
-        ),
+        child: decorated,
       ),
     );
   }
