@@ -2,6 +2,7 @@ import "package:eloquent/core/errors/app_error.dart";
 import "package:eloquent/features/dictation/domain/enums/index.dart";
 import "package:eloquent/features/dictation/presentation/pages/dictation_page.dart";
 import "package:eloquent/features/dictation/presentation/providers/index.dart";
+import "package:eloquent/features/dictation/presentation/widgets/index.dart";
 import "package:eloquent/l10n/app_localizations.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -45,9 +46,14 @@ void main() {
 
     // Assert
     expect(notifier.stopCount, 1);
+
+    // Démonte pour annuler le chrono (Timer.periodic) de la vue.
+    await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets("l'enregistrement affiche le texte partiel", (tester) async {
+  testWidgets("l'enregistrement affiche le texte partiel et la waveform", (
+    tester,
+  ) async {
     // Arrange
     final notifier = _StubDictation(
       const DictationRecording(partialText: "bonjour le monde"),
@@ -58,6 +64,11 @@ void main() {
 
     // Assert
     expect(find.text("bonjour le monde"), findsOneWidget);
+    expect(find.byType(DictationWaveform), findsOneWidget);
+
+    // La vue démarre un chrono et une animation infinis : on démonte pour
+    // annuler le Timer avant la fin du test.
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets("le résultat expose le texte nettoyé et les statistiques", (
@@ -106,6 +117,32 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets("le résultat propose de voir les modifications", (tester) async {
+    // Arrange
+    final notifier = _StubDictation(_readyState());
+
+    // Act
+    await _pumpPage(tester, notifier);
+
+    // Assert
+    expect(find.text("Voir les modifications"), findsOneWidget);
+    expect(find.byType(DictationDiffText), findsNothing);
+  });
+
+  testWidgets("le toggle affiche le diff brut/nettoyé", (tester) async {
+    // Arrange
+    final notifier = _StubDictation(_readyState());
+    await _pumpPage(tester, notifier);
+
+    // Act
+    await tester.tap(find.text("Voir les modifications"));
+    await tester.pump();
+
+    // Assert
+    expect(find.byType(DictationDiffText), findsOneWidget);
+    expect(find.text("Masquer les modifications"), findsOneWidget);
   });
 }
 
