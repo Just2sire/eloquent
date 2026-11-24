@@ -4,6 +4,7 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../features/dictation/presentation/pages/dictation_page.dart";
+import "../../features/dictionary/presentation/pages/dictionary_page.dart";
 import "../../features/history/presentation/pages/history_detail_page.dart";
 import "../../features/history/presentation/pages/history_page.dart";
 import "../../features/onboarding/presentation/pages/onboarding_page.dart";
@@ -113,10 +114,7 @@ GoRouter router({Future<bool> Function()? onboardingRequired}) => GoRouter(
               pageBuilder: (context, state) => AppTransitions.fade(
                 context: context,
                 state: state,
-                child: const _Placeholder(
-                  title: "Dictionnaire",
-                  subtitle: "Mots et termes personnalisés",
-                ),
+                child: const DictionaryPage(),
               ),
             ),
           ],
@@ -206,12 +204,11 @@ Future<String?> _onboardingGuard(
   return null;
 }
 
-/// Écran placeholder réutilisable — affiche le titre et sous-titre.
+/// Écran placeholder réutilisable — affiche le titre.
 class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.title, this.subtitle});
+  const _Placeholder({required this.title});
 
   final String title;
-  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -238,16 +235,6 @@ class _Placeholder extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              if (subtitle != null) ...[
-                AppSpacing.gapVSm,
-                Text(
-                  subtitle!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
               AppSpacing.gapVMd,
               Container(
                 padding: const EdgeInsets.symmetric(
