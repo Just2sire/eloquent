@@ -868,6 +868,26 @@ Tests : `settings_page_test.dart` (6 cas — sections, langue persistée, nettoy
 basculé, single persisté sur Tier 2, single bloqué sur Tier 1, réinitialisation).
 `flutter analyze` : 0/0. `flutter test` : 180 tests verts.
 
+### 3.28 Écran de dictionnaire (branche `feature/dictionary-page`)
+
+Le placeholder `/dictionary` est remplacé par le vrai écran, bâti sur les
+providers de dictionnaire existants (`dictProvider`).
+
+- **En-tête** : sous-titre « Ajoute des noms ou du jargon… » (image 5).
+- **Ajout** : champ texte + bouton rond `+` → `dictProvider.add(mot)` (un mot
+  vide est ignoré), vide le champ et referme le clavier.
+- **Liste** : cartes de mots (flottantes sur le dégradé) avec icône corbeille →
+  `dictProvider.delete(id)` + snackbar.
+- **États** : vide (icône + message), chargement, erreur avec « Réessayer ».
+
+Hors périmètre (Phase 2) : onglets « All words / Collections », chips de
+catégories et toggle cloud de l'image 5. Le champ `category` de `DictEntry`
+existe déjà mais n'est pas exposé.
+
+Tests : `dictionary_page_test.dart` (5 cas — vide, liste, ajout appelle le
+provider, suppression appelle le provider + snackbar, erreur + réessai).
+`flutter analyze` : 0/0. `flutter test` : 185 tests verts.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
