@@ -170,3 +170,89 @@ abstract class _$History extends $AsyncNotifier<List<TranscriptionSession>> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// Session isolée, chargée depuis la base pour la page de détail.
+
+@ProviderFor(historySession)
+final historySessionProvider = HistorySessionFamily._();
+
+/// Session isolée, chargée depuis la base pour la page de détail.
+
+final class HistorySessionProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<TranscriptionSession?>,
+          TranscriptionSession?,
+          FutureOr<TranscriptionSession?>
+        >
+    with
+        $FutureModifier<TranscriptionSession?>,
+        $FutureProvider<TranscriptionSession?> {
+  /// Session isolée, chargée depuis la base pour la page de détail.
+  HistorySessionProvider._({
+    required HistorySessionFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'historySessionProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$historySessionHash();
+
+  @override
+  String toString() {
+    return r'historySessionProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<TranscriptionSession?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<TranscriptionSession?> create(Ref ref) {
+    final argument = this.argument as String;
+    return historySession(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HistorySessionProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$historySessionHash() => r'053049b39c283dd1293c48a96accbcc590adfd5d';
+
+/// Session isolée, chargée depuis la base pour la page de détail.
+
+final class HistorySessionFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<TranscriptionSession?>, String> {
+  HistorySessionFamily._()
+    : super(
+        retry: null,
+        name: r'historySessionProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Session isolée, chargée depuis la base pour la page de détail.
+
+  HistorySessionProvider call(String uid) =>
+      HistorySessionProvider._(argument: uid, from: this);
+
+  @override
+  String toString() => r'historySessionProvider';
+}
