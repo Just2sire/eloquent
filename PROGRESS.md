@@ -955,6 +955,32 @@ Tests inchangés (history + dictionary toujours verts). `flutter analyze` : 0/0.
 Tests inchangés (settings + onboarding + routeur toujours verts).
 `flutter analyze` : 0/0. `flutter test` : 191 tests verts.
 
+### 3.33 Dictionnaire Phase 2 : catégories & collections (branche `feature/dictionary-collections`)
+
+Rapprochement de la maquette (image 5), **sans toggle cloud ni « Learned from
+edits »** (ce dernier supposerait un vrai apprentissage auto).
+
+- **Onglets** « Tous les mots » / « Collections » (`TabBar`/`TabBarView`).
+  Tous les mots : liste plate avec chip de catégorie ; Collections : mots
+  groupés par catégorie (les sans-catégorie en dernier, sous « Sans catégorie »).
+- **Chip de catégorie** sur chaque carte de mot.
+- **Assignation** : taper un mot ouvre une feuille (bottom sheet) pour choisir
+  une catégorie existante, en créer une, ou retirer la catégorie.
+
+Décisions :
+
+- **Aucune migration DB ni changement de contrat** : `DictEntry.category` est déjà
+  persisté (Isar) et `save` est un upsert. `Dict.setCategory(entry, category)`
+  réécrit l'entrée par identifiant via le repository existant.
+- **`dictCategories`** : provider des catégories distinctes (triées) pour la
+  feuille de choix.
+- **« Learned from edits » et toggle cloud** omis (flaggés) ; le champ `category`
+  reste unique par mot (pas de tags multiples).
+
+Tests : `dictionary_page_test.dart` passe de 5 à 9 cas (chip affiché, ouverture
+de la feuille, `setCategory` via « Aucune catégorie », groupement Collections).
+`flutter analyze` : 0/0. `flutter test` : 195 tests verts.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
