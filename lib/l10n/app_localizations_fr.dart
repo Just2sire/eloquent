@@ -398,6 +398,54 @@ class AppLocalizationsFr extends AppLocalizations {
       'Mémoire disponible insuffisante pour ce modèle.';
 
   @override
+  String get settingsTitle => 'Réglages';
+
+  @override
+  String get settingsSectionDictation => 'Dictée';
+
+  @override
+  String get settingsLanguageLabel => 'Langue de dictée';
+
+  @override
+  String get settingsAutoCleanLabel => 'Nettoyage automatique';
+
+  @override
+  String get settingsAutoCleanBody =>
+      'Corrige la ponctuation et retire les hésitations après la dictée.';
+
+  @override
+  String get settingsSectionEngine => 'Moteur';
+
+  @override
+  String get settingsEngineSingleNote =>
+      'Le modèle polyvalent doit être installé pour être utilisé en dictée.';
+
+  @override
+  String get settingsSectionAdvanced => 'Avancé';
+
+  @override
+  String get settingsUnloadLabel => 'Décharger le modèle après';
+
+  @override
+  String get settingsUnloadBody =>
+      'Libère la mémoire après une période d\'inactivité.';
+
+  @override
+  String settingsUnloadMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get settingsResetAction => 'Réinitialiser les réglages';
+
+  @override
+  String get settingsResetConfirmBody =>
+      'Rétablir tous les réglages par défaut ?';
+
+  @override
+  String get settingsResetDoneMessage => 'Réglages réinitialisés';
+
+  @override
   String get onboardingModelsTitle => 'Modèles locaux';
 
   @override

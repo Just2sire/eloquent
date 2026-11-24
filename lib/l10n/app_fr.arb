@@ -414,6 +414,51 @@
   "onboardingStrategyMemoryInsufficient": "Mémoire disponible insuffisante pour ce modèle.",
   "@onboardingStrategyMemoryInsufficient": { "description": "Avertissement quand la RAM disponible est insuffisante" },
 
+  "settingsTitle": "Réglages",
+  "@settingsTitle": { "description": "Titre de l'écran des réglages" },
+
+  "settingsSectionDictation": "Dictée",
+  "@settingsSectionDictation": { "description": "Titre de la section dictée" },
+
+  "settingsLanguageLabel": "Langue de dictée",
+  "@settingsLanguageLabel": { "description": "Libellé du choix de langue de dictée" },
+
+  "settingsAutoCleanLabel": "Nettoyage automatique",
+  "@settingsAutoCleanLabel": { "description": "Libellé de l'interrupteur de nettoyage automatique" },
+
+  "settingsAutoCleanBody": "Corrige la ponctuation et retire les hésitations après la dictée.",
+  "@settingsAutoCleanBody": { "description": "Explication du nettoyage automatique" },
+
+  "settingsSectionEngine": "Moteur",
+  "@settingsSectionEngine": { "description": "Titre de la section moteur / stratégie de modèles" },
+
+  "settingsEngineSingleNote": "Le modèle polyvalent doit être installé pour être utilisé en dictée.",
+  "@settingsEngineSingleNote": { "description": "Note affichée quand le mode single est choisi dans les réglages" },
+
+  "settingsSectionAdvanced": "Avancé",
+  "@settingsSectionAdvanced": { "description": "Titre de la section avancée" },
+
+  "settingsUnloadLabel": "Décharger le modèle après",
+  "@settingsUnloadLabel": { "description": "Libellé du délai de déchargement du modèle" },
+
+  "settingsUnloadBody": "Libère la mémoire après une période d'inactivité.",
+  "@settingsUnloadBody": { "description": "Explication du délai de déchargement" },
+
+  "settingsUnloadMinutes": "{minutes} min",
+  "@settingsUnloadMinutes": {
+    "description": "Option de délai en minutes",
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+
+  "settingsResetAction": "Réinitialiser les réglages",
+  "@settingsResetAction": { "description": "Bouton de réinitialisation des réglages" },
+
+  "settingsResetConfirmBody": "Rétablir tous les réglages par défaut ?",
+  "@settingsResetConfirmBody": { "description": "Confirmation de réinitialisation" },
+
+  "settingsResetDoneMessage": "Réglages réinitialisés",
+  "@settingsResetDoneMessage": { "description": "Confirmation après réinitialisation" },
+
   "onboardingModelsTitle": "Modèles locaux",
   "@onboardingModelsTitle": { "description": "Titre de l'étape de téléchargement des modèles" },
 

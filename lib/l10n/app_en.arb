@@ -414,6 +414,51 @@
   "onboardingStrategyMemoryInsufficient": "Not enough available memory for this model.",
   "@onboardingStrategyMemoryInsufficient": { "description": "Warning when available RAM is insufficient" },
 
+  "settingsTitle": "Settings",
+  "@settingsTitle": { "description": "Title of the settings screen" },
+
+  "settingsSectionDictation": "Dictation",
+  "@settingsSectionDictation": { "description": "Title of the dictation section" },
+
+  "settingsLanguageLabel": "Dictation language",
+  "@settingsLanguageLabel": { "description": "Label of the dictation language choice" },
+
+  "settingsAutoCleanLabel": "Automatic cleanup",
+  "@settingsAutoCleanLabel": { "description": "Label of the automatic cleanup switch" },
+
+  "settingsAutoCleanBody": "Fixes punctuation and removes fillers after dictation.",
+  "@settingsAutoCleanBody": { "description": "Explanation of automatic cleanup" },
+
+  "settingsSectionEngine": "Engine",
+  "@settingsSectionEngine": { "description": "Title of the engine / model strategy section" },
+
+  "settingsEngineSingleNote": "The versatile model must be installed to be used for dictation.",
+  "@settingsEngineSingleNote": { "description": "Note shown when single mode is chosen in settings" },
+
+  "settingsSectionAdvanced": "Advanced",
+  "@settingsSectionAdvanced": { "description": "Title of the advanced section" },
+
+  "settingsUnloadLabel": "Unload the model after",
+  "@settingsUnloadLabel": { "description": "Label of the model unload delay" },
+
+  "settingsUnloadBody": "Frees memory after a period of inactivity.",
+  "@settingsUnloadBody": { "description": "Explanation of the unload delay" },
+
+  "settingsUnloadMinutes": "{minutes} min",
+  "@settingsUnloadMinutes": {
+    "description": "Delay option in minutes",
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+
+  "settingsResetAction": "Reset settings",
+  "@settingsResetAction": { "description": "Button to reset settings" },
+
+  "settingsResetConfirmBody": "Restore all settings to their defaults?",
+  "@settingsResetConfirmBody": { "description": "Reset confirmation" },
+
+  "settingsResetDoneMessage": "Settings reset",
+  "@settingsResetDoneMessage": { "description": "Confirmation after reset" },
+
   "onboardingModelsTitle": "Local models",
   "@onboardingModelsTitle": { "description": "Title of the model download step" },
 
