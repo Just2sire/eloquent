@@ -730,6 +730,40 @@ préexistantes). `flutter test` : 138 tests verts.
 > maquettes (dictée, dictionnaire, barre de navigation à pastille), puis le
 > chantier Modèle (Gemma 3n + sélecteur).
 
+### 3.24 Refonte de l'écran de dictée (branche `feature/ambient-screens`)
+
+L'écran de dictée adopte l'allure des maquettes : en-tête de marque, cartes
+blanches flottantes, vue diff et waveform. **Périmètre : restylage + diff +
+waveform.** Le dictionnaire (image 5, collections/catégories) et le toggle cloud
+restent en Phase 2 ; la page dictionnaire part en chantier séparé.
+
+| Fichier | Rôle |
+|---------|------|
+| `dictation/data/services/word_diff.dart` | Diff mot-à-mot (LCS) brut → nettoyé, fonction pure |
+| `dictation/presentation/widgets/dictation_diff_text.dart` | Rend le diff (vert ajouté, rouge barré) |
+| `dictation/presentation/widgets/dictation_waveform.dart` | Waveform décorative animée |
+| `dictation/presentation/pages/dictation_page.dart` | 6 états refaits (en-tête marque, cartes, carte live repliable, chrono, toggle diff) |
+| `core/theme/app_colors.dart` | Tokens de diff (clair + sombre) |
+
+Décisions :
+
+- **Waveform décorative, pas d'amplitude réelle.** Une waveform liée au micro
+  exigerait d'étendre `AsrDataSource` (contrat immuable §4.1) ; l'animation locale
+  donne le même rendu sans toucher au contrat. Un TODO reste si l'amplitude réelle
+  est demandée plus tard.
+- **Diff sur le texte nettoyé seulement.** Le toggle « voir les modifications »
+  n'apparaît que si une correction a eu lieu et tant qu'aucune transformation
+  n'est appliquée (le diff compare brut ↔ nettoyé, pas une transformation).
+- **Chrono local à la vue d'enregistrement.** Le notifier n'expose pas l'elapsed ;
+  un `Timer.periodic` local suffit pour l'affichage. Les tests widget démontent la
+  vue pour annuler ce timer.
+- **Marque « Eloquent », pas « Google AI Edge ».** On réutilise `appName` avec une
+  étincelle générique, sans reprendre l'identité Google des maquettes.
+
+Tests : `word_diff_test.dart` (7 cas) + 3 cas d'écran ajoutés (waveform présente,
+toggle de diff visible, diff affiché après toggle). `flutter analyze` : 0/0.
+`flutter test` : 147 tests verts.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
