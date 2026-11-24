@@ -934,6 +934,16 @@ Première application de la boîte à outils de motion :
 Tests inchangés (9 cas de `dictation_page_test` toujours verts). `flutter analyze`
 : 0/0. `flutter test` : 191 tests verts.
 
+### 3.31 Animation des listes (branche `feature/animate-lists`)
+
+Les listes de l'historique et du dictionnaire font entrer leurs éléments en
+**cascade** (`AppFadeSlideIn` avec un `delay` croissant, plafonné à 8 crans pour
+les longues listes). Les cartes gardent leur propre ripple ; l'entrée reste
+subtile et respecte « réduire les animations ».
+
+Tests inchangés (history + dictionary toujours verts). `flutter analyze` : 0/0.
+`flutter test` : 191 tests verts.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
