@@ -10,6 +10,7 @@ const _catalog = [
   kWhisperSmallFr,
   kQwen3Int4,
   kQwen25Int8,
+  kGemma4E2B,
   kMiniLMEmbedding,
 ];
 
@@ -105,6 +106,15 @@ void main() {
 
       // Assert
       expect(isTierModel, isFalse);
+    });
+
+    test("le modèle polyvalent est multimodal mais pas encore téléchargé", () {
+      // Act / Assert : Gemma 4 sait transcrire l'audio…
+      expect(kGemma4E2B.supportsAudioAsr, isTrue);
+      expect(kGemma4E2B.minTier, DeviceTier.tier2);
+      // …mais, non vérifié, il reste hors des paliers téléchargés.
+      expect(kGemma4E2B.isVerified, isFalse);
+      expect(_tierModels().contains(kGemma4E2B), isFalse);
     });
 
     test("chaque modèle ASR déclare sa langue", () {
