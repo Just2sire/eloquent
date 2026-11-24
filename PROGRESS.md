@@ -1,6 +1,6 @@
 # PROGRESS — Eloquent
 
-> Dernière mise à jour : 24 novembre 2026  
+> Dernière mise à jour : 24 novembre 2026 (historique repris)  
 > Phase : **Phase 1 — MVP** · Sprint **1.2 — couche IA et modèles**  
 > Statut : **en cours** — fondations IA et stockage local des modèles en place.
 
@@ -810,6 +810,35 @@ Décisions :
 Tests : `word_diff_test.dart` (7 cas) + 3 cas d'écran ajoutés (waveform présente,
 toggle de diff visible, diff affiché après toggle). `flutter analyze` : 0/0.
 `flutter test` : 147 tests verts.
+
+### 3.26 Écran d'historique (branche `feature/history-page`)
+
+Les placeholders de l'onglet Historique sont remplacés par de vrais écrans, sur
+la base des sessions déjà persistées dans Isar.
+
+| Fichier | Rôle |
+|---------|------|
+| `history/presentation/pages/history_page.dart` | Liste des sessions (récent → ancien), pull-to-refresh, vide/erreur/chargement |
+| `history/presentation/pages/history_detail_page.dart` | Détail : texte nettoyé + brut, stats, copier, supprimer (confirmation) |
+| `history/presentation/widgets/history_session_tile.dart` | Carte d'une session, glisser pour supprimer |
+| `history/presentation/providers/history_providers.dart` | `historySession(uid)` pour la page de détail |
+| `core/routing/app_router.dart` | `/history` → `HistoryPage`, `/history/:id` → `HistoryDetailPage` |
+
+Notable :
+
+- bénéficie automatiquement du thème ambiant : les `Card` flottent sur le
+  dégradé, aucun style en dur ;
+- suppression par glissement dans la liste, par bouton confirmé dans le détail ;
+- la page de détail n'affiche le texte brut que s'il diffère du nettoyé ;
+- tous les textes passent par `AppLocalizations` (parité FR/EN).
+
+Reprise : ce chantier avait été mis en stash au début de la session UI/modèle,
+puis réappliqué proprement sur `master` à jour (après thème, écrans et 3a).
+
+Tests : `history_page_test.dart` (6 cas — vide, aperçu+stats, suppression par
+glissement, ouverture du détail, erreur+réessai, chargement) et
+`history_detail_page_test.dart`. `flutter analyze` : 0/0. `flutter test` :
+174 tests verts.
 
 ---
 
