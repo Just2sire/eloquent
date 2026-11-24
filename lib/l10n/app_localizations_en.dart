@@ -356,6 +356,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingContinueAction => 'Continue';
 
   @override
+  String get onboardingStrategyTitle => 'Choose your engine';
+
+  @override
+  String get onboardingStrategyBody =>
+      'How Eloquent transcribes and cleans your dictation.';
+
+  @override
+  String get onboardingStrategyDualTitle => 'Two dedicated models';
+
+  @override
+  String get onboardingStrategyDualBody =>
+      'Real-time recognition then cleanup. Light and reliable.';
+
+  @override
+  String get onboardingStrategySingleTitle => 'One versatile model';
+
+  @override
+  String get onboardingStrategySingleBody =>
+      'Gemma 4 handles transcription and cleanup. Heavier, for devices with at least 8 GB.';
+
+  @override
+  String get onboardingStrategyRecommended => 'Recommended';
+
+  @override
+  String get onboardingStrategyAdvanced => 'Advanced';
+
+  @override
+  String get onboardingStrategySingleUnavailable =>
+      'This device does not have enough memory for the versatile model.';
+
+  @override
+  String get onboardingStrategyMemoryTight =>
+      'Memory is just enough: slowdowns are possible.';
+
+  @override
+  String get onboardingStrategyMemoryInsufficient =>
+      'Not enough available memory for this model.';
+
+  @override
   String get onboardingModelsTitle => 'Local models';
 
   @override

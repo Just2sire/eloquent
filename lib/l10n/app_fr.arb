@@ -381,6 +381,39 @@
   "onboardingContinueAction": "Continuer",
   "@onboardingContinueAction": { "description": "Bouton de validation d'une étape de l'onboarding" },
 
+  "onboardingStrategyTitle": "Choix du moteur",
+  "@onboardingStrategyTitle": { "description": "Titre de l'étape de choix de la stratégie de modèles" },
+
+  "onboardingStrategyBody": "Comment Eloquent transcrit et nettoie ta dictée.",
+  "@onboardingStrategyBody": { "description": "Sous-titre de l'étape de choix du moteur" },
+
+  "onboardingStrategyDualTitle": "Deux modèles dédiés",
+  "@onboardingStrategyDualTitle": { "description": "Titre de l'option dual (ASR + LLM séparés)" },
+
+  "onboardingStrategyDualBody": "Reconnaissance en temps réel puis nettoyage. Léger et fiable.",
+  "@onboardingStrategyDualBody": { "description": "Description de l'option dual" },
+
+  "onboardingStrategySingleTitle": "Un modèle polyvalent",
+  "@onboardingStrategySingleTitle": { "description": "Titre de l'option single (modèle multimodal)" },
+
+  "onboardingStrategySingleBody": "Gemma 4 assure la transcription et le nettoyage. Plus lourd, pour les appareils d'au moins 8 Go.",
+  "@onboardingStrategySingleBody": { "description": "Description de l'option single" },
+
+  "onboardingStrategyRecommended": "Recommandé",
+  "@onboardingStrategyRecommended": { "description": "Badge de l'option recommandée" },
+
+  "onboardingStrategyAdvanced": "Avancé",
+  "@onboardingStrategyAdvanced": { "description": "Badge de l'option avancée" },
+
+  "onboardingStrategySingleUnavailable": "Cet appareil n'a pas assez de mémoire pour le modèle polyvalent.",
+  "@onboardingStrategySingleUnavailable": { "description": "Message quand le palier ne permet pas le mode single" },
+
+  "onboardingStrategyMemoryTight": "Mémoire juste suffisante : des ralentissements sont possibles.",
+  "@onboardingStrategyMemoryTight": { "description": "Avertissement quand la RAM est juste suffisante" },
+
+  "onboardingStrategyMemoryInsufficient": "Mémoire disponible insuffisante pour ce modèle.",
+  "@onboardingStrategyMemoryInsufficient": { "description": "Avertissement quand la RAM disponible est insuffisante" },
+
   "onboardingModelsTitle": "Modèles locaux",
   "@onboardingModelsTitle": { "description": "Titre de l'étape de téléchargement des modèles" },
 

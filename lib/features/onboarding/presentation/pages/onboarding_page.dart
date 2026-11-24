@@ -7,6 +7,7 @@ import "../../../../core/extensions/build_context_extension.dart";
 import "../../../../core/routing/app_routes.dart";
 import "../../../../core/theme/app_spacing.dart";
 import "../../../../shared/presentation/widgets/layouts/app_scaffold.dart";
+import "../../../ai/domain/enums/index.dart";
 import "../../../ai/presentation/providers/index.dart";
 import "../../../dictation/domain/enums/index.dart";
 import "../../../settings/presentation/providers/settings_providers.dart";
@@ -37,6 +38,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       0,
       (total, model) => total + model.sizeBytes,
     );
+    final singleAvailable =
+        ref.watch(singleStrategyModelProvider(tier)) != null;
+    final singleMemoryFit = ref
+        .watch(singleStrategyMemoryFitProvider(tier))
+        .value;
 
     return AppScaffold(
       appBar: AppBar(
@@ -51,10 +57,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         switchOutCurve: AppSpacing.curveExit,
         // Le layout par défaut relâche les contraintes, alors que les étapes
         // s'appuient sur `Expanded` : le remplissage est donc explicite.
-        layoutBuilder: (current, previous) => Stack(
-          fit: StackFit.expand,
-          children: [...previous, ?current],
-        ),
+        layoutBuilder: (current, previous) =>
+            Stack(fit: StackFit.expand, children: [...previous, ?current]),
         child: switch (_step) {
           _OnboardingStep.welcome => OnboardingWelcomeStep(
             key: const ValueKey(_OnboardingStep.welcome),
@@ -64,6 +68,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             key: const ValueKey(_OnboardingStep.language),
             selected: settings.asrLanguage,
             onSelected: _selectLanguage,
+            onContinue: () => _showStep(_OnboardingStep.strategy),
+          ),
+          _OnboardingStep.strategy => OnboardingStrategyStep(
+            key: const ValueKey(_OnboardingStep.strategy),
+            selected: settings.modelStrategy,
+            onSelected: _selectStrategy,
+            singleAvailable: singleAvailable,
+            singleMemoryFit: singleMemoryFit,
             onContinue: () => _showStep(_OnboardingStep.download),
           ),
           _OnboardingStep.download => OnboardingDownloadStep(
@@ -85,6 +97,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     return switch (_step) {
       _OnboardingStep.welcome => false,
       _OnboardingStep.language => true,
+      _OnboardingStep.strategy => true,
       _OnboardingStep.download =>
         status is OnboardingIdle || status is OnboardingFailed,
     };
@@ -95,15 +108,19 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _showPreviousStep() {
-    _showStep(
-      _step == _OnboardingStep.download
-          ? _OnboardingStep.language
-          : _OnboardingStep.welcome,
-    );
+    _showStep(switch (_step) {
+      _OnboardingStep.download => _OnboardingStep.strategy,
+      _OnboardingStep.strategy => _OnboardingStep.language,
+      _ => _OnboardingStep.welcome,
+    });
   }
 
   void _selectLanguage(DictationLanguage language) {
     ref.read(settingsProvider.notifier).setAsrLanguage(language);
+  }
+
+  void _selectStrategy(ModelStrategy strategy) {
+    ref.read(settingsProvider.notifier).setModelStrategy(strategy);
   }
 
   void _startDownload() {
@@ -115,4 +132,4 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 }
 
-enum _OnboardingStep { welcome, language, download }
+enum _OnboardingStep { welcome, language, strategy, download }
