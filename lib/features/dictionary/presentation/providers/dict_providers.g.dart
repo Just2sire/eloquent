@@ -134,7 +134,7 @@ final class DictProvider extends $AsyncNotifierProvider<Dict, List<DictEntry>> {
   Dict create() => Dict();
 }
 
-String _$dictHash() => r'15c64c99a332acfc1091b6b45666c6e5fb073b00';
+String _$dictHash() => r'd919c50bc024832090ebefdeb7bf48929331b5c1';
 
 /// Mots personnalisés, triés alphabétiquement.
 
@@ -155,6 +155,52 @@ abstract class _$Dict extends $AsyncNotifier<List<DictEntry>> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// Catégories distinctes présentes dans le dictionnaire, triées.
+
+@ProviderFor(dictCategories)
+final dictCategoriesProvider = DictCategoriesProvider._();
+
+/// Catégories distinctes présentes dans le dictionnaire, triées.
+
+final class DictCategoriesProvider
+    extends $FunctionalProvider<List<String>, List<String>, List<String>>
+    with $Provider<List<String>> {
+  /// Catégories distinctes présentes dans le dictionnaire, triées.
+  DictCategoriesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dictCategoriesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$dictCategoriesHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  List<String> create(Ref ref) {
+    return dictCategories(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<String>>(value),
+    );
+  }
+}
+
+String _$dictCategoriesHash() => r'4100b12e3dec872a09bb446479edeeb377e5a513';
 
 /// Mots bruts à injecter dans les prompts LLM.
 
