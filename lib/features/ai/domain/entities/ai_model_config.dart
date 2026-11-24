@@ -11,6 +11,7 @@ class AiModelConfig {
     required this.files,
     this.language,
     this.params = const {},
+    this.supportsAudioAsr = false,
   });
 
   final String id;
@@ -26,6 +27,10 @@ class AiModelConfig {
 
   /// Paramètres d'inférence propres au runtime (température, tokens max…).
   final Map<String, dynamic> params;
+
+  /// Vrai si ce modèle peut transcrire de l'audio (ASR), pas seulement générer
+  /// du texte. Les modèles multimodaux (Gemma 4) l'exploitent en mode `single`.
+  final bool supportsAudioAsr;
 
   /// Octets à télécharger pour installer le modèle.
   int get sizeBytes => files.fold(0, (total, file) => total + file.sizeBytes);
