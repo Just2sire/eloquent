@@ -888,6 +888,35 @@ Tests : `dictionary_page_test.dart` (5 cas — vide, liste, ajout appelle le
 provider, suppression appelle le provider + snackbar, erreur + réessai).
 `flutter analyze` : 0/0. `flutter test` : 185 tests verts.
 
+### 3.29 Système de motion (branche `feature/motion-system`)
+
+Fondation de la refonte « animée » : une boîte à outils de widgets d'animation
+partagés, pour donner vie à l'app sans la rendre tape-à-l'œil. **Rien de visible
+ne change encore** — l'application écran par écran vient dans les branches
+suivantes.
+
+| Widget | Rôle |
+|--------|------|
+| `AppFadeSlideIn` | Entrée fondu + légère montée, jouée une fois, `delay` optionnel |
+| `AppStaggered` | Colonne dont les enfants entrent en cascade |
+| `AppDotsLoader` | Loader à points qui pulsent en vague (« nettoyage… ») |
+| `AppPressable` | Léger retrait (scale) au tap, feedback tactile |
+
+Décisions :
+
+- **Accessibilité non négociable** : chaque widget respecte
+  `MediaQuery.disableAnimations` (« réduire les animations ») → rendu instantané.
+- **Bâti sur l'existant** : réutilise les tokens durées/courbes d'`AppSpacing` et
+  complète `AppAnimatedSwitcher`/`AppSwitcherTransitions` déjà présents.
+- **Intensité subtile** : offsets faibles (8 %), scale 0.97, durées courtes.
+
+Tests : `motion_widgets_test.dart` (6 cas — rend l'enfant, anime par défaut,
+statique si réduites, cascade, points animés/statiques, appui). `flutter analyze`
+: 0/0. `flutter test` : 191 tests verts.
+
+> Suite : appliquer la boîte à outils écran par écran (dictée, listes, onboarding/
+> réglages), puis la Phase 2 du dictionnaire (catégories/collections/chips).
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
