@@ -7,6 +7,7 @@ class AppSettingsModel {
   const AppSettingsModel({
     required this.tier,
     required this.asrLanguage,
+    required this.modelStrategy,
     required this.autoClean,
     required this.inactivityUnloadMinutes,
     required this.cloudModeEnabled,
@@ -21,6 +22,9 @@ class AppSettingsModel {
       asrLanguage:
           _enumByName(DictationLanguage.values, json["asrLanguage"]) ??
           defaults.asrLanguage,
+      modelStrategy:
+          _enumByName(ModelStrategy.values, json["modelStrategy"]) ??
+          defaults.modelStrategy,
       autoClean: _boolOr(json["autoClean"], fallback: defaults.autoClean),
       inactivityUnloadMinutes: _intOr(
         json["inactivityUnloadMinutes"],
@@ -39,6 +43,7 @@ class AppSettingsModel {
 
   final DeviceTier tier;
   final DictationLanguage asrLanguage;
+  final ModelStrategy modelStrategy;
   final bool autoClean;
   final int inactivityUnloadMinutes;
   final bool cloudModeEnabled;
@@ -50,6 +55,7 @@ class AppSettingsModel {
     return {
       "tier": tier.name,
       "asrLanguage": asrLanguage.name,
+      "modelStrategy": modelStrategy.name,
       "autoClean": autoClean,
       "inactivityUnloadMinutes": inactivityUnloadMinutes,
       "cloudModeEnabled": cloudModeEnabled,
@@ -64,6 +70,7 @@ extension AppSettingsModelMapper on AppSettingsModel {
     return AppSettings(
       tier: tier,
       asrLanguage: asrLanguage,
+      modelStrategy: modelStrategy,
       autoClean: autoClean,
       inactivityUnloadMinutes: inactivityUnloadMinutes,
       cloudModeEnabled: cloudModeEnabled,
@@ -78,6 +85,7 @@ extension AppSettingsEntityMapper on AppSettings {
     return AppSettingsModel(
       tier: tier,
       asrLanguage: asrLanguage,
+      modelStrategy: modelStrategy,
       autoClean: autoClean,
       inactivityUnloadMinutes: inactivityUnloadMinutes,
       cloudModeEnabled: cloudModeEnabled,

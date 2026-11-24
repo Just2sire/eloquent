@@ -13,6 +13,7 @@ void main() {
       const settings = AppSettings(
         tier: DeviceTier.tier2,
         asrLanguage: DictationLanguage.en,
+        modelStrategy: ModelStrategy.single,
         autoClean: false,
         inactivityUnloadMinutes: 12,
         cloudModeEnabled: true,
@@ -28,6 +29,7 @@ void main() {
       // Assert
       expect(restored.tier, DeviceTier.tier2);
       expect(restored.asrLanguage, DictationLanguage.en);
+      expect(restored.modelStrategy, ModelStrategy.single);
       expect(restored.autoClean, isFalse);
       expect(restored.inactivityUnloadMinutes, 12);
       expect(restored.cloudModeEnabled, isTrue);
@@ -41,6 +43,7 @@ void main() {
       // Assert
       expect(settings.tier, DeviceTier.tier1);
       expect(settings.asrLanguage, DictationLanguage.fr);
+      expect(settings.modelStrategy, ModelStrategy.dual);
       expect(settings.autoClean, isTrue);
       expect(settings.inactivityUnloadMinutes, 5);
       expect(settings.cloudModeEnabled, isFalse);
