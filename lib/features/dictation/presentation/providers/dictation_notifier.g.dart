@@ -47,7 +47,7 @@ final class DictationProvider
   }
 }
 
-String _$dictationHash() => r'fa81e53596fa3cb9a5dc3548112db01067881e52';
+String _$dictationHash() => r'd48dc2ec34163b20e82679462592d395ad871ca1';
 
 /// Orchestre le pipeline de dictée : capture, transcription, nettoyage,
 /// sauvegarde, puis transformation à la demande.

@@ -108,13 +108,38 @@ void main() {
       expect(isTierModel, isFalse);
     });
 
-    test("le modèle polyvalent est multimodal mais pas encore téléchargé", () {
-      // Act / Assert : Gemma 4 sait transcrire l'audio…
+    test("le modèle polyvalent est multimodal, vérifié, hors paliers", () {
+      // Act / Assert : Gemma 4 sait transcrire l'audio, a son empreinte…
       expect(kGemma4E2B.supportsAudioAsr, isTrue);
       expect(kGemma4E2B.minTier, DeviceTier.tier2);
-      // …mais, non vérifié, il reste hors des paliers téléchargés.
-      expect(kGemma4E2B.isVerified, isFalse);
+      expect(kGemma4E2B.isVerified, isTrue);
+      // …mais reste hors de `kTierModels`, qui est la config `dual`.
       expect(_tierModels().contains(kGemma4E2B), isFalse);
+    });
+
+    test("modelsForStrategy : dual installe les deux modèles dédiés", () {
+      // Act
+      final models = modelsForStrategy(DeviceTier.tier2, ModelStrategy.dual);
+
+      // Assert
+      expect(models, kTierModels[DeviceTier.tier2]);
+      expect(models.contains(kGemma4E2B), isFalse);
+    });
+
+    test("modelsForStrategy : single installe le seul modèle polyvalent", () {
+      // Act
+      final models = modelsForStrategy(DeviceTier.tier2, ModelStrategy.single);
+
+      // Assert
+      expect(models, const [kGemma4E2B]);
+    });
+
+    test("modelsForStrategy : single sous le palier retombe sur dual", () {
+      // Act
+      final models = modelsForStrategy(DeviceTier.tier1, ModelStrategy.single);
+
+      // Assert
+      expect(models, kTierModels[DeviceTier.tier1]);
     });
 
     test("chaque modèle ASR déclare sa langue", () {

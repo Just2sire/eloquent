@@ -34,7 +34,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final settings = ref.watch(currentSettingsProvider);
     final status = ref.watch(onboardingProvider);
     final tier = ref.watch(detectedTierProvider).value ?? settings.tier;
-    final totalBytes = (kTierModels[tier] ?? const []).fold<int>(
+    final downloadModels = modelsForStrategy(tier, settings.modelStrategy);
+    final totalBytes = downloadModels.fold<int>(
       0,
       (total, model) => total + model.sizeBytes,
     );

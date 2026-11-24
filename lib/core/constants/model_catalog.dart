@@ -143,10 +143,10 @@ const kQwen25Int8 = AiModelConfig(
 
 /// Gemma 4 E2B INT4, bundle multimodal (texte + audio) pour le mode `single`.
 ///
-/// Hébergé sur `litert-community` (Apache-2.0, non protégé), comme Qwen3. Son
-/// empreinte SHA-256 reste à renseigner : tant que `isVerified` est faux, il
-/// n'est pas téléchargé automatiquement (il entre dans `kTierModels` au
-/// Sprint 1.2b, avec le pipeline ASR par fichier).
+/// Hébergé sur `litert-community` (Apache-2.0, non protégé), comme Qwen3.
+/// Empreinte et taille vérifiées sur le pointeur LFS de HuggingFace. Hors de
+/// `kTierModels` (qui reste la config `dual`) : le mode `single` l'injecte via
+/// `modelsForStrategy`.
 const kGemma4E2B = AiModelConfig(
   id: "gemma-4-e2b-it",
   name: "Gemma 4 E2B (multimodal, ASR + nettoyage)",
@@ -164,9 +164,9 @@ const kGemma4E2B = AiModelConfig(
     AiModelFile(
       name: "gemma-4-E2B-it.litertlm",
       url: "$_gemma4Repo/gemma-4-E2B-it.litertlm",
-      // Taille officielle annoncée (~2583 Mo) ; octets exacts à confirmer avec
-      // le SHA-256 au Sprint 1.2b.
-      sizeBytes: 2708834304,
+      sizeBytes: 2588147712,
+      sha256:
+          "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
     ),
   ],
 );
@@ -201,3 +201,17 @@ const Map<DeviceTier, List<AiModelConfig>> kTierModels = {
   DeviceTier.tier2: [kZipformerFr, kQwen3Int4],
   DeviceTier.tier3: [kZipformerFr, kQwen3Int4],
 };
+
+/// Modèles à installer pour une stratégie donnée sur un palier.
+///
+/// `dual` installe les deux modèles dédiés du palier (ASR + LLM). `single`
+/// installe le seul modèle polyvalent (Gemma 4) quand le palier le permet ;
+/// sinon il retombe sur la configuration `dual`.
+List<AiModelConfig> modelsForStrategy(DeviceTier tier, ModelStrategy strategy) {
+  final dual = kTierModels[tier] ?? const <AiModelConfig>[];
+  if (strategy == ModelStrategy.single &&
+      tier.index >= kGemma4E2B.minTier.index) {
+    return const [kGemma4E2B];
+  }
+  return dual;
+}

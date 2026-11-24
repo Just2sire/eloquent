@@ -772,10 +772,51 @@ Tests : `memory_advisor_test` (4 seuils), `model_strategy_providers_test`
 multimodal mais hors paliers), + sérialisation `modelStrategy`. `flutter analyze` :
 0/0. `flutter test` : 163 tests verts.
 
-> Reste pour **3b** : renseigner le SHA-256 de Gemma 4, l'ajouter aux paliers,
-> implémenter l'ASR par fichier (enregistrer puis transcrire avec mise à jour
-> rapide pour un semblant de streaming) et le nettoyage par le même modèle, puis
-> brancher le mode `single` dans le pipeline `Dictation`.
+### 3.26 Pipeline Gemma 4 mode `single` (branche `feature/gemma-single-pipeline`)
+
+Deuxième volet (**3b**) du chantier Modèle : le vrai pipeline du mode `single`,
+où **un seul modèle Gemma 4** transcrit l'audio et nettoie le texte.
+
+| Fichier | Rôle |
+|---------|------|
+| `core/constants/model_catalog.dart` | SHA-256 + taille réels de Gemma ; `modelsForStrategy(tier, strategy)` |
+| `dictation/data/datasources/wav.dart` | `pcm16ToWav`, en-tête WAV pur (testable) |
+| `dictation/data/datasources/multimodal_data_source.dart` | Contrat `transcribe` + `run` sur un modèle unique |
+| `dictation/data/datasources/edge_ai_multimodal_data_source.dart` | Impl Gemma (`supportAudio`, `enableAudioModality`, `systemInstruction` strict) |
+| `dictation/data/datasources/multimodal_asr_data_source.dart` | ASR streaming : micro + transcription périodique du buffer |
+| `dictation/.../dictation_notifier.dart` | Branche ASR + nettoyeur selon `settings.modelStrategy` |
+| `onboarding/.../onboarding_providers.dart` | Télécharge `modelsForStrategy(...)` |
+
+Décisions / faits :
+
+- **Nouveau contrat `MultimodalDataSource`** (pas de modification d'`AsrDataSource`
+  ni `LlmDataSource`, §4.1). Gemma est chargé **une seule fois** (`supportAudio`)
+  et sert à la fois à transcrire et à nettoyer.
+- **API audio** (flutter_edge_ai 2.6) : `getActiveModel(supportAudio: true)` →
+  `openSession(enableAudioModality: true, systemInstruction: …)` →
+  `addQueryChunk(Message(audioBytes: <WAV>))` → `getResponseAsync()`.
+- **Semblant de streaming = transcription périodique live.** `MultimodalAsrDataSource`
+  implémente `AsrDataSource` : il enregistre en continu et re-transcrit l'audio
+  accumulé toutes les 3 s (saute un tick si une passe tourne déjà), puis une passe
+  finale au stop. Le pipeline `Dictation` existant marche quasi inchangé — on ne
+  branche que l'impl ASR et le nettoyeur selon la stratégie, les deux partageant
+  la même instance Gemma.
+- **Gemma vérifié** : `gemma-4-E2B-it.litertlm`, SHA-256
+  `1819…a63c`, 2 588 147 712 octets. Hors `kTierModels` ; injecté par
+  `modelsForStrategy` en mode `single`.
+- **`systemInstruction` strict** (« transcris, ne réponds pas ») pour contrer le
+  travers des LLM multimodaux qui répondent à l'audio.
+
+Tests (parties pures / fakes) : `wav_test` (en-tête, format, custom), `buildTranscribeInstruction`
+(langue, pas de traduction), `modelsForStrategy` (dual/single/retombée), pipeline
+`Dictation` mode single (Gemma chargé une fois, nettoyage via multimodal, échec
+Tier 1). `flutter analyze` : 0/0. `flutter test` : 176 verts.
+
+> **⚠️ Validation device indispensable** : l'inférence Gemma réelle (qualité FR de
+> la transcription, le fait qu'il transcrive au lieu de répondre, la tenue de la
+> transcription périodique en RAM/chauffe) ne peut être validée que sur un appareil
+> ≥ 8 Go. Le code est posé et testé sur ses parties pures ; le comportement natif
+> reste à éprouver.
 
 ### 3.24 Refonte de l'écran de dictée (branche `feature/ambient-screens`)
 

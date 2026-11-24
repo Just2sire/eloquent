@@ -43,7 +43,9 @@ class Onboarding extends _$Onboarding {
         await ref.read(settingsProvider.notifier).setTier(tier);
       }
 
-      await _prepareModels(kTierModels[tier] ?? const []);
+      // Les modèles téléchargés dépendent de la stratégie choisie : les deux
+      // modèles dédiés (`dual`) ou le seul modèle polyvalent (`single`).
+      await _prepareModels(modelsForStrategy(tier, settings.modelStrategy));
       await ref.read(settingsProvider.notifier).completeFirstLaunch();
 
       if (!ref.mounted) return;
