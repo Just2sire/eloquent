@@ -48,6 +48,11 @@ class Settings extends _$Settings {
     return _persist(_current.copyWith(asrLanguage: language));
   }
 
+  /// Change la stratégie de modèles (un modèle polyvalent ou deux dédiés).
+  Future<void> setModelStrategy(ModelStrategy strategy) {
+    return _persist(_current.copyWith(modelStrategy: strategy));
+  }
+
   /// Active ou coupe le nettoyage LLM automatique.
   Future<void> setAutoClean(bool enabled) {
     return _persist(_current.copyWith(autoClean: enabled));

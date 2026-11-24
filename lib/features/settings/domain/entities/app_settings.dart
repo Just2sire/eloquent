@@ -6,6 +6,7 @@ class AppSettings {
   const AppSettings({
     this.tier = DeviceTier.tier1,
     this.asrLanguage = DictationLanguage.fr,
+    this.modelStrategy = ModelStrategy.dual,
     this.autoClean = true,
     this.inactivityUnloadMinutes = 5,
     this.cloudModeEnabled = false,
@@ -15,6 +16,11 @@ class AppSettings {
 
   final DeviceTier tier;
   final DictationLanguage asrLanguage;
+
+  /// Stratégie de modèles : un modèle polyvalent (`single`) ou deux dédiés
+  /// (`dual`, défaut).
+  final ModelStrategy modelStrategy;
+
   final bool autoClean;
   final int inactivityUnloadMinutes;
   final bool cloudModeEnabled;
@@ -27,6 +33,7 @@ class AppSettings {
   AppSettings copyWith({
     DeviceTier? tier,
     DictationLanguage? asrLanguage,
+    ModelStrategy? modelStrategy,
     bool? autoClean,
     int? inactivityUnloadMinutes,
     bool? cloudModeEnabled,
@@ -36,6 +43,7 @@ class AppSettings {
     return AppSettings(
       tier: tier ?? this.tier,
       asrLanguage: asrLanguage ?? this.asrLanguage,
+      modelStrategy: modelStrategy ?? this.modelStrategy,
       autoClean: autoClean ?? this.autoClean,
       inactivityUnloadMinutes:
           inactivityUnloadMinutes ?? this.inactivityUnloadMinutes,

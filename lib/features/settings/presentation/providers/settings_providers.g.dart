@@ -142,7 +142,7 @@ final class SettingsProvider
   Settings create() => Settings();
 }
 
-String _$settingsHash() => r'cd73bc3d578a907d344760ad01ea436bbc20f82d';
+String _$settingsHash() => r'ec9f1c337d773a02c27e6a5fe03f6df10ade2ac9';
 
 /// Réglages de l'application, chargés depuis le stockage local.
 
