@@ -764,6 +764,90 @@ abstract class AppLocalizations {
   /// **'Mémoire disponible insuffisante pour ce modèle.'**
   String get onboardingStrategyMemoryInsufficient;
 
+  /// Titre de l'écran des réglages
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get settingsTitle;
+
+  /// Titre de la section dictée
+  ///
+  /// In fr, this message translates to:
+  /// **'Dictée'**
+  String get settingsSectionDictation;
+
+  /// Libellé du choix de langue de dictée
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue de dictée'**
+  String get settingsLanguageLabel;
+
+  /// Libellé de l'interrupteur de nettoyage automatique
+  ///
+  /// In fr, this message translates to:
+  /// **'Nettoyage automatique'**
+  String get settingsAutoCleanLabel;
+
+  /// Explication du nettoyage automatique
+  ///
+  /// In fr, this message translates to:
+  /// **'Corrige la ponctuation et retire les hésitations après la dictée.'**
+  String get settingsAutoCleanBody;
+
+  /// Titre de la section moteur / stratégie de modèles
+  ///
+  /// In fr, this message translates to:
+  /// **'Moteur'**
+  String get settingsSectionEngine;
+
+  /// Note affichée quand le mode single est choisi dans les réglages
+  ///
+  /// In fr, this message translates to:
+  /// **'Le modèle polyvalent doit être installé pour être utilisé en dictée.'**
+  String get settingsEngineSingleNote;
+
+  /// Titre de la section avancée
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancé'**
+  String get settingsSectionAdvanced;
+
+  /// Libellé du délai de déchargement du modèle
+  ///
+  /// In fr, this message translates to:
+  /// **'Décharger le modèle après'**
+  String get settingsUnloadLabel;
+
+  /// Explication du délai de déchargement
+  ///
+  /// In fr, this message translates to:
+  /// **'Libère la mémoire après une période d\'inactivité.'**
+  String get settingsUnloadBody;
+
+  /// Option de délai en minutes
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String settingsUnloadMinutes(int minutes);
+
+  /// Bouton de réinitialisation des réglages
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser les réglages'**
+  String get settingsResetAction;
+
+  /// Confirmation de réinitialisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir tous les réglages par défaut ?'**
+  String get settingsResetConfirmBody;
+
+  /// Confirmation après réinitialisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages réinitialisés'**
+  String get settingsResetDoneMessage;
+
   /// Titre de l'étape de téléchargement des modèles
   ///
   /// In fr, this message translates to:

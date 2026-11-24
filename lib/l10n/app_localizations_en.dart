@@ -395,6 +395,53 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not enough available memory for this model.';
 
   @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSectionDictation => 'Dictation';
+
+  @override
+  String get settingsLanguageLabel => 'Dictation language';
+
+  @override
+  String get settingsAutoCleanLabel => 'Automatic cleanup';
+
+  @override
+  String get settingsAutoCleanBody =>
+      'Fixes punctuation and removes fillers after dictation.';
+
+  @override
+  String get settingsSectionEngine => 'Engine';
+
+  @override
+  String get settingsEngineSingleNote =>
+      'The versatile model must be installed to be used for dictation.';
+
+  @override
+  String get settingsSectionAdvanced => 'Advanced';
+
+  @override
+  String get settingsUnloadLabel => 'Unload the model after';
+
+  @override
+  String get settingsUnloadBody => 'Frees memory after a period of inactivity.';
+
+  @override
+  String settingsUnloadMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get settingsResetAction => 'Reset settings';
+
+  @override
+  String get settingsResetConfirmBody =>
+      'Restore all settings to their defaults?';
+
+  @override
+  String get settingsResetDoneMessage => 'Settings reset';
+
+  @override
   String get onboardingModelsTitle => 'Local models';
 
   @override

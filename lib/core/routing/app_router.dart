@@ -7,6 +7,7 @@ import "../../features/dictation/presentation/pages/dictation_page.dart";
 import "../../features/history/presentation/pages/history_detail_page.dart";
 import "../../features/history/presentation/pages/history_page.dart";
 import "../../features/onboarding/presentation/pages/onboarding_page.dart";
+import "../../features/settings/presentation/pages/settings_page.dart";
 import "../../shared/presentation/widgets/layouts/app_scaffold.dart";
 import "../configs/env.dart";
 import "index.dart";
@@ -129,7 +130,7 @@ GoRouter router({Future<bool> Function()? onboardingRequired}) => GoRouter(
               pageBuilder: (context, state) => AppTransitions.fade(
                 context: context,
                 state: state,
-                child: const _Placeholder(title: "Paramètres"),
+                child: const SettingsPage(),
               ),
               routes: [
                 GoRoute(
@@ -207,10 +208,7 @@ Future<String?> _onboardingGuard(
 
 /// Écran placeholder réutilisable — affiche le titre et sous-titre.
 class _Placeholder extends StatelessWidget {
-  const _Placeholder({
-    required this.title,
-    this.subtitle,
-  });
+  const _Placeholder({required this.title, this.subtitle});
 
   final String title;
   final String? subtitle;
@@ -278,7 +276,6 @@ class _Placeholder extends StatelessWidget {
     );
   }
 }
-
 
 /// Écran d'erreur du routeur (page 404).
 class _RouterErrorPage extends StatelessWidget {

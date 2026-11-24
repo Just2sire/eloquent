@@ -1,4 +1,5 @@
 import "package:eloquent/core/routing/index.dart";
+import "package:eloquent/features/settings/presentation/pages/settings_page.dart";
 import "package:eloquent/l10n/app_localizations.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -29,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Assert
-    expect(find.text("Paramètres"), findsWidgets);
+    expect(find.byType(SettingsPage), findsOneWidget);
   });
 }
 
