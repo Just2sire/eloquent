@@ -457,4 +457,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingErrorBody =>
       'The download failed. Check your connection and try again.';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyEmptyTitle => 'No dictation yet';
+
+  @override
+  String get historyEmptyBody =>
+      'Your transcripts will appear here after your first dictation.';
+
+  @override
+  String get historyErrorBody => 'The history could not be loaded.';
+
+  @override
+  String get historyDeleteAction => 'Delete';
+
+  @override
+  String get historyDeleteConfirmBody =>
+      'This session will be permanently deleted.';
+
+  @override
+  String get historyDeletedMessage => 'Session deleted';
+
+  @override
+  String get historyDetailTitle => 'Session';
+
+  @override
+  String get historyCleanedTitle => 'Cleaned text';
+
+  @override
+  String get historyRawTitle => 'Raw text';
+
+  @override
+  String get historyNotFoundBody => 'This session no longer exists.';
 }

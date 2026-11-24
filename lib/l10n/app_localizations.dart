@@ -871,6 +871,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le téléchargement a échoué. Vérifie ta connexion et réessaie.'**
   String get onboardingErrorBody;
+
+  /// Titre de la barre d'application de l'historique
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get historyTitle;
+
+  /// Titre de l'historique vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune dictée enregistrée'**
+  String get historyEmptyTitle;
+
+  /// Explication de l'historique vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes transcriptions apparaîtront ici après ta première dictée.'**
+  String get historyEmptyBody;
+
+  /// Message d'échec du chargement de l'historique
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger l\'historique.'**
+  String get historyErrorBody;
+
+  /// Action de suppression d'une session
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get historyDeleteAction;
+
+  /// Confirmation avant la suppression d'une session
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette session sera définitivement supprimée.'**
+  String get historyDeleteConfirmBody;
+
+  /// Confirmation affichée après la suppression d'une session
+  ///
+  /// In fr, this message translates to:
+  /// **'Session supprimée'**
+  String get historyDeletedMessage;
+
+  /// Titre de la page de détail d'une session
+  ///
+  /// In fr, this message translates to:
+  /// **'Session'**
+  String get historyDetailTitle;
+
+  /// Étiquette du texte nettoyé
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte nettoyé'**
+  String get historyCleanedTitle;
+
+  /// Étiquette de la transcription brute
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte brut'**
+  String get historyRawTitle;
+
+  /// Message affiché quand la session demandée est introuvable
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette session n\'existe plus.'**
+  String get historyNotFoundBody;
 }
 
 class _AppLocalizationsDelegate
