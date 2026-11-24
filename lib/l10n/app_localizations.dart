@@ -848,6 +848,48 @@ abstract class AppLocalizations {
   /// **'Réglages réinitialisés'**
   String get settingsResetDoneMessage;
 
+  /// Sous-titre de l'écran du dictionnaire personnalisé
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute des noms ou du jargon que tu utilises souvent pour améliorer la précision.'**
+  String get dictionarySubtitle;
+
+  /// Invite du champ d'ajout d'un mot
+  ///
+  /// In fr, this message translates to:
+  /// **'ex. « LoRA »'**
+  String get dictionaryAddHint;
+
+  /// Libellé d'accessibilité du bouton d'ajout
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter le mot'**
+  String get dictionaryAddAction;
+
+  /// Titre affiché quand le dictionnaire est vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mot pour l\'instant'**
+  String get dictionaryEmptyTitle;
+
+  /// Explication affichée quand le dictionnaire est vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mots ajoutés aident la reconnaissance à mieux transcrire tes termes.'**
+  String get dictionaryEmptyBody;
+
+  /// Confirmation après suppression d'un mot
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot supprimé'**
+  String get dictionaryDeletedMessage;
+
+  /// Erreur de chargement du dictionnaire
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger le dictionnaire.'**
+  String get dictionaryErrorBody;
+
   /// Titre de l'étape de téléchargement des modèles
   ///
   /// In fr, this message translates to:

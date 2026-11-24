@@ -446,6 +446,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsResetDoneMessage => 'Réglages réinitialisés';
 
   @override
+  String get dictionarySubtitle =>
+      'Ajoute des noms ou du jargon que tu utilises souvent pour améliorer la précision.';
+
+  @override
+  String get dictionaryAddHint => 'ex. « LoRA »';
+
+  @override
+  String get dictionaryAddAction => 'Ajouter le mot';
+
+  @override
+  String get dictionaryEmptyTitle => 'Aucun mot pour l\'instant';
+
+  @override
+  String get dictionaryEmptyBody =>
+      'Les mots ajoutés aident la reconnaissance à mieux transcrire tes termes.';
+
+  @override
+  String get dictionaryDeletedMessage => 'Mot supprimé';
+
+  @override
+  String get dictionaryErrorBody => 'Impossible de charger le dictionnaire.';
+
+  @override
   String get onboardingModelsTitle => 'Modèles locaux';
 
   @override

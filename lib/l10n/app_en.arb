@@ -459,6 +459,27 @@
   "settingsResetDoneMessage": "Settings reset",
   "@settingsResetDoneMessage": { "description": "Confirmation after reset" },
 
+  "dictionarySubtitle": "Add names or jargon you use often to improve accuracy.",
+  "@dictionarySubtitle": { "description": "Subtitle of the custom dictionary screen" },
+
+  "dictionaryAddHint": "e.g. \"LoRA\"",
+  "@dictionaryAddHint": { "description": "Hint of the add-word field" },
+
+  "dictionaryAddAction": "Add the word",
+  "@dictionaryAddAction": { "description": "Accessibility label of the add button" },
+
+  "dictionaryEmptyTitle": "No words yet",
+  "@dictionaryEmptyTitle": { "description": "Title shown when the dictionary is empty" },
+
+  "dictionaryEmptyBody": "Added words help recognition transcribe your terms better.",
+  "@dictionaryEmptyBody": { "description": "Explanation shown when the dictionary is empty" },
+
+  "dictionaryDeletedMessage": "Word deleted",
+  "@dictionaryDeletedMessage": { "description": "Confirmation after a word is deleted" },
+
+  "dictionaryErrorBody": "Couldn't load the dictionary.",
+  "@dictionaryErrorBody": { "description": "Dictionary loading error" },
+
   "onboardingModelsTitle": "Local models",
   "@onboardingModelsTitle": { "description": "Title of the model download step" },
 

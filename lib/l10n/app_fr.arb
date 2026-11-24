@@ -459,6 +459,27 @@
   "settingsResetDoneMessage": "Réglages réinitialisés",
   "@settingsResetDoneMessage": { "description": "Confirmation après réinitialisation" },
 
+  "dictionarySubtitle": "Ajoute des noms ou du jargon que tu utilises souvent pour améliorer la précision.",
+  "@dictionarySubtitle": { "description": "Sous-titre de l'écran du dictionnaire personnalisé" },
+
+  "dictionaryAddHint": "ex. « LoRA »",
+  "@dictionaryAddHint": { "description": "Invite du champ d'ajout d'un mot" },
+
+  "dictionaryAddAction": "Ajouter le mot",
+  "@dictionaryAddAction": { "description": "Libellé d'accessibilité du bouton d'ajout" },
+
+  "dictionaryEmptyTitle": "Aucun mot pour l'instant",
+  "@dictionaryEmptyTitle": { "description": "Titre affiché quand le dictionnaire est vide" },
+
+  "dictionaryEmptyBody": "Les mots ajoutés aident la reconnaissance à mieux transcrire tes termes.",
+  "@dictionaryEmptyBody": { "description": "Explication affichée quand le dictionnaire est vide" },
+
+  "dictionaryDeletedMessage": "Mot supprimé",
+  "@dictionaryDeletedMessage": { "description": "Confirmation après suppression d'un mot" },
+
+  "dictionaryErrorBody": "Impossible de charger le dictionnaire.",
+  "@dictionaryErrorBody": { "description": "Erreur de chargement du dictionnaire" },
+
   "onboardingModelsTitle": "Modèles locaux",
   "@onboardingModelsTitle": { "description": "Titre de l'étape de téléchargement des modèles" },
 

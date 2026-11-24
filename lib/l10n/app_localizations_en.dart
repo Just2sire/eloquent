@@ -442,6 +442,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsResetDoneMessage => 'Settings reset';
 
   @override
+  String get dictionarySubtitle =>
+      'Add names or jargon you use often to improve accuracy.';
+
+  @override
+  String get dictionaryAddHint => 'e.g. \"LoRA\"';
+
+  @override
+  String get dictionaryAddAction => 'Add the word';
+
+  @override
+  String get dictionaryEmptyTitle => 'No words yet';
+
+  @override
+  String get dictionaryEmptyBody =>
+      'Added words help recognition transcribe your terms better.';
+
+  @override
+  String get dictionaryDeletedMessage => 'Word deleted';
+
+  @override
+  String get dictionaryErrorBody => 'Couldn\'t load the dictionary.';
+
+  @override
   String get onboardingModelsTitle => 'Local models';
 
   @override
