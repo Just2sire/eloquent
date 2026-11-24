@@ -840,6 +840,34 @@ glissement, ouverture du détail, erreur+réessai, chargement) et
 `history_detail_page_test.dart`. `flutter analyze` : 0/0. `flutter test` :
 174 tests verts.
 
+### 3.27 Écran de réglages (branche `feature/settings-page`)
+
+Le placeholder `/settings` est remplacé par un vrai écran, bâti sur les
+providers de réglages existants. C'est là qu'atterrit le volet « + réglages »
+du sélecteur de stratégie demandé au début.
+
+| Section | Contenu |
+|---------|------|
+| Dictée | Langue FR/EN (`setAsrLanguage`), nettoyage automatique (`setAutoClean`) |
+| Moteur | Choix dual / single avec le même avertissement RAM qu'à l'onboarding (`setModelStrategy`) |
+| Avancé | Délai de déchargement (1/5/10 min, `setInactivityUnloadMinutes`), bouton réinitialiser (`reset`) |
+
+Décisions :
+
+- **Toggle Moteur = préférence + avertissement.** Il persiste le choix et montre
+  l'avertissement RAM (réutilise `singleStrategyMemoryFit`/`singleStrategyModel`),
+  désactive `single` sous le Tier 2 ou RAM insuffisante. Le **téléchargement**
+  depuis les réglages relève d'un futur écran « Gestion des modèles » : une note
+  rappelle que le modèle polyvalent doit être installé.
+- **Clés `onboardingStrategy*` réutilisées** pour les cartes dual/single, pas de
+  duplication.
+- **Pas de `Radio`** (déprécié) : options moteur en tuiles sélectionnables.
+- Les sous-routes `models`/`cloud`/`about`/`dictionary` restent des placeholders.
+
+Tests : `settings_page_test.dart` (6 cas — sections, langue persistée, nettoyage
+basculé, single persisté sur Tier 2, single bloqué sur Tier 1, réinitialisation).
+`flutter analyze` : 0/0. `flutter test` : 180 tests verts.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
