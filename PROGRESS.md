@@ -944,6 +944,17 @@ subtile et respecte « réduire les animations ».
 Tests inchangés (history + dictionary toujours verts). `flutter analyze` : 0/0.
 `flutter test` : 191 tests verts.
 
+### 3.32 Animation onboarding + réglages (branche `feature/animate-onboarding-settings`)
+
+- **Réglages** : les trois sections et le bouton réinitialiser entrent en
+  cascade (`AppFadeSlideIn`, délais 0/80/160/240 ms).
+- **Onboarding** : l'étape d'accueil fait monter en douceur son contenu au
+  premier affichage (l'`AnimatedSwitcher` des étapes n'animant pas le premier
+  enfant).
+
+Tests inchangés (settings + onboarding + routeur toujours verts).
+`flutter analyze` : 0/0. `flutter test` : 191 tests verts.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
