@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../../core/extensions/build_context_extension.dart";
 import "../../../../core/theme/app_spacing.dart";
 import "../../../../shared/presentation/widgets/layouts/app_scaffold.dart";
+import "../../../../shared/presentation/widgets/others/index.dart";
 import "../../domain/entities/index.dart";
 import "../providers/dict_providers.dart";
 
@@ -146,7 +147,10 @@ class _WordList extends StatelessWidget {
       separatorBuilder: (context, index) => AppSpacing.gapVSm,
       itemBuilder: (context, index) {
         final entry = entries[index];
-        return _WordTile(entry: entry, onDelete: onDelete);
+        return AppFadeSlideIn(
+          delay: kStaggerInterval * (index.clamp(0, 8)),
+          child: _WordTile(entry: entry, onDelete: onDelete),
+        );
       },
     );
   }
