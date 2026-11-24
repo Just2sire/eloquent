@@ -10,6 +10,7 @@ import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_spacing.dart";
 import "../../../../l10n/app_localizations.dart";
 import "../../../../shared/presentation/widgets/layouts/app_scaffold.dart";
+import "../../../../shared/presentation/widgets/others/index.dart";
 import "../../domain/enums/index.dart";
 import "../providers/index.dart";
 import "../widgets/index.dart";
@@ -23,28 +24,40 @@ class DictationPage extends ConsumerWidget {
     final state = ref.watch(dictationProvider);
     final notifier = ref.read(dictationProvider.notifier);
 
+    final view = switch (state) {
+      DictationIdle() => _IdleView(onStart: notifier.start),
+      DictationPreparing() => const _PreparingView(),
+      DictationRecording(:final partialText) => _RecordingView(
+        partialText: partialText,
+        onStop: notifier.stop,
+      ),
+      DictationCleaning(:final rawText, :final partialClean) => _CleaningView(
+        rawText: rawText,
+        partialClean: partialClean,
+      ),
+      DictationReady() => _ReadyView(
+        state: state,
+        onTransform: notifier.transform,
+        onReset: notifier.reset,
+      ),
+      DictationError(:final error) => _ErrorView(
+        message: _errorMessage(context.l10n, error),
+        onReset: notifier.reset,
+      ),
+    };
+
     return AppScaffold(
-      body: switch (state) {
-        DictationIdle() => _IdleView(onStart: notifier.start),
-        DictationPreparing() => const _PreparingView(),
-        DictationRecording(:final partialText) => _RecordingView(
-          partialText: partialText,
-          onStop: notifier.stop,
-        ),
-        DictationCleaning(:final rawText, :final partialClean) => _CleaningView(
-          rawText: rawText,
-          partialClean: partialClean,
-        ),
-        DictationReady() => _ReadyView(
-          state: state,
-          onTransform: notifier.transform,
-          onReset: notifier.reset,
-        ),
-        DictationError(:final error) => _ErrorView(
-          message: _errorMessage(context.l10n, error),
-          onReset: notifier.reset,
-        ),
-      },
+      // Transition douce d'un état du pipeline à l'autre.
+      body: AnimatedSwitcher(
+        duration: AppSpacing.durationBase,
+        switchInCurve: AppSpacing.curveEnter,
+        switchOutCurve: AppSpacing.curveExit,
+        transitionBuilder: AppSwitcherTransitions.fadeSlide,
+        // Les vues s'appuient sur Expanded/Spacer : le remplissage est explicite.
+        layoutBuilder: (current, previous) =>
+            Stack(fit: StackFit.expand, children: [...previous, ?current]),
+        child: KeyedSubtree(key: ValueKey(state.runtimeType), child: view),
+      ),
     );
   }
 }
@@ -85,25 +98,35 @@ class _IdleView extends StatelessWidget {
       children: [
         const _BrandHeader(),
         const Spacer(),
-        Text(
-          l10n.dictationIdleTitle,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        AppSpacing.gapVMd,
-        Text(
-          l10n.dictationIdleSubtitle,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        AppFadeSlideIn(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.dictationIdleTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              AppSpacing.gapVMd,
+              Text(
+                l10n.dictationIdleSubtitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
         ),
         const Spacer(),
-        DictationMicButton(
-          label: l10n.dictationStartAction,
-          onPressed: onStart,
+        AppFadeSlideIn(
+          delay: const Duration(milliseconds: 120),
+          child: DictationMicButton(
+            label: l10n.dictationStartAction,
+            onPressed: onStart,
+          ),
         ),
         AppSpacing.gapVXl,
       ],
@@ -567,12 +590,6 @@ class _StatusCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (showSpinner)
-                const SizedBox(
-                  width: AppSpacing.iconSm,
-                  height: AppSpacing.iconSm,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
             ],
           ),
           AppSpacing.gapVSm,
@@ -582,6 +599,10 @@ class _StatusCard extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+          if (showSpinner) ...[
+            AppSpacing.gapVMd,
+            const Center(child: AppDotsLoader()),
+          ],
         ],
       ),
     );
