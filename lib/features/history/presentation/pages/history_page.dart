@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../../core/extensions/build_context_extension.dart";
 import "../../../../core/theme/app_spacing.dart";
 import "../../../../shared/presentation/widgets/layouts/app_scaffold.dart";
+import "../../../../shared/presentation/widgets/others/index.dart";
 import "../../domain/entities/index.dart";
 import "../providers/history_providers.dart";
 import "../widgets/index.dart";
@@ -71,10 +72,14 @@ class _SessionList extends StatelessWidget {
               itemBuilder: (context, index) {
                 final session = sessions[index];
 
-                return HistorySessionTile(
-                  session: session,
-                  onTap: () => onOpen(session.uid),
-                  onDismissed: () => onDelete(session.uid),
+                return AppFadeSlideIn(
+                  // Entrée en cascade, plafonnée pour les longues listes.
+                  delay: kStaggerInterval * (index.clamp(0, 8)),
+                  child: HistorySessionTile(
+                    session: session,
+                    onTap: () => onOpen(session.uid),
+                    onDismissed: () => onDelete(session.uid),
+                  ),
                 );
               },
             ),
@@ -91,10 +96,7 @@ class _EmptyList extends StatelessWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        SizedBox(
-          height: context.screenHeight * 0.6,
-          child: const _EmptyView(),
-        ),
+        SizedBox(height: context.screenHeight * 0.6, child: const _EmptyView()),
       ],
     );
   }
