@@ -61,6 +61,22 @@ void main() {
     expect(repository.stored.asrLanguage, DictationLanguage.en);
   });
 
+  testWidgets("après la langue vient le choix du moteur", (tester) async {
+    // Arrange
+    await _pumpPage(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Commencer"));
+    await tester.pumpAndSettle();
+
+    // Act
+    await tester.tap(find.text("Continuer"));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.text("Deux modèles dédiés"), findsOneWidget);
+    expect(find.text("Un modèle polyvalent"), findsOneWidget);
+  });
+
   testWidgets("« Continuer » affiche l'étape de téléchargement", (
     tester,
   ) async {
@@ -144,11 +160,16 @@ void main() {
   });
 }
 
-/// Traverse l'accueil et le choix de langue jusqu'à l'étape de téléchargement.
+/// Traverse l'accueil, la langue puis le choix du moteur jusqu'au
+/// téléchargement.
 Future<void> _goToDownload(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text("Commencer"));
   await tester.pumpAndSettle();
+  // Langue → choix du moteur.
+  await tester.tap(find.text("Continuer"));
+  await tester.pumpAndSettle();
+  // Choix du moteur → téléchargement.
   await tester.tap(find.text("Continuer"));
   await tester.pumpAndSettle();
 }

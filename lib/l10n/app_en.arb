@@ -381,6 +381,39 @@
   "onboardingContinueAction": "Continue",
   "@onboardingContinueAction": { "description": "Confirm button of an onboarding step" },
 
+  "onboardingStrategyTitle": "Choose your engine",
+  "@onboardingStrategyTitle": { "description": "Title of the model-strategy choice step" },
+
+  "onboardingStrategyBody": "How Eloquent transcribes and cleans your dictation.",
+  "@onboardingStrategyBody": { "description": "Subtitle of the engine-choice step" },
+
+  "onboardingStrategyDualTitle": "Two dedicated models",
+  "@onboardingStrategyDualTitle": { "description": "Title of the dual option (separate ASR + LLM)" },
+
+  "onboardingStrategyDualBody": "Real-time recognition then cleanup. Light and reliable.",
+  "@onboardingStrategyDualBody": { "description": "Description of the dual option" },
+
+  "onboardingStrategySingleTitle": "One versatile model",
+  "@onboardingStrategySingleTitle": { "description": "Title of the single option (multimodal model)" },
+
+  "onboardingStrategySingleBody": "Gemma 4 handles transcription and cleanup. Heavier, for devices with at least 8 GB.",
+  "@onboardingStrategySingleBody": { "description": "Description of the single option" },
+
+  "onboardingStrategyRecommended": "Recommended",
+  "@onboardingStrategyRecommended": { "description": "Badge of the recommended option" },
+
+  "onboardingStrategyAdvanced": "Advanced",
+  "@onboardingStrategyAdvanced": { "description": "Badge of the advanced option" },
+
+  "onboardingStrategySingleUnavailable": "This device does not have enough memory for the versatile model.",
+  "@onboardingStrategySingleUnavailable": { "description": "Message when the tier does not allow single mode" },
+
+  "onboardingStrategyMemoryTight": "Memory is just enough: slowdowns are possible.",
+  "@onboardingStrategyMemoryTight": { "description": "Warning when RAM is just enough" },
+
+  "onboardingStrategyMemoryInsufficient": "Not enough available memory for this model.",
+  "@onboardingStrategyMemoryInsufficient": { "description": "Warning when available RAM is insufficient" },
+
   "onboardingModelsTitle": "Local models",
   "@onboardingModelsTitle": { "description": "Title of the model download step" },
 

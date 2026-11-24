@@ -59,6 +59,10 @@ void main() {
     // Act
     await tester.tap(find.text("Commencer"));
     await tester.pumpAndSettle();
+    // Langue → choix du moteur.
+    await tester.tap(find.text("Continuer"));
+    await tester.pumpAndSettle();
+    // Choix du moteur → téléchargement.
     await tester.tap(find.text("Continuer"));
     await tester.pumpAndSettle();
 

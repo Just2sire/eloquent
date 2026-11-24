@@ -359,6 +359,45 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingContinueAction => 'Continuer';
 
   @override
+  String get onboardingStrategyTitle => 'Choix du moteur';
+
+  @override
+  String get onboardingStrategyBody =>
+      'Comment Eloquent transcrit et nettoie ta dictée.';
+
+  @override
+  String get onboardingStrategyDualTitle => 'Deux modèles dédiés';
+
+  @override
+  String get onboardingStrategyDualBody =>
+      'Reconnaissance en temps réel puis nettoyage. Léger et fiable.';
+
+  @override
+  String get onboardingStrategySingleTitle => 'Un modèle polyvalent';
+
+  @override
+  String get onboardingStrategySingleBody =>
+      'Gemma 4 assure la transcription et le nettoyage. Plus lourd, pour les appareils d\'au moins 8 Go.';
+
+  @override
+  String get onboardingStrategyRecommended => 'Recommandé';
+
+  @override
+  String get onboardingStrategyAdvanced => 'Avancé';
+
+  @override
+  String get onboardingStrategySingleUnavailable =>
+      'Cet appareil n\'a pas assez de mémoire pour le modèle polyvalent.';
+
+  @override
+  String get onboardingStrategyMemoryTight =>
+      'Mémoire juste suffisante : des ralentissements sont possibles.';
+
+  @override
+  String get onboardingStrategyMemoryInsufficient =>
+      'Mémoire disponible insuffisante pour ce modèle.';
+
+  @override
   String get onboardingModelsTitle => 'Modèles locaux';
 
   @override

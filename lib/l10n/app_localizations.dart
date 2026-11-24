@@ -698,6 +698,72 @@ abstract class AppLocalizations {
   /// **'Continuer'**
   String get onboardingContinueAction;
 
+  /// Titre de l'étape de choix de la stratégie de modèles
+  ///
+  /// In fr, this message translates to:
+  /// **'Choix du moteur'**
+  String get onboardingStrategyTitle;
+
+  /// Sous-titre de l'étape de choix du moteur
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment Eloquent transcrit et nettoie ta dictée.'**
+  String get onboardingStrategyBody;
+
+  /// Titre de l'option dual (ASR + LLM séparés)
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux modèles dédiés'**
+  String get onboardingStrategyDualTitle;
+
+  /// Description de l'option dual
+  ///
+  /// In fr, this message translates to:
+  /// **'Reconnaissance en temps réel puis nettoyage. Léger et fiable.'**
+  String get onboardingStrategyDualBody;
+
+  /// Titre de l'option single (modèle multimodal)
+  ///
+  /// In fr, this message translates to:
+  /// **'Un modèle polyvalent'**
+  String get onboardingStrategySingleTitle;
+
+  /// Description de l'option single
+  ///
+  /// In fr, this message translates to:
+  /// **'Gemma 4 assure la transcription et le nettoyage. Plus lourd, pour les appareils d\'au moins 8 Go.'**
+  String get onboardingStrategySingleBody;
+
+  /// Badge de l'option recommandée
+  ///
+  /// In fr, this message translates to:
+  /// **'Recommandé'**
+  String get onboardingStrategyRecommended;
+
+  /// Badge de l'option avancée
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancé'**
+  String get onboardingStrategyAdvanced;
+
+  /// Message quand le palier ne permet pas le mode single
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet appareil n\'a pas assez de mémoire pour le modèle polyvalent.'**
+  String get onboardingStrategySingleUnavailable;
+
+  /// Avertissement quand la RAM est juste suffisante
+  ///
+  /// In fr, this message translates to:
+  /// **'Mémoire juste suffisante : des ralentissements sont possibles.'**
+  String get onboardingStrategyMemoryTight;
+
+  /// Avertissement quand la RAM disponible est insuffisante
+  ///
+  /// In fr, this message translates to:
+  /// **'Mémoire disponible insuffisante pour ce modèle.'**
+  String get onboardingStrategyMemoryInsufficient;
+
   /// Titre de l'étape de téléchargement des modèles
   ///
   /// In fr, this message translates to:
