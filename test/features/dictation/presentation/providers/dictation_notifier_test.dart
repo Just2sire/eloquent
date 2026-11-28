@@ -43,6 +43,59 @@ void main() {
     });
   });
 
+  group("Dictation.preload", () {
+    test("charge le moteur ASR sans quitter l'inactif", () async {
+      // Arrange
+      final asr = _FakeAsr();
+      final container = _container(asr: asr);
+
+      // Act
+      await container.read(dictationProvider.notifier).preload();
+
+      // Assert
+      expect(asr.initializeCount, 1);
+      expect(container.read(dictationProvider), isA<DictationIdle>());
+    });
+
+    test("lance le chargement du nettoyage en tâche de fond", () async {
+      // Arrange
+      final llm = _FakeLlm();
+      final container = _container(llm: llm);
+
+      // Act
+      await container.read(dictationProvider.notifier).preload();
+      await pumpEventQueue();
+
+      // Assert
+      expect(llm.isLoaded, isTrue);
+    });
+
+    test("ne recharge pas le moteur au démarrage suivant", () async {
+      // Arrange
+      final asr = _FakeAsr();
+      final container = _container(asr: asr);
+      final notifier = container.read(dictationProvider.notifier);
+      await notifier.preload();
+
+      // Act
+      await notifier.start();
+
+      // Assert
+      expect(asr.initializeCount, 1);
+    });
+
+    test("reste inactif quand le modèle est absent", () async {
+      // Arrange
+      final container = _container(models: _FakeModels(missing: true));
+
+      // Act
+      await container.read(dictationProvider.notifier).preload();
+
+      // Assert
+      expect(container.read(dictationProvider), isA<DictationIdle>());
+    });
+  });
+
   group("Dictation.start", () {
     test("charge le modèle et passe en enregistrement", () async {
       // Arrange
@@ -69,6 +122,19 @@ void main() {
 
       // Assert
       expect(asr.startCount, 1);
+    });
+
+    test("démarre sans attendre le chargement du nettoyage", () async {
+      // Arrange
+      final llm = _FakeLlm(gate: Completer<void>());
+      final container = _container(llm: llm);
+
+      // Act
+      await container.read(dictationProvider.notifier).start();
+
+      // Assert
+      expect(container.read(dictationProvider), isA<DictationRecording>());
+      expect(llm.isLoaded, isFalse);
     });
 
     test("expose DictationError quand le modèle est absent", () async {
@@ -179,6 +245,32 @@ void main() {
 
       // Assert
       expect(llm.runCount, 0);
+    });
+
+    test("attend le nettoyage préchargé pour nettoyer le texte", () async {
+      // Arrange
+      final asr = _FakeAsr();
+      final gate = Completer<void>();
+      final llm = _FakeLlm(tokens: const ["Bonjour."], gate: gate);
+      final container = _container(asr: asr, llm: llm);
+      final notifier = container.read(dictationProvider.notifier);
+      await notifier.start();
+      asr.emit("bonjour");
+      await pumpEventQueue();
+
+      // Act
+      gate.complete();
+      await notifier.stop();
+
+      // Assert
+      expect(
+        container.read(dictationProvider),
+        isA<DictationReady>().having(
+          (state) => state.cleanedText,
+          "cleanedText",
+          "Bonjour.",
+        ),
+      );
     });
 
     test("revient à l'inactif quand rien n'a été transcrit", () async {
@@ -347,9 +439,12 @@ class _FakeAsr implements AsrDataSource {
 }
 
 class _FakeLlm implements LlmDataSource {
-  _FakeLlm({this.tokens = const ["texte nettoyé"]});
+  _FakeLlm({this.tokens = const ["texte nettoyé"], this.gate});
 
   List<String> tokens;
+
+  /// Retarde la fin du chargement, pour vérifier qu'il ne bloque pas le micro.
+  final Completer<void>? gate;
   int runCount = 0;
   String? lastPrompt;
   bool _loaded = false;
@@ -362,6 +457,8 @@ class _FakeLlm implements LlmDataSource {
     String modelPath, {
     Map<String, dynamic> params = const {},
   }) async {
+    final gate = this.gate;
+    if (gate != null) await gate.future;
     _loaded = true;
   }
 

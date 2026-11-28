@@ -1,6 +1,7 @@
 ﻿import "package:eloquent/core/routing/index.dart";
 import "package:eloquent/features/ai/domain/enums/index.dart";
 import "package:eloquent/features/ai/presentation/providers/index.dart";
+import "package:eloquent/features/dictation/presentation/providers/index.dart";
 import "package:eloquent/features/onboarding/domain/entities/onboarding_status.dart";
 import "package:eloquent/features/onboarding/presentation/providers/onboarding_providers.dart";
 import "package:eloquent/features/settings/domain/entities/index.dart";
@@ -95,6 +96,7 @@ Future<GoRouter> _pumpRouter(
           _FakeSettingsRepository(),
         ),
         detectedTierProvider.overrideWith((ref) => DeviceTier.tier2),
+        dictationProvider.overrideWith(_StubDictation.new),
       ],
       child: MaterialApp.router(
         locale: const Locale("fr"),
@@ -120,6 +122,15 @@ class _StubOnboarding extends Onboarding {
 
   @override
   OnboardingStatus build() => initial;
+}
+
+/// Notifier de dictée inerte : la navigation n'a pas besoin des modèles.
+class _StubDictation extends Dictation {
+  @override
+  DictationState build() => const DictationIdle();
+
+  @override
+  Future<void> preload() async {}
 }
 
 class _FakeSettingsRepository implements SettingsRepository {

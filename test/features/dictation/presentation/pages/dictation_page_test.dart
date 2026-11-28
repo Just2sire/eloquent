@@ -9,6 +9,17 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 
 void main() {
+  testWidgets("l'ouverture de l'écran précharge le moteur", (tester) async {
+    // Arrange
+    final notifier = _StubDictation(const DictationIdle());
+
+    // Act
+    await _pumpPage(tester, notifier);
+
+    // Assert
+    expect(notifier.preloadCount, 1);
+  });
+
   testWidgets("l'état inactif propose de démarrer la dictée", (tester) async {
     // Arrange
     final notifier = _StubDictation(const DictationIdle());
@@ -185,10 +196,14 @@ class _StubDictation extends Dictation {
 
   int startCount = 0;
   int stopCount = 0;
+  int preloadCount = 0;
   TransformType? lastTransform;
 
   @override
   DictationState build() => initial;
+
+  @override
+  Future<void> preload() async => preloadCount++;
 
   @override
   Future<void> start() async => startCount++;
