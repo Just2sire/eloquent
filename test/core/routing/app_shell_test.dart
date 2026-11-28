@@ -1,4 +1,5 @@
 import "package:eloquent/core/routing/index.dart";
+import "package:eloquent/features/dictation/presentation/providers/index.dart";
 import "package:eloquent/features/settings/presentation/pages/settings_page.dart";
 import "package:eloquent/l10n/app_localizations.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -37,6 +38,7 @@ void main() {
 Future<void> _pumpApp(WidgetTester tester) {
   return tester.pumpWidget(
     ProviderScope(
+      overrides: [dictationProvider.overrideWith(_StubDictation.new)],
       child: MaterialApp.router(
         locale: const Locale("fr"),
         supportedLocales: AppLocalizations.supportedLocales,
@@ -48,4 +50,13 @@ Future<void> _pumpApp(WidgetTester tester) {
       ),
     ),
   );
+}
+
+/// Notifier de dictée inerte : la navigation n'a pas besoin des modèles.
+class _StubDictation extends Dictation {
+  @override
+  DictationState build() => const DictationIdle();
+
+  @override
+  Future<void> preload() async {}
 }
