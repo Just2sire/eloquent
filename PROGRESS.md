@@ -981,6 +981,29 @@ Tests : `dictionary_page_test.dart` passe de 5 à 9 cas (chip affiché, ouvertur
 de la feuille, `setCategory` via « Aucune catégorie », groupement Collections).
 `flutter analyze` : 0/0. `flutter test` : 195 tests verts.
 
+### 3.34 Préchargement des modèles (branche `feature/model-preload`)
+
+Le moteur ne se charge plus au moment de l'appui : `DictationPage` appelle
+`preload()` dès l'ouverture de l'écran, donc quand l'utilisateur arrive sur
+l'onglet Dictée.
+
+- **ASR prioritaire** : `preload()` charge le modèle de reconnaissance en
+  entier ; l'appui sur le micro n'attend plus que la permission et la capture.
+- **LLM en arrière-plan** : une fois l'ASR prêt, `_ensureLlm` démarre le
+  nettoyage sans être attendu. `start()` ne l'attend jamais ; `stop()` attend le
+  chargement déjà lancé avant de nettoyer, donc il est prêt bien avant la fin
+  d'une dictée normale.
+- **Un seul chargement** : `_preloading` et `_llmLoading` partagent le futur en
+  cours ; `start()` attend le préchargement au lieu de relancer le moteur.
+- **Changement de réglages** : un `ref.listen` sur `currentSettingsProvider`
+  relance le préchargement si la langue, le palier ou le nettoyage change.
+- **Échec silencieux** : le préchargement logge et laisse l'état inactif ;
+  `start()` reste la seule source d'erreur visible pour l'utilisateur.
+
+Tests : 4 cas de préchargement, un démarrage qui n'attend pas le LLM, un arrêt
+qui attend le nettoyage en cours, et le montage de l'écran qui déclenche
+`preload`. `flutter analyze` : 0/0. `flutter test` : 202 tests verts.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -1058,6 +1081,9 @@ de la feuille, `setCategory` via « Aucune catégorie », groupement Collections
   asynchrone plutôt que de lire les réglages lui-même ; `appRouterProvider` y
   branche `settingsProvider`, ce qui garde `core/` indépendant des features et
   laisse les tests de routeur piloter la garde sans base locale.
+- **Préchargement des modèles** : l'ASR se charge à l'ouverture de l'écran de
+  dictée (`preload()`), le LLM en tâche de fond juste après ; un échec de
+  préchargement laisse l'écran inactif et c'est `start()` qui signale l'erreur.
 
 ### Points restants
 
