@@ -44,6 +44,8 @@ class Dictation extends _$Dictation {
   String _rawText = "";
   String? _asrKey;
   String? _llmPath;
+  Future<void>? _preloading;
+  Future<String?>? _llmLoading;
 
   @override
   DictationState build() {
@@ -52,23 +54,53 @@ class Dictation extends _$Dictation {
       _chunks = null;
     });
 
+    // Un changement de langue, de palier ou de nettoyage rend les modèles
+    // préchargés obsolètes : on les recharge avant le prochain appui.
+    ref.listen(currentSettingsProvider, (previous, next) {
+      if (previous == null) return;
+
+      final stale =
+          previous.asrLanguage != next.asrLanguage ||
+          previous.tier != next.tier ||
+          previous.autoClean != next.autoClean;
+      if (stale) unawaited(preload());
+    });
+
     return const DictationIdle();
+  }
+
+  /// Prépare les modèles avant le premier appui sur le micro.
+  ///
+  /// Le moteur ASR est chargé en entier ; le nettoyage LLM démarre en tâche de
+  /// fond pour ne jamais retarder l'enregistrement. Un échec reste silencieux :
+  /// `start()` le signalera à l'utilisateur.
+  Future<void> preload() async {
+    if (_isBusy) return;
+
+    final pending = _preloading;
+    if (pending != null) return pending;
+
+    final loading = _preload();
+    _preloading = loading;
+    try {
+      await loading;
+    } finally {
+      _preloading = null;
+    }
   }
 
   /// Charge les modèles si nécessaire, puis ouvre la capture micro.
   Future<void> start() async {
-    final current = state;
-    if (current is DictationRecording ||
-        current is DictationPreparing ||
-        current is DictationCleaning) {
-      return;
-    }
+    if (_isBusy) return;
 
     state = const DictationPreparing();
     try {
       final settings = ref.read(currentSettingsProvider);
+      // Un préchargement en cours doit finir avant de recharger le moteur.
+      await _preloading;
       final asrPath = await _prepareAsr(settings);
-      _llmPath = await _prepareLlm(settings);
+      // Le nettoyage se charge en tâche de fond : le micro ne l'attend pas.
+      unawaited(_ensureLlm(settings));
 
       final stream = ref.read(asrDataSourceProvider).startStreaming();
       final drained = Completer<void>();
@@ -216,32 +248,77 @@ class Dictation extends _$Dictation {
     return path;
   }
 
-  /// Charge le modèle de nettoyage ; renvoie son chemin, ou `null` si le
-  /// nettoyage n'est pas disponible. Une dictée doit rester possible sans lui.
-  Future<String?> _prepareLlm(AppSettings settings) async {
-    if (!settings.autoClean) return null;
-
-    final config = ref.read(llmModelProvider(settings.tier));
-    if (config == null) return null;
-
-    final status = await ref.read(aiModelRepositoryProvider).statusOf(config);
-    if (status is ModelNotDownloaded) {
+  /// Charge le moteur ASR puis lance le nettoyage en tâche de fond.
+  Future<void> _preload() async {
+    final settings = ref.read(currentSettingsProvider);
+    try {
+      await _prepareAsr(settings);
+    } on AppError catch (error) {
       Log.w(
-        "Modèle de nettoyage absent : dictée sans nettoyage",
+        "Préchauffage du moteur impossible : ${error.message}",
         tag: "dictation",
       );
+      return;
+    }
+
+    unawaited(_ensureLlm(settings));
+  }
+
+  /// Vrai quand le moteur est déjà mobilisé par une dictée en cours.
+  bool get _isBusy =>
+      state is DictationRecording ||
+      state is DictationPreparing ||
+      state is DictationCleaning;
+
+  /// Charge le modèle de nettoyage s'il ne l'est pas déjà ; renvoie son
+  /// chemin, ou `null` si le nettoyage n'est pas disponible.
+  ///
+  /// Une dictée doit rester possible sans lui : tous les échecs sont avalés.
+  Future<String?> _ensureLlm(AppSettings settings) async {
+    if (!settings.autoClean) {
+      _llmPath = null;
       return null;
     }
 
-    final path = ref.read(modelManagerDataSourceProvider).getModelPath(config);
-    final llm = ref.read(llmDataSourceProvider);
-    if (llm.isLoaded && _llmPath == path) return path;
+    final pending = _llmLoading;
+    if (pending != null) return pending;
+
+    final loading = _loadLlm(settings);
+    _llmLoading = loading;
+    try {
+      return await loading;
+    } finally {
+      _llmLoading = null;
+    }
+  }
+
+  Future<String?> _loadLlm(AppSettings settings) async {
+    final config = ref.read(llmModelProvider(settings.tier));
+    if (config == null) return null;
 
     try {
+      final status = await ref
+          .read(aiModelRepositoryProvider)
+          .statusOf(config);
+      if (status is ModelNotDownloaded) {
+        Log.w(
+          "Modèle de nettoyage absent : dictée sans nettoyage",
+          tag: "dictation",
+        );
+        return null;
+      }
+
+      final manager = ref.read(modelManagerDataSourceProvider);
+      final path = manager.getModelPath(config);
+      final llm = ref.read(llmDataSourceProvider);
+      if (llm.isLoaded && _llmPath == path) return path;
+
       await llm.load(path, params: config.params);
+      _llmPath = path;
       return path;
     } on AppError catch (error) {
       Log.w("Nettoyage indisponible : ${error.message}", tag: "dictation");
+      _llmPath = null;
       return null;
     }
   }
@@ -252,9 +329,12 @@ class Dictation extends _$Dictation {
   }
 
   Future<String> _clean(String raw) async {
-    if (_llmPath == null) return raw;
-
     final settings = ref.read(currentSettingsProvider);
+    // Le préchargement lancé à l'ouverture a eu le temps d'aboutir ; s'il
+    // tourne encore, on l'attend plutôt que de nettoyer sans modèle.
+    final llmPath = await _ensureLlm(settings);
+    if (llmPath == null) return raw;
+
     final buffer = StringBuffer();
 
     try {

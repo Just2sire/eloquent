@@ -16,11 +16,24 @@ import "../providers/index.dart";
 import "../widgets/index.dart";
 
 /// Écran principal : dicter, relire le texte obtenu, puis le transformer.
-class DictationPage extends ConsumerWidget {
+class DictationPage extends ConsumerStatefulWidget {
   const DictationPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DictationPage> createState() => _DictationPageState();
+}
+
+class _DictationPageState extends ConsumerState<DictationPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Le moteur se charge dès l'ouverture de l'écran : l'appui sur le micro
+    // n'attend plus que la capture.
+    unawaited(ref.read(dictationProvider.notifier).preload());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(dictationProvider);
     final notifier = ref.read(dictationProvider.notifier);
 
