@@ -554,6 +554,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'The download failed. Check your connection and try again.';
 
   @override
+  String get downloadNotificationTitle => 'Downloading models';
+
+  @override
+  String downloadNotificationBody(String model, int percent) {
+    return '$model · $percent%';
+  }
+
+  @override
+  String get downloadChannelName => 'Downloads';
+
+  @override
+  String get downloadChannelDescription => 'Model download progress';
+
+  @override
   String get historyTitle => 'History';
 
   @override

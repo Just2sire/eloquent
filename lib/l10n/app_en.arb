@@ -580,6 +580,24 @@
   "onboardingErrorBody": "The download failed. Check your connection and try again.",
   "@onboardingErrorBody": { "description": "Failure message of the model download" },
 
+  "downloadNotificationTitle": "Downloading models",
+  "@downloadNotificationTitle": { "description": "Title of the background download notification" },
+
+  "downloadNotificationBody": "{model} · {percent}%",
+  "@downloadNotificationBody": {
+    "description": "Notification body: current model and overall progress",
+    "placeholders": {
+      "model": { "type": "String", "example": "Model 1 of 2" },
+      "percent": { "type": "int", "example": "42" }
+    }
+  },
+
+  "downloadChannelName": "Downloads",
+  "@downloadChannelName": { "description": "Name of the Android downloads channel" },
+
+  "downloadChannelDescription": "Model download progress",
+  "@downloadChannelDescription": { "description": "Description of the Android downloads channel" },
+
   "@__sectionHistory": {
     "description": "━━━ HISTORY — Dictation sessions ━━━"
   },

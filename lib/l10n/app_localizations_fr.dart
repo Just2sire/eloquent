@@ -558,6 +558,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le téléchargement a échoué. Vérifie ta connexion et réessaie.';
 
   @override
+  String get downloadNotificationTitle => 'Téléchargement des modèles';
+
+  @override
+  String downloadNotificationBody(String model, int percent) {
+    return '$model · $percent %';
+  }
+
+  @override
+  String get downloadChannelName => 'Téléchargements';
+
+  @override
+  String get downloadChannelDescription =>
+      'Progression du téléchargement des modèles';
+
+  @override
   String get historyTitle => 'Historique';
 
   @override
