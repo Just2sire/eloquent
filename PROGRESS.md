@@ -1050,8 +1050,11 @@ plateforme sans natif) et 4 cas sur le notifier (open/close, mises à jour,
 aucune notification quand tout est installé, fermeture après échec).
 `flutter analyze` : 2 infos l10n connues (générées). `flutter test` : 210 verts.
 
-Vérification sur appareil : APK release construit ; validation en conditions
-réelles (verrouillage d'écran) à refaire dès que le SM-G973U est reconnecté.
+Vérifié sur SM-G973U : la notification « Téléchargement des modèles » affiche la
+progression et le téléchargement continue quand l'app passe en arrière-plan.
+`stop()` attend désormais les mises à jour en vol, et le service ignore toute
+progression reçue après sa fermeture — sinon une mise à jour tardive recréait
+une notification fantôme après un échec.
 
 ---
 

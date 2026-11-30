@@ -20,6 +20,7 @@ final _l10n = AppLocalizationsFr();
 /// Service de premier plan factice qui enregistre ce que le notifier demande.
 class _FakeDownloadService implements BackgroundDownloadService {
   final List<int> percents = [];
+  final List<String> events = [];
   bool started = false;
   bool stopped = false;
   String? channelName;
@@ -33,6 +34,7 @@ class _FakeDownloadService implements BackgroundDownloadService {
   }) async {
     started = true;
     this.channelName = channelName;
+    events.add("start");
   }
 
   @override
@@ -42,11 +44,13 @@ class _FakeDownloadService implements BackgroundDownloadService {
     required int percent,
   }) async {
     percents.add(percent);
+    events.add("progress");
   }
 
   @override
   Future<void> stop() async {
     stopped = true;
+    events.add("stop");
   }
 }
 
@@ -390,6 +394,29 @@ void main() {
       // Assert
       expect(downloads.started, isTrue);
       expect(downloads.stopped, isTrue);
+    });
+
+    test("ferme le service après la dernière mise à jour", () async {
+      // Arrange
+      final downloads = _FakeDownloadService();
+      final container = _container(
+        models: _FakeModelRepository(
+          statuses: const [
+            ModelDownloading(progress: 0.2),
+            ModelDownloading(progress: 0.6),
+            ModelReady(),
+          ],
+        ),
+        settings: _FakeSettingsRepository(),
+        downloads: downloads,
+      );
+
+      // Act
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
+
+      // Assert
+      expect(downloads.events.first, "start");
+      expect(downloads.events.last, "stop");
     });
   });
 }
