@@ -1004,6 +1004,25 @@ Tests : 4 cas de préchargement, un démarrage qui n'attend pas le LLM, un arrê
 qui attend le nettoyage en cours, et le montage de l'écran qui déclenche
 `preload`. `flutter analyze` : 0/0. `flutter test` : 202 tests verts.
 
+### 3.35 Écran noir en release (branche `fix/release-black-screen`)
+
+L'APK release s'ouvrait sur un écran noir, alors que le build debug affichait
+l'onboarding. `adb logcat` montrait l'arrêt de `main()` avant `runApp()` :
+`PlatformException(invalid_icon, The resource notification_icon could not be
+found…)`, levée par `NotificationService.createAndInit`.
+
+- **Cause** : AGP 9 active le shrinker de ressources en release par défaut. Le
+  plugin de notifications désigne son icône par son nom (`"notification_icon"`)
+  au runtime, donc aucune référence statique ne la retient : le shrinker la
+  supprimait. Le debug, non shrinké, gardait l'icône.
+- **Correctif** : `android/app/src/main/res/raw/keep.xml` déclare
+  `tools:keep="@drawable/notification_icon"`. Le `resources.txt` du mapping
+  release la marque désormais « reachable from keep xml file ».
+- **Vérification** : APK release reconstruit, installé sur le SM-G973U, ouverture
+  sur l'écran « Bienvenue » ; plus aucun `E/flutter` dans logcat.
+
+`flutter analyze` : 2 infos l10n connues (générées). `flutter test` : 202 verts.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -1084,6 +1103,9 @@ qui attend le nettoyage en cours, et le montage de l'écran qui déclenche
 - **Préchargement des modèles** : l'ASR se charge à l'ouverture de l'écran de
   dictée (`preload()`), le LLM en tâche de fond juste après ; un échec de
   préchargement laisse l'écran inactif et c'est `start()` qui signale l'erreur.
+- **Ressources désignées par nom** : toute ressource Android utilisée par son nom
+  depuis Dart (icône de notification, son…) doit être listée dans
+  `res/raw/keep.xml`, sinon le shrinker AGP 9 la supprime des builds release.
 
 ### Points restants
 
