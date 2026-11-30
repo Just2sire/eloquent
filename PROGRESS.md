@@ -1023,6 +1023,36 @@ found…)`, levée par `NotificationService.createAndInit`.
 
 `flutter analyze` : 2 infos l10n connues (générées). `flutter test` : 202 verts.
 
+### 3.36 Téléchargement des modèles en arrière-plan (branche `feature/background-model-download`)
+
+Le téléchargement des modèles continue quand l'utilisateur change d'application
+ou verrouille l'écran : un service Android de premier plan maintient le processus
+vivant et affiche la progression.
+
+- **Service natif** : `ModelDownloadService` (`foregroundServiceType="dataSync"`)
+  avec notification non supprimable, sans nouvelle dépendance. Il ne fait que
+  garder le processus éveillé ; le téléchargement reste dans le Dart existant,
+  donc la reprise `.part` et la vérification SHA-256 sont inchangées.
+- **Pilotage** : `MethodChannel "eloquent/downloads"` (`start`, `progress`,
+  `stop`) depuis `BackgroundDownloadService`. Le notifier d'onboarding ouvre le
+  service au premier octet reçu, le met à jour au changement de pourcentage
+  (au plus 100 écritures), puis le ferme en `finally` — succès, annulation ou
+  échec.
+- **Résilience** : toute erreur du canal (service refusé, permission, plateforme
+  sans natif) est journalisée et n'interrompt jamais le téléchargement.
+- **Textes** : titre, corps et canal viennent des ARB (FR/EN) via
+  `AppLocalizations` ; aucune chaîne native dupliquée.
+- **Limite assumée** : un swipe qui ferme l'application arrête le service ; la
+  reprise se fait au prochain lancement grâce aux fichiers `.part`.
+
+Tests : 4 cas sur le canal (textes transmis, pourcentage, service indisponible,
+plateforme sans natif) et 4 cas sur le notifier (open/close, mises à jour,
+aucune notification quand tout est installé, fermeture après échec).
+`flutter analyze` : 2 infos l10n connues (générées). `flutter test` : 210 verts.
+
+Vérification sur appareil : APK release construit ; validation en conditions
+réelles (verrouillage d'écran) à refaire dès que le SM-G973U est reconnecté.
+
 ---
 
 ## 4. Prochaines étapes (ordre recommandé)
@@ -1106,6 +1136,9 @@ found…)`, levée par `NotificationService.createAndInit`.
 - **Ressources désignées par nom** : toute ressource Android utilisée par son nom
   depuis Dart (icône de notification, son…) doit être listée dans
   `res/raw/keep.xml`, sinon le shrinker AGP 9 la supprime des builds release.
+- **Téléchargement en arrière-plan** : un service Android `dataSync` natif garde
+  le processus vivant pendant la préparation des modèles ; Dart reste maître du
+  téléchargement, et un refus du service ne l'interrompt jamais.
 
 ### Points restants
 
