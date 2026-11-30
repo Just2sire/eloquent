@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Le plugin de notifications référence ces ressources par leur nom au runtime :
+  le shrinker de release ne peut pas le deviner et les supprimerait.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/notification_icon" />
