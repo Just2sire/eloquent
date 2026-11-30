@@ -218,7 +218,7 @@ class _StubOnboarding extends Onboarding {
   OnboardingStatus build() => initial;
 
   @override
-  Future<void> start() async => startCount++;
+  Future<void> start({required AppLocalizations l10n}) async => startCount++;
 }
 
 class _FakeSettingsRepository implements SettingsRepository {

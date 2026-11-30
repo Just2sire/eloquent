@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:eloquent/core/errors/app_error.dart";
+import "package:eloquent/features/ai/data/datasources/background_download_service.dart";
 import "package:eloquent/features/ai/domain/entities/index.dart";
 import "package:eloquent/features/ai/domain/enums/index.dart";
 import "package:eloquent/features/ai/domain/repositories/index.dart";
@@ -10,8 +11,44 @@ import "package:eloquent/features/onboarding/presentation/providers/onboarding_p
 import "package:eloquent/features/settings/domain/entities/index.dart";
 import "package:eloquent/features/settings/domain/repositories/index.dart";
 import "package:eloquent/features/settings/presentation/providers/settings_providers.dart";
+import "package:eloquent/l10n/app_localizations_fr.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
+
+final _l10n = AppLocalizationsFr();
+
+/// Service de premier plan factice qui enregistre ce que le notifier demande.
+class _FakeDownloadService implements BackgroundDownloadService {
+  final List<int> percents = [];
+  bool started = false;
+  bool stopped = false;
+  String? channelName;
+
+  @override
+  Future<void> start({
+    required String title,
+    required String body,
+    required String channelName,
+    required String channelDescription,
+  }) async {
+    started = true;
+    this.channelName = channelName;
+  }
+
+  @override
+  Future<void> updateProgress({
+    required String title,
+    required String body,
+    required int percent,
+  }) async {
+    percents.add(percent);
+  }
+
+  @override
+  Future<void> stop() async {
+    stopped = true;
+  }
+}
 
 /// Repository de modèles qui rejoue une suite de statuts sans disque.
 class _FakeModelRepository implements AiModelRepository {
@@ -92,12 +129,16 @@ ProviderContainer _container({
   required AiModelRepository models,
   required _FakeSettingsRepository settings,
   DeviceTier tier = DeviceTier.tier2,
+  _FakeDownloadService? downloads,
 }) {
   return ProviderContainer.test(
     overrides: [
       aiModelRepositoryProvider.overrideWithValue(models),
       settingsRepositoryProvider.overrideWithValue(settings),
       detectedTierProvider.overrideWith((ref) => tier),
+      backgroundDownloadServiceProvider.overrideWithValue(
+        downloads ?? _FakeDownloadService(),
+      ),
     ],
   );
 }
@@ -133,7 +174,7 @@ void main() {
       );
 
       // Act
-      await container.read(onboardingProvider.notifier).start();
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
 
       // Assert
       expect(states[1], isA<OnboardingDetectingTier>());
@@ -151,7 +192,7 @@ void main() {
       );
 
       // Act
-      await container.read(onboardingProvider.notifier).start();
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
 
       // Assert
       expect(settings.stored.tier, DeviceTier.tier2);
@@ -169,7 +210,7 @@ void main() {
       );
 
       // Act
-      await container.read(onboardingProvider.notifier).start();
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
 
       // Assert
       expect(settings.saved, hasLength(1));
@@ -188,7 +229,7 @@ void main() {
       });
 
       // Act
-      await container.read(onboardingProvider.notifier).start();
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
 
       // Assert
       expect(downloads.last.progress, 1.0);
@@ -207,7 +248,7 @@ void main() {
       );
 
       // Act
-      await container.read(onboardingProvider.notifier).start();
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
 
       // Assert
       final failed = container.read(onboardingProvider);
@@ -223,7 +264,7 @@ void main() {
       );
 
       // Act
-      await container.read(onboardingProvider.notifier).start();
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
 
       // Assert
       expect(container.read(onboardingProvider), isA<OnboardingFailed>());
@@ -240,7 +281,7 @@ void main() {
       );
 
       // Act
-      await container.read(onboardingProvider.notifier).start();
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
 
       // Assert
       final failed = container.read(onboardingProvider);
@@ -258,15 +299,97 @@ void main() {
       final onboarding = container.read(onboardingProvider.notifier);
 
       // Act
-      final first = onboarding.start();
+      final first = onboarding.start(l10n: _l10n);
       await pumpEventQueue();
-      final second = onboarding.start();
+      final second = onboarding.start(l10n: _l10n);
       models.gate.complete();
       await Future.wait([first, second]);
 
       // Assert
       expect(models.prepareCalls, 2);
       expect(container.read(onboardingProvider), isA<OnboardingReady>());
+    });
+  });
+
+  group("notification de téléchargement", () {
+    test("ouvre puis ferme le service autour des modèles", () async {
+      // Arrange
+      final downloads = _FakeDownloadService();
+      final container = _container(
+        models: _FakeModelRepository(),
+        settings: _FakeSettingsRepository(),
+        downloads: downloads,
+      );
+
+      // Act
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
+
+      // Assert
+      expect(downloads.started, isTrue);
+      expect(downloads.stopped, isTrue);
+      expect(downloads.channelName, _l10n.downloadChannelName);
+    });
+
+    test("met à jour la notification à chaque pourcentage", () async {
+      // Arrange
+      final downloads = _FakeDownloadService();
+      final container = _container(
+        models: _FakeModelRepository(
+          statuses: const [
+            ModelDownloading(progress: 0.2),
+            ModelDownloading(progress: 0.5),
+            ModelReady(),
+          ],
+        ),
+        settings: _FakeSettingsRepository(),
+        downloads: downloads,
+      );
+
+      // Act
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
+
+      // Assert
+      final sorted = [...downloads.percents]..sort();
+      expect(downloads.percents, isNotEmpty);
+      expect(downloads.percents, orderedEquals(sorted));
+      expect(downloads.percents.toSet(), hasLength(downloads.percents.length));
+    });
+
+    test("n'ouvre pas le service quand tout est déjà installé", () async {
+      // Arrange
+      final downloads = _FakeDownloadService();
+      final container = _container(
+        models: _FakeModelRepository(statuses: const [ModelReady()]),
+        settings: _FakeSettingsRepository(),
+        downloads: downloads,
+      );
+
+      // Act
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
+
+      // Assert
+      expect(downloads.started, isFalse);
+      expect(downloads.stopped, isFalse);
+    });
+
+    test("ferme le service après un échec de téléchargement", () async {
+      // Arrange
+      final downloads = _FakeDownloadService();
+      final container = _container(
+        models: _FakeModelRepository(
+          statuses: const [ModelDownloading(progress: 0.3)],
+          error: const ModelDownloadError("réseau coupé"),
+        ),
+        settings: _FakeSettingsRepository(),
+        downloads: downloads,
+      );
+
+      // Act
+      await container.read(onboardingProvider.notifier).start(l10n: _l10n);
+
+      // Assert
+      expect(downloads.started, isTrue);
+      expect(downloads.stopped, isTrue);
     });
   });
 }
