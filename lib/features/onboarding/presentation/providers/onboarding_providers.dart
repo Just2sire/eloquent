@@ -1,8 +1,11 @@
+import "dart:async";
+
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../../../../core/configs/logger.dart";
 import "../../../../core/constants/model_catalog.dart";
 import "../../../../core/errors/app_error.dart";
+import "../../../../l10n/app_localizations.dart";
 import "../../../ai/domain/entities/index.dart";
 import "../../../ai/presentation/providers/index.dart";
 import "../../../settings/presentation/providers/settings_providers.dart";
@@ -17,6 +20,12 @@ part "onboarding_providers.g.dart";
 /// base au moment de l'installation.
 @Riverpod(keepAlive: true)
 class Onboarding extends _$Onboarding {
+  /// Dernier pourcentage affiché dans la notification de téléchargement.
+  ///
+  /// `null` en dehors d'un téléchargement : la notification n'est ouverte
+  /// qu'entre le premier octet reçu et la fin de la préparation.
+  int? _lastNotifiedPercent;
+
   @override
   OnboardingStatus build() => const OnboardingIdle();
 
@@ -24,7 +33,7 @@ class Onboarding extends _$Onboarding {
   ///
   /// Ne fait rien si une préparation est déjà en cours : un double tap sur
   /// « Continuer » ne doit pas lancer deux téléchargements de 977 Mo.
-  Future<void> start() async {
+  Future<void> start({required AppLocalizations l10n}) async {
     if (state is OnboardingDownloading || state is OnboardingDetectingTier) {
       return;
     }
@@ -43,7 +52,7 @@ class Onboarding extends _$Onboarding {
         await ref.read(settingsProvider.notifier).setTier(tier);
       }
 
-      await _prepareModels(kTierModels[tier] ?? const []);
+      await _prepareModels(kTierModels[tier] ?? const [], l10n);
       await ref.read(settingsProvider.notifier).completeFirstLaunch();
 
       if (!ref.mounted) return;
@@ -57,40 +66,66 @@ class Onboarding extends _$Onboarding {
     }
   }
 
-  Future<void> _prepareModels(List<AiModelConfig> models) async {
+  Future<void> _prepareModels(
+    List<AiModelConfig> models,
+    AppLocalizations l10n,
+  ) async {
     final repository = ref.read(aiModelRepositoryProvider);
+    final downloads = ref.read(backgroundDownloadServiceProvider);
     final totalBytes = models.fold<int>(
       0,
       (total, model) => total + model.sizeBytes,
     );
     var completedBytes = 0;
+    var notificationStarted = false;
 
-    for (var index = 0; index < models.length; index++) {
-      final model = models[index];
+    try {
+      for (var index = 0; index < models.length; index++) {
+        final model = models[index];
 
-      await for (final status in repository.prepare(model)) {
-        switch (status) {
-          case ModelDownloading(:final progress):
-            _reportProgress(
-              models: models,
-              index: index,
-              model: model,
-              progress: progress,
-              completedBytes: completedBytes,
-              totalBytes: totalBytes,
-            );
-          case ModelError(:final message):
-            throw ModelDownloadError(message);
-          case ModelNotDownloaded():
-            // Le repository revient à cet état quand l'utilisateur annule.
-            throw const ModelDownloadCancelledError();
-          case ModelReady():
-          case ModelLoaded():
-            break;
+        await for (final status in repository.prepare(model)) {
+          switch (status) {
+            case ModelDownloading(:final progress):
+              if (!notificationStarted) {
+                notificationStarted = true;
+                _lastNotifiedPercent = null;
+                await downloads.start(
+                  title: l10n.downloadNotificationTitle,
+                  body: l10n.downloadNotificationBody(
+                    l10n.onboardingDownloadingModel(index + 1, models.length),
+                    0,
+                  ),
+                  channelName: l10n.downloadChannelName,
+                  channelDescription: l10n.downloadChannelDescription,
+                );
+              }
+              _reportProgress(
+                models: models,
+                index: index,
+                model: model,
+                progress: progress,
+                completedBytes: completedBytes,
+                totalBytes: totalBytes,
+                l10n: l10n,
+              );
+            case ModelError(:final message):
+              throw ModelDownloadError(message);
+            case ModelNotDownloaded():
+              // Le repository revient à cet état quand l'utilisateur annule.
+              throw const ModelDownloadCancelledError();
+            case ModelReady():
+            case ModelLoaded():
+              break;
+          }
         }
-      }
 
-      completedBytes += model.sizeBytes;
+        completedBytes += model.sizeBytes;
+      }
+    } finally {
+      if (notificationStarted) {
+        _lastNotifiedPercent = null;
+        await downloads.stop();
+      }
     }
   }
 
@@ -101,20 +136,54 @@ class Onboarding extends _$Onboarding {
     required double progress,
     required int completedBytes,
     required int totalBytes,
+    required AppLocalizations l10n,
   }) {
     if (!ref.mounted) return;
 
     final downloadedBytes =
         completedBytes + (model.sizeBytes * progress).round();
     final fraction = totalBytes == 0 ? 0.0 : downloadedBytes / totalBytes;
+    final clamped = fraction.clamp(0.0, 1.0);
 
     state = OnboardingDownloading(
       modelName: model.name,
       modelIndex: index + 1,
       modelCount: models.length,
-      progress: fraction.clamp(0.0, 1.0),
+      progress: clamped,
       downloadedBytes: downloadedBytes,
       totalBytes: totalBytes,
+    );
+
+    _notifyProgress(
+      models: models,
+      index: index,
+      progress: clamped,
+      l10n: l10n,
+    );
+  }
+
+  /// Met à jour la notification, sans dépasser une écriture par pourcentage.
+  void _notifyProgress({
+    required List<AiModelConfig> models,
+    required int index,
+    required double progress,
+    required AppLocalizations l10n,
+  }) {
+    final percent = (progress * 100).round();
+    if (percent == _lastNotifiedPercent) return;
+    _lastNotifiedPercent = percent;
+
+    unawaited(
+      ref
+          .read(backgroundDownloadServiceProvider)
+          .updateProgress(
+            title: l10n.downloadNotificationTitle,
+            body: l10n.downloadNotificationBody(
+              l10n.onboardingDownloadingModel(index + 1, models.length),
+              percent,
+            ),
+            percent: percent,
+          ),
     );
   }
 

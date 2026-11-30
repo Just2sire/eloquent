@@ -124,7 +124,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _startDownload() {
-    ref.read(onboardingProvider.notifier).start();
+    ref.read(onboardingProvider.notifier).start(l10n: context.l10n);
   }
 
   void _openDictation() {

@@ -1046,6 +1046,30 @@ abstract class AppLocalizations {
   /// **'Le téléchargement a échoué. Vérifie ta connexion et réessaie.'**
   String get onboardingErrorBody;
 
+  /// Titre de la notification de téléchargement en arrière-plan
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargement des modèles'**
+  String get downloadNotificationTitle;
+
+  /// Corps de la notification : modèle courant et progression globale
+  ///
+  /// In fr, this message translates to:
+  /// **'{model} · {percent} %'**
+  String downloadNotificationBody(String model, int percent);
+
+  /// Nom du canal Android des téléchargements
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargements'**
+  String get downloadChannelName;
+
+  /// Description du canal Android des téléchargements
+  ///
+  /// In fr, this message translates to:
+  /// **'Progression du téléchargement des modèles'**
+  String get downloadChannelDescription;
+
   /// Titre de la barre d'application de l'historique
   ///
   /// In fr, this message translates to:
