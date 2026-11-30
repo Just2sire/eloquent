@@ -1,5 +1,3 @@
-import "dart:async";
-
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
 import "../../../../core/configs/logger.dart";
@@ -25,6 +23,16 @@ class Onboarding extends _$Onboarding {
   /// `null` en dehors d'un téléchargement : la notification n'est ouverte
   /// qu'entre le premier octet reçu et la fin de la préparation.
   int? _lastNotifiedPercent;
+
+  /// Mises à jour de notification encore en vol, sérialisées.
+  ///
+  /// Une mise à jour lancée juste avant `stop()` recréerait le service après
+  /// sa fermeture : la file garantit que `stop()` part toujours en dernier.
+  Future<void> _pendingNotification = Future<void>.value();
+
+  /// `false` dès que le service est fermé, pour ignorer les mises à jour
+  /// tardives émises par le flux de téléchargement.
+  bool _notificationActive = false;
 
   @override
   OnboardingStatus build() => const OnboardingIdle();
@@ -89,6 +97,7 @@ class Onboarding extends _$Onboarding {
               if (!notificationStarted) {
                 notificationStarted = true;
                 _lastNotifiedPercent = null;
+                _notificationActive = true;
                 await downloads.start(
                   title: l10n.downloadNotificationTitle,
                   body: l10n.downloadNotificationBody(
@@ -124,6 +133,8 @@ class Onboarding extends _$Onboarding {
     } finally {
       if (notificationStarted) {
         _lastNotifiedPercent = null;
+        _notificationActive = false;
+        await _pendingNotification;
         await downloads.stop();
       }
     }
@@ -169,21 +180,21 @@ class Onboarding extends _$Onboarding {
     required double progress,
     required AppLocalizations l10n,
   }) {
+    if (!_notificationActive) return;
+
     final percent = (progress * 100).round();
     if (percent == _lastNotifiedPercent) return;
     _lastNotifiedPercent = percent;
 
-    unawaited(
-      ref
-          .read(backgroundDownloadServiceProvider)
-          .updateProgress(
-            title: l10n.downloadNotificationTitle,
-            body: l10n.downloadNotificationBody(
-              l10n.onboardingDownloadingModel(index + 1, models.length),
-              percent,
-            ),
-            percent: percent,
-          ),
+    final service = ref.read(backgroundDownloadServiceProvider);
+    final title = l10n.downloadNotificationTitle;
+    final body = l10n.downloadNotificationBody(
+      l10n.onboardingDownloadingModel(index + 1, models.length),
+      percent,
+    );
+
+    _pendingNotification = _pendingNotification.then(
+      (_) => service.updateProgress(title: title, body: body, percent: percent),
     );
   }
 

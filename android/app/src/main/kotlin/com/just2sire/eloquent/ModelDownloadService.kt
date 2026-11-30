@@ -53,10 +53,12 @@ class ModelDownloadService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
+            running = true
         } catch (error: Exception) {
             // Service refusé (permission, restrictions d'arrière-plan) : le
             // téléchargement se poursuit dans l'application, sans notification.
             Log.w(TAG, "Service de premier plan refusé", error)
+            running = false
             stopSelf()
         }
 
@@ -64,6 +66,7 @@ class ModelDownloadService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
@@ -134,6 +137,13 @@ class ModelDownloadService : Service() {
         private const val EXTRA_CHANNEL_NAME = "channelName"
         private const val EXTRA_CHANNEL_DESCRIPTION = "channelDescription"
 
+        /// `true` entre `startForeground` et `onDestroy`.
+        ///
+        /// Une mise à jour tardive ne doit jamais recréer un service déjà fermé :
+        /// c'est ce qui laissait une notification fantôme après un échec.
+        @Volatile
+        private var running = false
+
         fun start(
             context: Context,
             title: String,
@@ -153,6 +163,8 @@ class ModelDownloadService : Service() {
         }
 
         fun progress(context: Context, title: String, body: String, percent: Int) {
+            if (!running) return
+
             val intent = Intent(context, ModelDownloadService::class.java).apply {
                 action = ACTION_PROGRESS
                 putExtra(EXTRA_TITLE, title)
@@ -163,6 +175,7 @@ class ModelDownloadService : Service() {
         }
 
         fun stop(context: Context) {
+            running = false
             context.stopService(Intent(context, ModelDownloadService::class.java))
         }
     }
