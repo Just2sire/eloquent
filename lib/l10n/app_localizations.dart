@@ -1171,6 +1171,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Étiquette supprimée'**
   String get historyTagRemoved;
+
+  /// Bouton ouvrant la feuille d'export d'une session
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter'**
+  String get historyExportAction;
+
+  /// Titre de la feuille modale d'export
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter la session'**
+  String get historyExportSheetTitle;
+
+  /// Option d'export : partager le texte nettoyé comme fichier .txt
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager en .txt'**
+  String get historyExportShareTxt;
+
+  /// Option d'export : partager en Markdown (.md)
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager en .md'**
+  String get historyExportShareMarkdown;
+
+  /// Option d'export : copier le contenu formaté en Markdown dans le presse-papiers
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier en Markdown'**
+  String get historyExportCopyMarkdown;
+
+  /// Confirmation affichée après le partage d'une session
+  ///
+  /// In fr, this message translates to:
+  /// **'Session partagée'**
+  String get historyExportSharedMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -621,4 +621,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyTagRemoved => 'Tag removed';
+
+  @override
+  String get historyExportAction => 'Export';
+
+  @override
+  String get historyExportSheetTitle => 'Export session';
+
+  @override
+  String get historyExportShareTxt => 'Share as .txt';
+
+  @override
+  String get historyExportShareMarkdown => 'Share as .md';
+
+  @override
+  String get historyExportCopyMarkdown => 'Copy as Markdown';
+
+  @override
+  String get historyExportSharedMessage => 'Session shared';
 }

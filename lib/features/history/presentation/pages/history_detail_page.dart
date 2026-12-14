@@ -1,10 +1,15 @@
+import "dart:io";
+
 import "package:flutter/services.dart" show Clipboard, ClipboardData;
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
+import "package:path_provider/path_provider.dart";
+import "package:share_plus/share_plus.dart";
 
 import "../../../../core/extensions/build_context_extension.dart";
 import "../../../../core/theme/app_spacing.dart";
 import "../../../../shared/presentation/widgets/layouts/app_scaffold.dart";
+import "../../data/services/session_exporter.dart";
 import "../../domain/entities/index.dart";
 import "../providers/history_providers.dart";
 
@@ -109,6 +114,78 @@ class _SessionDetailState extends ConsumerState<_SessionDetail> {
     context.showSnackBar(context.l10n.historyTagRemoved);
   }
 
+  void _showExportSheet() {
+    final session = widget.session;
+    final formattedDate = context.formatDateTime(session.createdAt);
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetCtx) => _ExportBottomSheet(
+        onShareTxt: () {
+          Navigator.pop(sheetCtx);
+          _shareAsTxt(session, formattedDate);
+        },
+        onShareMarkdown: () {
+          Navigator.pop(sheetCtx);
+          _shareAsMd(session, formattedDate);
+        },
+        onCopyMarkdown: () {
+          Navigator.pop(sheetCtx);
+          _copyMarkdown(session, formattedDate);
+        },
+      ),
+    );
+  }
+
+  Future<void> _shareAsTxt(
+    TranscriptionSession session,
+    String formattedDate,
+  ) async {
+    final content = SessionExporter.asPlainText(session);
+    final fileName = SessionExporter.suggestedFileName(session, "txt");
+    final tempDir = await getTemporaryDirectory();
+    final file = File("${tempDir.path}/$fileName");
+    await file.writeAsString(content);
+    await Share.shareXFiles(
+      [XFile(file.path, mimeType: "text/plain")],
+      subject: fileName,
+    );
+    if (!mounted) return;
+    context.showSnackBar(context.l10n.historyExportSharedMessage);
+  }
+
+  Future<void> _shareAsMd(
+    TranscriptionSession session,
+    String formattedDate,
+  ) async {
+    final content = SessionExporter.asMarkdown(
+      session,
+      formattedDate: formattedDate,
+    );
+    final fileName = SessionExporter.suggestedFileName(session, "md");
+    final tempDir = await getTemporaryDirectory();
+    final file = File("${tempDir.path}/$fileName");
+    await file.writeAsString(content);
+    await Share.shareXFiles(
+      [XFile(file.path, mimeType: "text/markdown")],
+      subject: fileName,
+    );
+    if (!mounted) return;
+    context.showSnackBar(context.l10n.historyExportSharedMessage);
+  }
+
+  Future<void> _copyMarkdown(
+    TranscriptionSession session,
+    String formattedDate,
+  ) async {
+    final content = SessionExporter.asMarkdown(
+      session,
+      formattedDate: formattedDate,
+    );
+    await Clipboard.setData(ClipboardData(text: content));
+    if (!mounted) return;
+    context.showSnackBar(context.l10n.dictationCopiedMessage);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -168,6 +245,12 @@ class _SessionDetailState extends ConsumerState<_SessionDetail> {
           onPressed: () => _copy(context, session.cleanedText),
           icon: const Icon(Icons.copy_rounded),
           label: Text(l10n.dictationCopyAction),
+        ),
+        AppSpacing.gapVSm,
+        OutlinedButton.icon(
+          onPressed: _showExportSheet,
+          icon: const Icon(Icons.share_rounded),
+          label: Text(l10n.historyExportAction),
         ),
         AppSpacing.gapVSm,
         OutlinedButton.icon(
@@ -330,6 +413,59 @@ class _TagEditor extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Feuille modale listant les options d'export d'une session.
+class _ExportBottomSheet extends StatelessWidget {
+  const _ExportBottomSheet({
+    required this.onShareTxt,
+    required this.onShareMarkdown,
+    required this.onCopyMarkdown,
+  });
+
+  final VoidCallback onShareTxt;
+  final VoidCallback onShareMarkdown;
+  final VoidCallback onCopyMarkdown;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: AppSpacing.insetLg.copyWith(bottom: AppSpacing.sm),
+            child: Text(
+              l10n.historyExportSheetTitle,
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.text_snippet_outlined),
+            title: Text(l10n.historyExportShareTxt),
+            onTap: onShareTxt,
+          ),
+          ListTile(
+            leading: const Icon(Icons.article_outlined),
+            title: Text(l10n.historyExportShareMarkdown),
+            onTap: onShareMarkdown,
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.content_paste_rounded),
+            title: Text(l10n.historyExportCopyMarkdown),
+            onTap: onCopyMarkdown,
+          ),
+          AppSpacing.gapVSm,
+        ],
+      ),
     );
   }
 }
