@@ -2,7 +2,7 @@
 
 > Dernière mise à jour : 14 décembre 2026  
 > Phase : **Phase 1 — MVP** · Sprint **1.6 — enrichissement de l'historique**  
-> Statut : **en cours** — post-traitements mergés (§3.39) ; profils de dictée en PR (§3.40).
+> Statut : **en cours** — profils de dictée mergés (§3.40) ; déchargement LLM inactivité en PR (§3.41).
 
 ## Légende
 
@@ -1185,6 +1185,30 @@ Décisions :
 
 `flutter analyze` : 0 erreur, 0 warning (2 infos dans les fichiers l10n générés,
 tolérées per AGENTS.md §8).
+
+### 3.41 Déchargement LLM après inactivité (branche `feature/llm-unload-timer`)
+
+Timer dans `DictationNotifier` : après chaque inférence, un compte à rebours
+déclenche `llm.unload()` ; le rechargement est transparent au prochain appel.
+En PR vers `master`.
+
+| Fichier | Rôle |
+|---------|------|
+| `dictation/presentation/providers/dictation_notifier.dart` | `_scheduleUnload` / `_cancelUnload` / `_doUnload` ; timer annulé sur `start()`, `_loadLlm`, dispose ; resetté en fin de chaque inférence (succès et erreur) |
+| `settings/presentation/pages/settings_page.dart` | Ajout de `0` (Jamais) dans `kUnloadMinuteOptions` ; label spécifique dans le `SegmentedButton` |
+| `l10n/app_fr.arb` + `app_en.arb` | Clé `settingsUnloadNever` |
+
+Décisions :
+
+- **`minutes == 0` = jamais décharger** : `_scheduleUnload` retourne sans créer
+  de timer quand `inactivityUnloadMinutes <= 0`.
+- **Rechargement transparent** : `_llmPath` et `_llmLoading` sont remis à `null`
+  dans `_doUnload` ; le prochain `_ensureLlm` recharge comme au premier appel.
+- **Annulation sur `start()`** : si l'utilisateur redémarre une dictée avant
+  l'expiration, le timer est annulé immédiatement pour éviter un déchargement
+  pendant la capture.
+
+`flutter analyze` : 0 erreur, 0 warning.
 
 ---
 
