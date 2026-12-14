@@ -259,6 +259,7 @@ const _TranscriptionSessionModellastTransformTypeEnumValueMap = {
   r'short': r'short',
   r'long': r'long',
   r'bullets': r'bullets',
+  r'translate': r'translate',
 };
 const _TranscriptionSessionModellastTransformTypeValueEnumMap = {
   r'formal': TransformType.formal,
@@ -266,6 +267,7 @@ const _TranscriptionSessionModellastTransformTypeValueEnumMap = {
   r'short': TransformType.short,
   r'long': TransformType.long,
   r'bullets': TransformType.bullets,
+  r'translate': TransformType.translate,
 };
 
 Id _transcriptionSessionModelGetId(TranscriptionSessionModel object) {

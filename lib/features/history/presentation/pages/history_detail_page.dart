@@ -7,11 +7,16 @@ import "package:path_provider/path_provider.dart";
 import "package:share_plus/share_plus.dart";
 
 import "../../../../core/extensions/build_context_extension.dart";
+import "../../../../core/theme/app_colors.dart";
 import "../../../../core/theme/app_spacing.dart";
+import "../../../../l10n/app_localizations.dart";
 import "../../../../shared/presentation/widgets/layouts/app_scaffold.dart";
+import "../../../dictation/data/services/word_diff.dart";
+import "../../../dictation/domain/enums/index.dart";
 import "../../data/services/session_exporter.dart";
 import "../../domain/entities/index.dart";
 import "../providers/history_providers.dart";
+import "../providers/history_transform_notifier.dart";
 
 /// Détail d'une session enregistrée : texte nettoyé, texte brut et actions.
 class HistoryDetailPage extends ConsumerWidget {
@@ -241,6 +246,14 @@ class _SessionDetailState extends ConsumerState<_SessionDetail> {
           _TextSurface(child: SelectableText(session.rawText)),
         ],
         AppSpacing.gapVXl,
+        // ── Post-traitements ──────────────────────────────────────────────
+        Text(
+          l10n.historyPostTreatmentsTitle,
+          style: theme.textTheme.labelLarge,
+        ),
+        AppSpacing.gapVSm,
+        _PostTreatmentSection(session: session),
+        AppSpacing.gapVXl,
         FilledButton.icon(
           onPressed: () => _copy(context, session.cleanedText),
           icon: const Icon(Icons.copy_rounded),
@@ -415,6 +428,160 @@ class _TagEditor extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Section de post-traitements : chips de sélection, progression et résultat.
+class _PostTreatmentSection extends ConsumerWidget {
+  const _PostTreatmentSection({required this.session});
+
+  final TranscriptionSession session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final ts = ref.watch(historyTransformProvider(session.uid));
+    final isRunning = ts.isRunning;
+    final buffer = ts.streamingBuffer;
+
+    final persistedResult = session.lastTransformResult;
+    final persistedType = session.lastTransformType;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _PostTreatmentChips(
+          selected: isRunning ? null : persistedType,
+          isBusy: isRunning,
+          onSelected: (type) => ref
+              .read(historyTransformProvider(session.uid).notifier)
+              .transform(type),
+        ),
+        if (isRunning) ...[
+          AppSpacing.gapVSm,
+          const LinearProgressIndicator(),
+          if (buffer != null && buffer.isNotEmpty) ...[
+            AppSpacing.gapVSm,
+            _TextSurface(child: SelectableText(buffer)),
+          ],
+        ] else if (persistedResult != null && persistedResult.isNotEmpty) ...[
+          AppSpacing.gapVMd,
+          if (persistedType != null)
+            Text(
+              l10n.historyPostTransformResultLabel(
+                _transformTypeLabel(persistedType, l10n),
+              ),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          AppSpacing.gapVSm,
+          _TextSurface(
+            child: _TransformDiffText(
+              original: session.cleanedText,
+              result: persistedResult,
+            ),
+          ),
+          AppSpacing.gapVSm,
+          OutlinedButton.icon(
+            onPressed: () => _copyResult(context, persistedResult),
+            icon: const Icon(Icons.copy_rounded),
+            label: Text(l10n.dictationCopyAction),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _copyResult(BuildContext context, String result) async {
+    await Clipboard.setData(ClipboardData(text: result));
+    if (!context.mounted) return;
+    context.showSnackBar(context.l10n.historyTransformCopied);
+  }
+}
+
+/// Chips de sélection d'un outil de post-traitement.
+class _PostTreatmentChips extends StatelessWidget {
+  const _PostTreatmentChips({
+    required this.selected,
+    required this.isBusy,
+    required this.onSelected,
+  });
+
+  final TransformType? selected;
+  final bool isBusy;
+  final ValueChanged<TransformType> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final type in TransformType.values)
+          ChoiceChip(
+            label: Text(_transformTypeLabel(type, l10n)),
+            selected: selected == type,
+            onSelected: isBusy ? null : (_) => onSelected(type),
+          ),
+      ],
+    );
+  }
+}
+
+/// Diff mot-à-mot entre le texte original et le résultat du post-traitement.
+class _TransformDiffText extends StatelessWidget {
+  const _TransformDiffText({required this.original, required this.result});
+
+  final String original;
+  final String result;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = (Theme.of(context).textTheme.bodyLarge ?? const TextStyle())
+        .copyWith(height: 1.6);
+    final segments = wordDiff(original, result);
+
+    final spans = <InlineSpan>[
+      for (var i = 0; i < segments.length; i++)
+        TextSpan(
+          text: i == segments.length - 1
+              ? segments[i].text
+              : "${segments[i].text} ",
+          style: _styleFor(context, base, segments[i].op),
+        ),
+    ];
+
+    return SelectableText.rich(TextSpan(children: spans), style: base);
+  }
+
+  TextStyle _styleFor(BuildContext context, TextStyle base, DiffOp op) {
+    return switch (op) {
+      DiffOp.kept => base,
+      DiffOp.added => base.copyWith(
+        color: context.diffAdded,
+        backgroundColor: context.diffAddedSoft,
+      ),
+      DiffOp.removed => base.copyWith(
+        color: context.diffRemoved,
+        decoration: TextDecoration.lineThrough,
+        decorationColor: context.diffRemoved,
+      ),
+    };
+  }
+}
+
+String _transformTypeLabel(TransformType type, AppLocalizations l10n) {
+  return switch (type) {
+    TransformType.formal => l10n.dictationTransformFormal,
+    TransformType.summary => l10n.dictationTransformSummary,
+    TransformType.short => l10n.dictationTransformShort,
+    TransformType.long => l10n.dictationTransformLong,
+    TransformType.bullets => l10n.dictationTransformBullets,
+    TransformType.translate => l10n.dictationTransformTranslate,
+  };
 }
 
 /// Feuille modale listant les options d'export d'une session.

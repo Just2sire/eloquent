@@ -312,6 +312,9 @@
   "dictationTransformBullets": "List",
   "@dictationTransformBullets": { "description": "Transformation tool: bullet list" },
 
+  "dictationTransformTranslate": "Translate",
+  "@dictationTransformTranslate": { "description": "Transformation tool: translate to the other language" },
+
   "dictationTransformingLabel": "Transforming…",
   "@dictationTransformingLabel": { "description": "Message shown while a transformation tool runs" },
 
@@ -673,5 +676,19 @@
   "@historyExportCopyMarkdown": { "description": "Export option: copy Markdown-formatted content to clipboard" },
 
   "historyExportSharedMessage": "Session shared",
-  "@historyExportSharedMessage": { "description": "Confirmation shown after sharing a session" }
+  "@historyExportSharedMessage": { "description": "Confirmation shown after sharing a session" },
+
+  "historyPostTreatmentsTitle": "Post-treatments",
+  "@historyPostTreatmentsTitle": { "description": "Title of the post-treatment section in the session detail" },
+
+  "historyPostTransformResultLabel": "Result — {type}",
+  "@historyPostTransformResultLabel": {
+    "description": "Label of the post-treatment result, with the name of the tool used",
+    "placeholders": {
+      "type": { "type": "String", "example": "Formal" }
+    }
+  },
+
+  "historyTransformCopied": "Result copied",
+  "@historyTransformCopied": { "description": "Confirmation shown after copying the post-treatment result" }
 }

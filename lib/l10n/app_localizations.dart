@@ -572,6 +572,12 @@ abstract class AppLocalizations {
   /// **'Liste'**
   String get dictationTransformBullets;
 
+  /// Outil de transformation : traduction dans l'autre langue
+  ///
+  /// In fr, this message translates to:
+  /// **'Traduire'**
+  String get dictationTransformTranslate;
+
   /// Message affiché pendant l'application d'un outil de transformation
   ///
   /// In fr, this message translates to:
@@ -1207,6 +1213,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Session partagée'**
   String get historyExportSharedMessage;
+
+  /// Titre de la section de post-traitements dans le détail d'une session
+  ///
+  /// In fr, this message translates to:
+  /// **'Post-traitements'**
+  String get historyPostTreatmentsTitle;
+
+  /// Étiquette du résultat de post-traitement, avec le nom de l'outil utilisé
+  ///
+  /// In fr, this message translates to:
+  /// **'Résultat — {type}'**
+  String historyPostTransformResultLabel(String type);
+
+  /// Confirmation affichée après la copie du résultat de post-traitement
+  ///
+  /// In fr, this message translates to:
+  /// **'Résultat copié'**
+  String get historyTransformCopied;
 }
 
 class _AppLocalizationsDelegate
