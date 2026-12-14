@@ -48,5 +48,6 @@ String _labelFor(TransformType type, AppLocalizations l10n) {
     TransformType.short => l10n.dictationTransformShort,
     TransformType.long => l10n.dictationTransformLong,
     TransformType.bullets => l10n.dictationTransformBullets,
+    TransformType.translate => l10n.dictationTransformTranslate,
   };
 }

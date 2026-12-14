@@ -291,6 +291,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dictationTransformBullets => 'Liste';
 
   @override
+  String get dictationTransformTranslate => 'Traduire';
+
+  @override
   String get dictationTransformingLabel => 'Transformation en cours…';
 
   @override
@@ -644,4 +647,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyExportSharedMessage => 'Session partagée';
+
+  @override
+  String get historyPostTreatmentsTitle => 'Post-traitements';
+
+  @override
+  String historyPostTransformResultLabel(String type) {
+    return 'Résultat — $type';
+  }
+
+  @override
+  String get historyTransformCopied => 'Résultat copié';
 }

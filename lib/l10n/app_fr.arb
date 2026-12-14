@@ -312,6 +312,9 @@
   "dictationTransformBullets": "Liste",
   "@dictationTransformBullets": { "description": "Outil de transformation : liste à puces" },
 
+  "dictationTransformTranslate": "Traduire",
+  "@dictationTransformTranslate": { "description": "Outil de transformation : traduction dans l'autre langue" },
+
   "dictationTransformingLabel": "Transformation en cours…",
   "@dictationTransformingLabel": { "description": "Message affiché pendant l'application d'un outil de transformation" },
 
@@ -673,5 +676,19 @@
   "@historyExportCopyMarkdown": { "description": "Option d'export : copier le contenu formaté en Markdown dans le presse-papiers" },
 
   "historyExportSharedMessage": "Session partagée",
-  "@historyExportSharedMessage": { "description": "Confirmation affichée après le partage d'une session" }
+  "@historyExportSharedMessage": { "description": "Confirmation affichée après le partage d'une session" },
+
+  "historyPostTreatmentsTitle": "Post-traitements",
+  "@historyPostTreatmentsTitle": { "description": "Titre de la section de post-traitements dans le détail d'une session" },
+
+  "historyPostTransformResultLabel": "Résultat — {type}",
+  "@historyPostTransformResultLabel": {
+    "description": "Étiquette du résultat de post-traitement, avec le nom de l'outil utilisé",
+    "placeholders": {
+      "type": { "type": "String", "example": "Formel" }
+    }
+  },
+
+  "historyTransformCopied": "Résultat copié",
+  "@historyTransformCopied": { "description": "Confirmation affichée après la copie du résultat de post-traitement" }
 }

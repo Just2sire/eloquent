@@ -69,6 +69,14 @@ const Map<TransformType, Map<DictationLanguage, String>> kTransformPrompts = {
         "Convert the following text into a structured bullet list. Output "
         "only the list.\n\n",
   },
+  TransformType.translate: {
+    DictationLanguage.fr:
+        "Traduis le texte suivant en anglais. Produis uniquement la "
+        "traduction.\n\n",
+    DictationLanguage.en:
+        "Translate the following text to French. Output only the "
+        "translation.\n\n",
+  },
 };
 
 /// Prompt de nettoyage d'une transcription brute.

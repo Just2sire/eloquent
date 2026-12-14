@@ -2,7 +2,7 @@
 
 > Dernière mise à jour : 14 décembre 2026  
 > Phase : **Phase 1 — MVP** · Sprint **1.6 — enrichissement de l'historique**  
-> Statut : **en cours** — titres auto, tags et recherche full-text mergés.
+> Statut : **en cours** — export multi-format mergé (§3.38) ; post-traitements à la carte en PR (§3.39).
 
 ## Légende
 
@@ -1095,6 +1095,62 @@ Décisions :
   `avoid_setters_without_getters`.
 
 Tests : modèle Isar mis à jour (title + tags), 211 tests verts.
+`flutter analyze` : 0 erreur, 0 warning.
+
+---
+
+### 3.38 Export multi-format (branche `feature/export-multi-format`)
+
+Bouton « Exporter » dans le détail d'une session. PR #38, mergée dans `master`
+le 14 décembre 2026.
+
+| Fichier | Rôle |
+|---------|------|
+| `history/data/services/session_exporter.dart` | `SessionExporter._()` — pur formatage (`.asPlainText`, `.asMarkdown`, `.suggestedFileName`) |
+| `history/presentation/pages/history_detail_page.dart` | Bouton Export + `_showExportSheet()`, `_shareAsTxt`, `_shareAsMd`, `_copyMarkdown`, `_ExportBottomSheet` |
+| `pubspec.yaml` | `share_plus: ^10.0.3` |
+| `l10n/app_fr.arb` + `app_en.arb` | 6 clés (export, formats .txt / .md, copier) |
+
+Décisions :
+
+- **`share_plus` uniquement** : zéro `.so`, BSD-3, Android share sheet natif ;
+  export PDF reporté.
+- **`SessionExporter` pur** : aucune I/O, aucune dépendance framework ; testé
+  en isolation.
+- **Fichier temporaire** via `path_provider` (déjà dans `pubspec.yaml`) puis
+  `Share.shareXFiles` : conforme à l'API v10 (`Share`, non `SharePlus`).
+
+`flutter analyze` : 0 erreur, 0 warning.
+
+---
+
+### 3.39 Post-traitements à la carte (branche `feature/post-treatments`)
+
+6 transformations on-device accessibles depuis la page de détail d'une session.
+En PR vers `master`.
+
+| Fichier | Rôle |
+|---------|------|
+| `dictation/domain/enums/transform_type.dart` | Ajout de `TransformType.translate` (FR→EN / EN→FR selon langue de la session) |
+| `dictation/data/services/prompts.dart` | Entrée `translate` dans `kTransformPrompts` |
+| `dictation/presentation/widgets/dictation_transform_chips.dart` | Case `translate` dans le switch de libellés |
+| `history/presentation/providers/history_transform_notifier.dart` | `HistoryTransformState` + `HistoryTransform` (family `@riverpod uid`) : charge la session, streame les tokens, persiste le résultat, invalide `historyProvider` |
+| `history/presentation/pages/history_detail_page.dart` | Section Post-traitements : `_PostTreatmentSection`, `_PostTreatmentChips`, `_TransformDiffText`, `_transformTypeLabel` |
+| `l10n/app_fr.arb` + `app_en.arb` | 4 clés (`dictationTransformTranslate`, `historyPostTreatmentsTitle`, `historyPostTransformResultLabel`, `historyTransformCopied`) |
+
+Décisions :
+
+- **`HistoryTransform` family** : paramétré par `uid`, déconnecté du
+  `DictationNotifier` (qui ne connaît que l'état de la dictée en cours) ; chaque
+  page de détail dispose de son propre notifier, détruit à la navigation retour.
+- **Guards `ref.mounted`** après chaque gap asynchrone : même pattern que
+  `_generateTitle`, évite « Ref after dispose ».
+- **Diff mot-à-mot** : `wordDiff(original, result)` depuis
+  `dictation/data/services/word_diff.dart` (non-UI, importable depuis history) ;
+  widget `_TransformDiffText` local à la page (vert = ajouté, rouge barré = retiré).
+- **Langue de la session** : le prompt utilise `session.language` (non les réglages
+  actuels), pour cohérence avec la transcription d'origine.
+
 `flutter analyze` : 0 erreur, 0 warning.
 
 ---
