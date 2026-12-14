@@ -11,6 +11,8 @@ class TranscriptionSession {
     required this.wordCount,
     required this.durationSeconds,
     required this.wpm,
+    this.title,
+    this.tags = const [],
     this.lastTransformResult,
     this.lastTransformType,
   });
@@ -23,6 +25,13 @@ class TranscriptionSession {
   final int wordCount;
   final int durationSeconds;
   final double wpm;
+
+  /// Titre court généré automatiquement par le LLM après la dictée.
+  final String? title;
+
+  /// Étiquettes libres associées à la session par l'utilisateur.
+  final List<String> tags;
+
   final String? lastTransformResult;
   final TransformType? lastTransformType;
 }
