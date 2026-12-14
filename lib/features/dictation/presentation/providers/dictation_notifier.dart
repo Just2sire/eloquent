@@ -389,6 +389,10 @@ class Dictation extends _$Dictation {
 
     await _persist(session);
 
+    // Le titre est généré en arrière-plan : l'état DictationReady est affiché
+    // immédiatement, et l'historique se rafraîchit une fois le titre prêt.
+    unawaited(_generateTitle(session.uid, cleaned, settings.asrLanguage));
+
     return DictationReady(
       uid: session.uid,
       createdAt: session.createdAt,
@@ -398,6 +402,66 @@ class Dictation extends _$Dictation {
       wpm: session.wpm,
       durationSeconds: session.durationSeconds,
     );
+  }
+
+  /// Génère un titre court via le LLM et met à jour la session sauvegardée.
+  Future<void> _generateTitle(
+    String uid,
+    String cleanedText,
+    DictationLanguage language,
+  ) async {
+    if (_llmPath == null) return;
+
+    final llm = ref.read(llmDataSourceProvider);
+    if (!llm.isLoaded) return;
+
+    final buffer = StringBuffer();
+    try {
+      final prompt = buildTitlePrompt(
+        cleanedText: cleanedText,
+        language: language,
+      );
+      await for (final token in llm.run(prompt)) {
+        buffer.write(token);
+      }
+    } on AppError catch (error) {
+      Log.w(
+        "Génération de titre impossible : ${error.message}",
+        tag: "dictation",
+      );
+      return;
+    }
+
+    if (!ref.mounted) return;
+    final title = buffer.toString().trim();
+    if (title.isEmpty) return;
+
+    if (!ref.mounted) return;
+    final repository = ref.read(historyRepositoryProvider);
+    final session = await repository.getSession(uid);
+    if (session == null) return;
+
+    if (!ref.mounted) return;
+    await _persist(
+      TranscriptionSession(
+        uid: session.uid,
+        createdAt: session.createdAt,
+        language: session.language,
+        rawText: session.rawText,
+        cleanedText: session.cleanedText,
+        wordCount: session.wordCount,
+        durationSeconds: session.durationSeconds,
+        wpm: session.wpm,
+        title: title,
+        tags: session.tags,
+        lastTransformResult: session.lastTransformResult,
+        lastTransformType: session.lastTransformType,
+      ),
+    );
+
+    if (!ref.mounted) return;
+    // Rafraîchit la liste d'historique pour afficher le nouveau titre.
+    ref.invalidate(historyProvider);
   }
 
   Future<void> _persistTransform(DictationReady ready) {
