@@ -632,5 +632,28 @@
   "@historyRawTitle": { "description": "Étiquette de la transcription brute" },
 
   "historyNotFoundBody": "Cette session n'existe plus.",
-  "@historyNotFoundBody": { "description": "Message affiché quand la session demandée est introuvable" }
+  "@historyNotFoundBody": { "description": "Message affiché quand la session demandée est introuvable" },
+
+  "historySearchHint": "Rechercher dans l'historique…",
+  "@historySearchHint": { "description": "Invite de la barre de recherche de l'historique" },
+
+  "historySearchNoResults": "Aucun résultat pour « {query} »",
+  "@historySearchNoResults": {
+    "description": "Message quand la recherche ne renvoie aucune session",
+    "placeholders": {
+      "query": { "type": "String", "example": "réunion" }
+    }
+  },
+
+  "historyTagsLabel": "Étiquettes",
+  "@historyTagsLabel": { "description": "Libellé de la section des étiquettes dans le détail d'une session" },
+
+  "historyAddTagHint": "Nouvelle étiquette",
+  "@historyAddTagHint": { "description": "Invite du champ d'ajout d'étiquette" },
+
+  "historyAddTagAction": "Ajouter",
+  "@historyAddTagAction": { "description": "Bouton d'ajout d'une étiquette" },
+
+  "historyTagRemoved": "Étiquette supprimée",
+  "@historyTagRemoved": { "description": "Confirmation après suppression d'une étiquette" }
 }
