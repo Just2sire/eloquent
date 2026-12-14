@@ -2,7 +2,7 @@
 
 > Dernière mise à jour : 14 décembre 2026  
 > Phase : **Phase 1 — MVP** · Sprint **1.6 — enrichissement de l'historique**  
-> Statut : **en cours** — export multi-format mergé (§3.38) ; post-traitements à la carte en PR (§3.39).
+> Statut : **en cours** — post-traitements mergés (§3.39) ; profils de dictée en PR (§3.40).
 
 ## Légende
 
@@ -1152,6 +1152,39 @@ Décisions :
   actuels), pour cohérence avec la transcription d'origine.
 
 `flutter analyze` : 0 erreur, 0 warning.
+
+### 3.40 Profils de dictée (branche `feature/dictation-profiles`)
+
+4 profils contextuels (`quickNote`, `email`, `meeting`, `formalLetter`) qui
+adaptent le prompt de nettoyage LLM à l'usage visé.
+En PR vers `master`.
+
+| Fichier | Rôle |
+|---------|------|
+| `dictation/domain/enums/dictation_profile.dart` | Enum `DictationProfile` (4 valeurs) |
+| `dictation/domain/enums/index.dart` | Barrel mis à jour |
+| `dictation/data/services/prompts.dart` | `buildCleanPrompt` accepte `profile` ; `_profileModifier()` ajoute le modificateur de contexte |
+| `dictation/presentation/providers/dictation_notifier.dart` | `_clean()` passe `profile: settings.dictationProfile` |
+| `dictation/presentation/pages/dictation_page.dart` | `_IdleView` → `ConsumerWidget` + `_IdleProfileChips` (ChoiceChips) |
+| `settings/domain/entities/app_settings.dart` | Champ `dictationProfile` |
+| `settings/data/models/app_settings_model.dart` | Sérialisation JSON avec `_enumByName` (rétrocompat) |
+| `settings/presentation/providers/settings_providers.dart` | `setDictationProfile()` |
+| `settings/presentation/pages/settings_page.dart` | `_ProfileChips` dans la section Dictation |
+| `l10n/app_fr.arb` + `app_en.arb` | 7 clés (libellés profils + section réglages) |
+
+Décisions :
+
+- **`quickNote` par défaut** : anciens JSON sans ce champ dé-sérialisent proprement
+  vers `quickNote` via le fallback `_enumByName`.
+- **Modificateur contextuel additionnel** : `quickNote` retourne `""` (pas de modificateur) ;
+  les 3 autres profils ajoutent une ligne `\nContexte : …` au prompt système.
+- **Sélecteur idle** : 4 `ChoiceChip` sous l'indicateur micro pour changer de profil
+  avant d'enregistrer, sans quitter l'écran.
+- **Sélecteur réglages** : accessible aussi depuis la page Réglages comme valeur par
+  défaut persistante.
+
+`flutter analyze` : 0 erreur, 0 warning (2 infos dans les fichiers l10n générés,
+tolérées per AGENTS.md §8).
 
 ---
 
