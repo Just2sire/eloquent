@@ -315,6 +315,24 @@
   "dictationTransformTranslate": "Translate",
   "@dictationTransformTranslate": { "description": "Transformation tool: translate to the other language" },
 
+  "dictationProfileQuickNote": "Quick note",
+  "@dictationProfileQuickNote": { "description": "Dictation profile: quick note with no special formatting" },
+
+  "dictationProfileEmail": "Email",
+  "@dictationProfileEmail": { "description": "Dictation profile: professional email" },
+
+  "dictationProfileMeeting": "Meeting",
+  "@dictationProfileMeeting": { "description": "Dictation profile: meeting notes" },
+
+  "dictationProfileFormalLetter": "Formal letter",
+  "@dictationProfileFormalLetter": { "description": "Dictation profile: formal letter" },
+
+  "settingsProfileLabel": "Dictation profile",
+  "@settingsProfileLabel": { "description": "Label for the dictation profile selection section" },
+
+  "settingsProfileBody": "Adapts text cleanup to the context of your dictation.",
+  "@settingsProfileBody": { "description": "Explanation of the dictation profile setting" },
+
   "dictationTransformingLabel": "Transforming…",
   "@dictationTransformingLabel": { "description": "Message shown while a transformation tool runs" },
 

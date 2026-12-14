@@ -342,6 +342,7 @@ class Dictation extends _$Dictation {
         rawText: raw,
         language: settings.asrLanguage,
         customWords: await _customWords(),
+        profile: settings.dictationProfile,
       );
       await for (final token in ref.read(llmDataSourceProvider).run(prompt)) {
         buffer.write(token);

@@ -87,13 +87,36 @@ String buildCleanPrompt({
   required String rawText,
   required DictationLanguage language,
   List<String> customWords = const [],
+  DictationProfile profile = DictationProfile.quickNote,
 }) {
   final system = language == DictationLanguage.fr
       ? _cleanSystemFr
       : _cleanSystemEn;
+  final modifier = _profileModifier(profile, language);
 
-  return "$system${_dictionaryClause(customWords, language)}"
+  return "$system$modifier${_dictionaryClause(customWords, language)}"
       "\n\nTranscription :\n$rawText";
+}
+
+String _profileModifier(DictationProfile profile, DictationLanguage language) {
+  final fr = language == DictationLanguage.fr;
+
+  return switch (profile) {
+    DictationProfile.quickNote => "",
+    DictationProfile.email => fr
+        ? "\nContexte : email professionnel. "
+            "Adapte la mise en forme en conséquence."
+        : "\nContext: professional email. Format accordingly.",
+    DictationProfile.meeting => fr
+        ? "\nContexte : compte-rendu de réunion. "
+            "Structure les points discutés si pertinent."
+        : "\nContext: meeting notes. Structure discussed points if relevant.",
+    DictationProfile.formalLetter => fr
+        ? "\nContexte : lettre formelle. "
+            "Applique un registre soutenu et une structure épistolaire."
+        : "\nContext: formal letter. "
+            "Use a formal register and epistolary structure.",
+  };
 }
 
 /// Prompt de transformation d'un texte déjà nettoyé.

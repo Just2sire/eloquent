@@ -12,6 +12,7 @@ class AppSettings {
     this.cloudModeEnabled = false,
     this.geminiApiKey,
     this.isFirstLaunch = true,
+    this.dictationProfile = DictationProfile.quickNote,
   });
 
   final DeviceTier tier;
@@ -30,6 +31,9 @@ class AppSettings {
 
   final bool isFirstLaunch;
 
+  /// Profil de dictée : adapte le prompt de nettoyage au contexte.
+  final DictationProfile dictationProfile;
+
   AppSettings copyWith({
     DeviceTier? tier,
     DictationLanguage? asrLanguage,
@@ -39,6 +43,7 @@ class AppSettings {
     bool? cloudModeEnabled,
     String? geminiApiKey,
     bool? isFirstLaunch,
+    DictationProfile? dictationProfile,
   }) {
     return AppSettings(
       tier: tier ?? this.tier,
@@ -50,6 +55,7 @@ class AppSettings {
       cloudModeEnabled: cloudModeEnabled ?? this.cloudModeEnabled,
       geminiApiKey: geminiApiKey ?? this.geminiApiKey,
       isFirstLaunch: isFirstLaunch ?? this.isFirstLaunch,
+      dictationProfile: dictationProfile ?? this.dictationProfile,
     );
   }
 }

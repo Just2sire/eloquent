@@ -11,6 +11,7 @@ import "../../../../core/theme/app_spacing.dart";
 import "../../../../l10n/app_localizations.dart";
 import "../../../../shared/presentation/widgets/layouts/app_scaffold.dart";
 import "../../../../shared/presentation/widgets/others/index.dart";
+import "../../../settings/presentation/providers/settings_providers.dart";
 import "../../domain/enums/index.dart";
 import "../providers/index.dart";
 import "../widgets/index.dart";
@@ -97,15 +98,16 @@ String _formatElapsed(int seconds) {
   return h > 0 ? "$h:$mm:$ss" : "$mm:$ss";
 }
 
-class _IdleView extends StatelessWidget {
+class _IdleView extends ConsumerWidget {
   const _IdleView({required this.onStart});
 
   final VoidCallback onStart;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final profile = ref.watch(currentSettingsProvider).dictationProfile;
 
     return Column(
       children: [
@@ -129,6 +131,12 @@ class _IdleView extends StatelessWidget {
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
+              ),
+              AppSpacing.gapVLg,
+              _IdleProfileChips(
+                selected: profile,
+                onSelected: (p) =>
+                    ref.read(settingsProvider.notifier).setDictationProfile(p),
               ),
             ],
           ),
@@ -623,6 +631,42 @@ class _StatusCard extends StatelessWidget {
 }
 
 /// Carte blanche arrondie qui flotte sur le dégradé ambiant.
+/// Chips de sélection du profil de dictée affichées sur l'écran inactif.
+class _IdleProfileChips extends StatelessWidget {
+  const _IdleProfileChips({required this.selected, required this.onSelected});
+
+  final DictationProfile selected;
+  final ValueChanged<DictationProfile> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      alignment: WrapAlignment.center,
+      children: [
+        for (final profile in DictationProfile.values)
+          ChoiceChip(
+            label: Text(_idleProfileLabel(profile, l10n)),
+            selected: selected == profile,
+            onSelected: (_) => onSelected(profile),
+          ),
+      ],
+    );
+  }
+}
+
+String _idleProfileLabel(DictationProfile profile, AppLocalizations l10n) {
+  return switch (profile) {
+    DictationProfile.quickNote => l10n.dictationProfileQuickNote,
+    DictationProfile.email => l10n.dictationProfileEmail,
+    DictationProfile.meeting => l10n.dictationProfileMeeting,
+    DictationProfile.formalLetter => l10n.dictationProfileFormalLetter,
+  };
+}
+
 class _Card extends StatelessWidget {
   const _Card({required this.child});
 

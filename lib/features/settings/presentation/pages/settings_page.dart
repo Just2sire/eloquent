@@ -80,6 +80,15 @@ class _SettingsBody extends ConsumerWidget {
                 value: settings.autoClean,
                 onChanged: notifier.setAutoClean,
               ),
+              AppSpacing.gapVLg,
+              _RowLabel(label: l10n.settingsProfileLabel),
+              AppSpacing.gapVXs,
+              _BodyText(text: l10n.settingsProfileBody),
+              AppSpacing.gapVSm,
+              _ProfileChips(
+                selected: settings.dictationProfile,
+                onSelected: notifier.setDictationProfile,
+              ),
             ],
           ),
         ),
@@ -394,6 +403,41 @@ class _EngineOption extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Chips de sélection du profil de dictée.
+class _ProfileChips extends StatelessWidget {
+  const _ProfileChips({required this.selected, required this.onSelected});
+
+  final DictationProfile selected;
+  final ValueChanged<DictationProfile> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final profile in DictationProfile.values)
+          ChoiceChip(
+            label: Text(_profileLabel(profile, l10n)),
+            selected: selected == profile,
+            onSelected: (_) => onSelected(profile),
+          ),
+      ],
+    );
+  }
+}
+
+String _profileLabel(DictationProfile profile, AppLocalizations l10n) {
+  return switch (profile) {
+    DictationProfile.quickNote => l10n.dictationProfileQuickNote,
+    DictationProfile.email => l10n.dictationProfileEmail,
+    DictationProfile.meeting => l10n.dictationProfileMeeting,
+    DictationProfile.formalLetter => l10n.dictationProfileFormalLetter,
+  };
 }
 
 /// Ligne d'information avec une icône, pour un avertissement ou une note.

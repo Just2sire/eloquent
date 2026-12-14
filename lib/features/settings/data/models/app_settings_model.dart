@@ -12,6 +12,7 @@ class AppSettingsModel {
     required this.inactivityUnloadMinutes,
     required this.cloudModeEnabled,
     required this.isFirstLaunch,
+    required this.dictationProfile,
   });
 
   factory AppSettingsModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +39,9 @@ class AppSettingsModel {
         json["isFirstLaunch"],
         fallback: defaults.isFirstLaunch,
       ),
+      dictationProfile:
+          _enumByName(DictationProfile.values, json["dictationProfile"]) ??
+          defaults.dictationProfile,
     );
   }
 
@@ -48,6 +52,7 @@ class AppSettingsModel {
   final int inactivityUnloadMinutes;
   final bool cloudModeEnabled;
   final bool isFirstLaunch;
+  final DictationProfile dictationProfile;
 
   /// La clé API Gemini est volontairement absente : elle relèvera du coffre
   /// chiffré quand le mode cloud sera implémenté (Phase 2).
@@ -60,6 +65,7 @@ class AppSettingsModel {
       "inactivityUnloadMinutes": inactivityUnloadMinutes,
       "cloudModeEnabled": cloudModeEnabled,
       "isFirstLaunch": isFirstLaunch,
+      "dictationProfile": dictationProfile.name,
     };
   }
 }
@@ -75,6 +81,7 @@ extension AppSettingsModelMapper on AppSettingsModel {
       inactivityUnloadMinutes: inactivityUnloadMinutes,
       cloudModeEnabled: cloudModeEnabled,
       isFirstLaunch: isFirstLaunch,
+      dictationProfile: dictationProfile,
     );
   }
 }
@@ -90,6 +97,7 @@ extension AppSettingsEntityMapper on AppSettings {
       inactivityUnloadMinutes: inactivityUnloadMinutes,
       cloudModeEnabled: cloudModeEnabled,
       isFirstLaunch: isFirstLaunch,
+      dictationProfile: dictationProfile,
     );
   }
 }
