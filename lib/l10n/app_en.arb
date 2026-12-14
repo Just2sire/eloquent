@@ -655,5 +655,23 @@
   "@historyAddTagAction": { "description": "Button label to add a tag" },
 
   "historyTagRemoved": "Tag removed",
-  "@historyTagRemoved": { "description": "Confirmation after removing a tag" }
+  "@historyTagRemoved": { "description": "Confirmation after removing a tag" },
+
+  "historyExportAction": "Export",
+  "@historyExportAction": { "description": "Button opening the session export sheet" },
+
+  "historyExportSheetTitle": "Export session",
+  "@historyExportSheetTitle": { "description": "Title of the export bottom sheet" },
+
+  "historyExportShareTxt": "Share as .txt",
+  "@historyExportShareTxt": { "description": "Export option: share cleaned text as a .txt file" },
+
+  "historyExportShareMarkdown": "Share as .md",
+  "@historyExportShareMarkdown": { "description": "Export option: share as Markdown (.md)" },
+
+  "historyExportCopyMarkdown": "Copy as Markdown",
+  "@historyExportCopyMarkdown": { "description": "Export option: copy Markdown-formatted content to clipboard" },
+
+  "historyExportSharedMessage": "Session shared",
+  "@historyExportSharedMessage": { "description": "Confirmation shown after sharing a session" }
 }

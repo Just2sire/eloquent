@@ -655,5 +655,23 @@
   "@historyAddTagAction": { "description": "Bouton d'ajout d'une étiquette" },
 
   "historyTagRemoved": "Étiquette supprimée",
-  "@historyTagRemoved": { "description": "Confirmation après suppression d'une étiquette" }
+  "@historyTagRemoved": { "description": "Confirmation après suppression d'une étiquette" },
+
+  "historyExportAction": "Exporter",
+  "@historyExportAction": { "description": "Bouton ouvrant la feuille d'export d'une session" },
+
+  "historyExportSheetTitle": "Exporter la session",
+  "@historyExportSheetTitle": { "description": "Titre de la feuille modale d'export" },
+
+  "historyExportShareTxt": "Partager en .txt",
+  "@historyExportShareTxt": { "description": "Option d'export : partager le texte nettoyé comme fichier .txt" },
+
+  "historyExportShareMarkdown": "Partager en .md",
+  "@historyExportShareMarkdown": { "description": "Option d'export : partager en Markdown (.md)" },
+
+  "historyExportCopyMarkdown": "Copier en Markdown",
+  "@historyExportCopyMarkdown": { "description": "Option d'export : copier le contenu formaté en Markdown dans le presse-papiers" },
+
+  "historyExportSharedMessage": "Session partagée",
+  "@historyExportSharedMessage": { "description": "Confirmation affichée après le partage d'une session" }
 }
