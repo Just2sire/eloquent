@@ -15,6 +15,8 @@ void main() {
       ..wordCount = 2
       ..durationSeconds = 4
       ..wpm = 30
+      ..title = "Bonjour au monde"
+      ..tags = ["test", "demo"]
       ..lastTransformResult = "Résumé"
       ..lastTransformType = TransformType.summary;
 
@@ -28,6 +30,8 @@ void main() {
     expect(entity.wordCount, 2);
     expect(entity.durationSeconds, 4);
     expect(entity.wpm, 30);
+    expect(entity.title, "Bonjour au monde");
+    expect(entity.tags, ["test", "demo"]);
     expect(entity.lastTransformResult, "Résumé");
     expect(entity.lastTransformType, TransformType.summary);
   });
@@ -55,6 +59,8 @@ void main() {
     expect(model.wordCount, 2);
     expect(model.durationSeconds, 3);
     expect(model.wpm, 40);
+    expect(model.title, isNull);
+    expect(model.tags, isEmpty);
     expect(model.lastTransformResult, isNull);
     expect(model.lastTransformType, isNull);
   });

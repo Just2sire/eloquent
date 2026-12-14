@@ -11,9 +11,9 @@ part of 'app_router_provider.dart';
 /// Routeur de l'application.
 ///
 /// Chaque `ProviderScope` dispose de sa propre instance, ce qui isole l'état
-/// de navigation entre les tests. Le routeur n'est pas reconstruit à chaque
-/// changement de session : un [ValueNotifier] force seulement une nouvelle
-/// évaluation du `redirect`, donc la pile de navigation est préservée.
+/// de navigation entre les tests. Le routeur reste en place pour toute la vie
+/// de l'application : la garde d'onboarding relit les réglages à chaque
+/// navigation plutôt que de reconstruire le routeur.
 
 @ProviderFor(appRouter)
 final appRouterProvider = AppRouterProvider._();
@@ -21,9 +21,9 @@ final appRouterProvider = AppRouterProvider._();
 /// Routeur de l'application.
 ///
 /// Chaque `ProviderScope` dispose de sa propre instance, ce qui isole l'état
-/// de navigation entre les tests. Le routeur n'est pas reconstruit à chaque
-/// changement de session : un [ValueNotifier] force seulement une nouvelle
-/// évaluation du `redirect`, donc la pile de navigation est préservée.
+/// de navigation entre les tests. Le routeur reste en place pour toute la vie
+/// de l'application : la garde d'onboarding relit les réglages à chaque
+/// navigation plutôt que de reconstruire le routeur.
 
 final class AppRouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
@@ -31,9 +31,9 @@ final class AppRouterProvider
   /// Routeur de l'application.
   ///
   /// Chaque `ProviderScope` dispose de sa propre instance, ce qui isole l'état
-  /// de navigation entre les tests. Le routeur n'est pas reconstruit à chaque
-  /// changement de session : un [ValueNotifier] force seulement une nouvelle
-  /// évaluation du `redirect`, donc la pile de navigation est préservée.
+  /// de navigation entre les tests. Le routeur reste en place pour toute la vie
+  /// de l'application : la garde d'onboarding relit les réglages à chaque
+  /// navigation plutôt que de reconstruire le routeur.
   AppRouterProvider._()
     : super(
         from: null,
@@ -67,4 +67,4 @@ final class AppRouterProvider
   }
 }
 
-String _$appRouterHash() => r'a0887dafe3abd63a1f2f8a909b630f458a3d68f2';
+String _$appRouterHash() => r'75bbf26a622ff6495befacf6155f8801e6b2940d';

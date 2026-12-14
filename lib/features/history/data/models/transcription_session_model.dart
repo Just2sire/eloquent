@@ -25,6 +25,11 @@ class TranscriptionSessionModel {
   late int durationSeconds;
   late double wpm;
 
+  String? title;
+
+  @Index(type: IndexType.value)
+  List<String> tags = [];
+
   String? lastTransformResult;
 
   @Enumerated(EnumType.name)
@@ -43,6 +48,8 @@ extension TranscriptionSessionModelMapper on TranscriptionSessionModel {
       wordCount: wordCount,
       durationSeconds: durationSeconds,
       wpm: wpm,
+      title: title,
+      tags: List.unmodifiable(tags),
       lastTransformResult: lastTransformResult,
       lastTransformType: lastTransformType,
     );
@@ -61,6 +68,8 @@ extension TranscriptionSessionEntityMapper on TranscriptionSession {
       ..wordCount = wordCount
       ..durationSeconds = durationSeconds
       ..wpm = wpm
+      ..title = title
+      ..tags = List.of(tags)
       ..lastTransformResult = lastTransformResult
       ..lastTransformType = lastTransformType;
   }

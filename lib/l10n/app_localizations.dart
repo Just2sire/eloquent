@@ -1135,6 +1135,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette session n\'existe plus.'**
   String get historyNotFoundBody;
+
+  /// Invite de la barre de recherche de l'historique
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher dans l\'historique…'**
+  String get historySearchHint;
+
+  /// Message quand la recherche ne renvoie aucune session
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat pour « {query} »'**
+  String historySearchNoResults(String query);
+
+  /// Libellé de la section des étiquettes dans le détail d'une session
+  ///
+  /// In fr, this message translates to:
+  /// **'Étiquettes'**
+  String get historyTagsLabel;
+
+  /// Invite du champ d'ajout d'étiquette
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle étiquette'**
+  String get historyAddTagHint;
+
+  /// Bouton d'ajout d'une étiquette
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get historyAddTagAction;
+
+  /// Confirmation après suppression d'une étiquette
+  ///
+  /// In fr, this message translates to:
+  /// **'Étiquette supprimée'**
+  String get historyTagRemoved;
 }
 
 class _AppLocalizationsDelegate

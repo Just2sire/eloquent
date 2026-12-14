@@ -632,5 +632,28 @@
   "@historyRawTitle": { "description": "Label of the raw transcript" },
 
   "historyNotFoundBody": "This session no longer exists.",
-  "@historyNotFoundBody": { "description": "Message shown when the requested session is missing" }
+  "@historyNotFoundBody": { "description": "Message shown when the requested session is missing" },
+
+  "historySearchHint": "Search history…",
+  "@historySearchHint": { "description": "Placeholder for the history search bar" },
+
+  "historySearchNoResults": "No results for \"{query}\"",
+  "@historySearchNoResults": {
+    "description": "Message when the search returns no sessions",
+    "placeholders": {
+      "query": { "type": "String", "example": "meeting" }
+    }
+  },
+
+  "historyTagsLabel": "Tags",
+  "@historyTagsLabel": { "description": "Label of the tags section in the session detail" },
+
+  "historyAddTagHint": "New tag",
+  "@historyAddTagHint": { "description": "Placeholder for the add-tag input" },
+
+  "historyAddTagAction": "Add",
+  "@historyAddTagAction": { "description": "Button label to add a tag" },
+
+  "historyTagRemoved": "Tag removed",
+  "@historyTagRemoved": { "description": "Confirmation after removing a tag" }
 }

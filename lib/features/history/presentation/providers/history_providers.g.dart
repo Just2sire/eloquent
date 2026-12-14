@@ -141,7 +141,7 @@ final class HistoryProvider
   History create() => History();
 }
 
-String _$historyHash() => r'5e66cc5a4e3798c29e9447fbedd8df71fdc18601';
+String _$historyHash() => r'cce7012181ee8a97ab5b7f9334ea5b4ba66da1f4';
 
 /// Sessions de dictée, de la plus récente à la plus ancienne.
 
@@ -171,12 +171,123 @@ abstract class _$History extends $AsyncNotifier<List<TranscriptionSession>> {
   }
 }
 
-/// Session isolée, chargée depuis la base pour la page de détail.
+/// Requête de recherche courante dans l'historique.
+
+@ProviderFor(HistorySearchQuery)
+final historySearchQueryProvider = HistorySearchQueryProvider._();
+
+/// Requête de recherche courante dans l'historique.
+final class HistorySearchQueryProvider
+    extends $NotifierProvider<HistorySearchQuery, String> {
+  /// Requête de recherche courante dans l'historique.
+  HistorySearchQueryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'historySearchQueryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$historySearchQueryHash();
+
+  @$internal
+  @override
+  HistorySearchQuery create() => HistorySearchQuery();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$historySearchQueryHash() =>
+    r'b8618479c0cbb60140f3f7f6a367ddaf85020a55';
+
+/// Requête de recherche courante dans l'historique.
+
+abstract class _$HistorySearchQuery extends $Notifier<String> {
+  String build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String, String>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Sessions filtrées par la requête de recherche.
+
+@ProviderFor(filteredSessions)
+final filteredSessionsProvider = FilteredSessionsProvider._();
+
+/// Sessions filtrées par la requête de recherche.
+
+final class FilteredSessionsProvider
+    extends
+        $FunctionalProvider<
+          List<TranscriptionSession>,
+          List<TranscriptionSession>,
+          List<TranscriptionSession>
+        >
+    with $Provider<List<TranscriptionSession>> {
+  /// Sessions filtrées par la requête de recherche.
+  FilteredSessionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'filteredSessionsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$filteredSessionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<TranscriptionSession>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<TranscriptionSession> create(Ref ref) {
+    return filteredSessions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<TranscriptionSession> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<TranscriptionSession>>(value),
+    );
+  }
+}
+
+String _$filteredSessionsHash() => r'cf85e73524b838c3558928783e0b064162fae306';
+
+/// Session isolée pour la page de détail ; se rafraîchit avec l'historique.
 
 @ProviderFor(historySession)
 final historySessionProvider = HistorySessionFamily._();
 
-/// Session isolée, chargée depuis la base pour la page de détail.
+/// Session isolée pour la page de détail ; se rafraîchit avec l'historique.
 
 final class HistorySessionProvider
     extends
@@ -188,7 +299,7 @@ final class HistorySessionProvider
     with
         $FutureModifier<TranscriptionSession?>,
         $FutureProvider<TranscriptionSession?> {
-  /// Session isolée, chargée depuis la base pour la page de détail.
+  /// Session isolée pour la page de détail ; se rafraîchit avec l'historique.
   HistorySessionProvider._({
     required HistorySessionFamily super.from,
     required String super.argument,
@@ -233,9 +344,9 @@ final class HistorySessionProvider
   }
 }
 
-String _$historySessionHash() => r'053049b39c283dd1293c48a96accbcc590adfd5d';
+String _$historySessionHash() => r'8cabda0ac61b7d2a32277a9b0904397e0abc579b';
 
-/// Session isolée, chargée depuis la base pour la page de détail.
+/// Session isolée pour la page de détail ; se rafraîchit avec l'historique.
 
 final class HistorySessionFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<TranscriptionSession?>, String> {
@@ -248,7 +359,7 @@ final class HistorySessionFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Session isolée, chargée depuis la base pour la page de détail.
+  /// Session isolée pour la page de détail ; se rafraîchit avec l'historique.
 
   HistorySessionProvider call(String uid) =>
       HistorySessionProvider._(argument: uid, from: this);

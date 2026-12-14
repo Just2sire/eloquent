@@ -601,4 +601,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyNotFoundBody => 'This session no longer exists.';
+
+  @override
+  String get historySearchHint => 'Search history…';
+
+  @override
+  String historySearchNoResults(String query) {
+    return 'No results for \"$query\"';
+  }
+
+  @override
+  String get historyTagsLabel => 'Tags';
+
+  @override
+  String get historyAddTagHint => 'New tag';
+
+  @override
+  String get historyAddTagAction => 'Add';
+
+  @override
+  String get historyTagRemoved => 'Tag removed';
 }

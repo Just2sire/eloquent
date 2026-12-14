@@ -51,13 +51,15 @@ const TranscriptionSessionModelSchema = CollectionSchema(
       enumMap: _TranscriptionSessionModellastTransformTypeEnumValueMap,
     ),
     r'rawText': PropertySchema(id: 6, name: r'rawText', type: IsarType.string),
-    r'uid': PropertySchema(id: 7, name: r'uid', type: IsarType.string),
+    r'tags': PropertySchema(id: 7, name: r'tags', type: IsarType.stringList),
+    r'title': PropertySchema(id: 8, name: r'title', type: IsarType.string),
+    r'uid': PropertySchema(id: 9, name: r'uid', type: IsarType.string),
     r'wordCount': PropertySchema(
-      id: 8,
+      id: 10,
       name: r'wordCount',
       type: IsarType.long,
     ),
-    r'wpm': PropertySchema(id: 9, name: r'wpm', type: IsarType.double),
+    r'wpm': PropertySchema(id: 11, name: r'wpm', type: IsarType.double),
   },
 
   estimateSize: _transcriptionSessionModelEstimateSize,
@@ -92,6 +94,19 @@ const TranscriptionSessionModelSchema = CollectionSchema(
         ),
       ],
     ),
+    r'tags': IndexSchema(
+      id: 4029205728550669204,
+      name: r'tags',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'tags',
+          type: IndexType.value,
+          caseSensitive: true,
+        ),
+      ],
+    ),
   },
   links: {},
   embeddedSchemas: {},
@@ -123,6 +138,19 @@ int _transcriptionSessionModelEstimateSize(
     }
   }
   bytesCount += 3 + object.rawText.length * 3;
+  bytesCount += 3 + object.tags.length * 3;
+  {
+    for (var i = 0; i < object.tags.length; i++) {
+      final value = object.tags[i];
+      bytesCount += value.length * 3;
+    }
+  }
+  {
+    final value = object.title;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.uid.length * 3;
   return bytesCount;
 }
@@ -140,9 +168,11 @@ void _transcriptionSessionModelSerialize(
   writer.writeString(offsets[4], object.lastTransformResult);
   writer.writeString(offsets[5], object.lastTransformType?.name);
   writer.writeString(offsets[6], object.rawText);
-  writer.writeString(offsets[7], object.uid);
-  writer.writeLong(offsets[8], object.wordCount);
-  writer.writeDouble(offsets[9], object.wpm);
+  writer.writeStringList(offsets[7], object.tags);
+  writer.writeString(offsets[8], object.title);
+  writer.writeString(offsets[9], object.uid);
+  writer.writeLong(offsets[10], object.wordCount);
+  writer.writeDouble(offsets[11], object.wpm);
 }
 
 TranscriptionSessionModel _transcriptionSessionModelDeserialize(
@@ -166,9 +196,11 @@ TranscriptionSessionModel _transcriptionSessionModelDeserialize(
       _TranscriptionSessionModellastTransformTypeValueEnumMap[reader
           .readStringOrNull(offsets[5])];
   object.rawText = reader.readString(offsets[6]);
-  object.uid = reader.readString(offsets[7]);
-  object.wordCount = reader.readLong(offsets[8]);
-  object.wpm = reader.readDouble(offsets[9]);
+  object.tags = reader.readStringList(offsets[7]) ?? [];
+  object.title = reader.readStringOrNull(offsets[8]);
+  object.uid = reader.readString(offsets[9]);
+  object.wordCount = reader.readLong(offsets[10]);
+  object.wpm = reader.readDouble(offsets[11]);
   return object;
 }
 
@@ -199,10 +231,14 @@ P _transcriptionSessionModelDeserializeProp<P>(
     case 6:
       return (reader.readString(offset)) as P;
     case 7:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringList(offset) ?? []) as P;
     case 8:
-      return (reader.readLong(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 9:
+      return (reader.readString(offset)) as P;
+    case 10:
+      return (reader.readLong(offset)) as P;
+    case 11:
       return (reader.readDouble(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -335,6 +371,19 @@ extension TranscriptionSessionModelQueryWhereSort
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         const IndexWhereClause.any(indexName: r'createdAt'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterWhere
+  >
+  anyTagsElement() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'tags'),
       );
     });
   }
@@ -611,6 +660,183 @@ extension TranscriptionSessionModelQueryWhere
           includeUpper: includeUpper,
         ),
       );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterWhereClause
+  >
+  tagsElementEqualTo(String tagsElement) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'tags', value: [tagsElement]),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterWhereClause
+  >
+  tagsElementNotEqualTo(String tagsElement) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'tags',
+                lower: [],
+                upper: [tagsElement],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'tags',
+                lower: [tagsElement],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'tags',
+                lower: [tagsElement],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'tags',
+                lower: [],
+                upper: [tagsElement],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterWhereClause
+  >
+  tagsElementGreaterThan(String tagsElement, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'tags',
+          lower: [tagsElement],
+          includeLower: include,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterWhereClause
+  >
+  tagsElementLessThan(String tagsElement, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'tags',
+          lower: [],
+          upper: [tagsElement],
+          includeUpper: include,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterWhereClause
+  >
+  tagsElementBetween(
+    String lowerTagsElement,
+    String upperTagsElement, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'tags',
+          lower: [lowerTagsElement],
+          includeLower: includeLower,
+          upper: [upperTagsElement],
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterWhereClause
+  >
+  tagsElementStartsWith(String TagsElementPrefix) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'tags',
+          lower: [TagsElementPrefix],
+          upper: ['$TagsElementPrefix\u{FFFFF}'],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterWhereClause
+  >
+  tagsElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'tags', value: ['']),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterWhereClause
+  >
+  tagsElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.lessThan(indexName: r'tags', upper: ['']),
+            )
+            .addWhereClause(
+              IndexWhereClause.greaterThan(indexName: r'tags', lower: ['']),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.greaterThan(indexName: r'tags', lower: ['']),
+            )
+            .addWhereClause(
+              IndexWhereClause.lessThan(indexName: r'tags', upper: ['']),
+            );
+      }
     });
   }
 }
@@ -1800,6 +2026,471 @@ extension TranscriptionSessionModelQueryFilter
     TranscriptionSessionModel,
     QAfterFilterCondition
   >
+  tagsElementEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'tags',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'tags',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'tags',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsElementBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'tags',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsElementStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'tags',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsElementEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'tags',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsElementContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'tags',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsElementMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'tags',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'tags', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'tags', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'tags', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'tags', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'tags', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'tags', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'tags', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  tagsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'title'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'title'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'title',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'title',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'title',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'title', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
+  titleIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'title', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterFilterCondition
+  >
   uidEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -2317,6 +3008,28 @@ extension TranscriptionSessionModelQuerySortBy
     TranscriptionSessionModel,
     QAfterSortBy
   >
+  sortByTitle() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'title', Sort.asc);
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterSortBy
+  >
+  sortByTitleDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'title', Sort.desc);
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterSortBy
+  >
   sortByUid() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'uid', Sort.asc);
@@ -2567,6 +3280,28 @@ extension TranscriptionSessionModelQuerySortThenBy
     TranscriptionSessionModel,
     QAfterSortBy
   >
+  thenByTitle() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'title', Sort.asc);
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterSortBy
+  >
+  thenByTitleDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'title', Sort.desc);
+    });
+  }
+
+  QueryBuilder<
+    TranscriptionSessionModel,
+    TranscriptionSessionModel,
+    QAfterSortBy
+  >
   thenByUid() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'uid', Sort.asc);
@@ -2692,6 +3427,20 @@ extension TranscriptionSessionModelQueryWhereDistinct
   }
 
   QueryBuilder<TranscriptionSessionModel, TranscriptionSessionModel, QDistinct>
+  distinctByTags() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tags');
+    });
+  }
+
+  QueryBuilder<TranscriptionSessionModel, TranscriptionSessionModel, QDistinct>
+  distinctByTitle({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'title', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<TranscriptionSessionModel, TranscriptionSessionModel, QDistinct>
   distinctByUid({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'uid', caseSensitive: caseSensitive);
@@ -2772,6 +3521,20 @@ extension TranscriptionSessionModelQueryProperty
   rawTextProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'rawText');
+    });
+  }
+
+  QueryBuilder<TranscriptionSessionModel, List<String>, QQueryOperations>
+  tagsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tags');
+    });
+  }
+
+  QueryBuilder<TranscriptionSessionModel, String?, QQueryOperations>
+  titleProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'title');
     });
   }
 

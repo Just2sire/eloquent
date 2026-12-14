@@ -97,6 +97,28 @@ String buildTransformPrompt({
   return "${kTransformPrompts[type]![language]!}$text";
 }
 
+const int _kTitleMaxChars = 400;
+
+/// Prompt demandant au LLM local un titre court pour une session.
+///
+/// Le texte est tronqué à [_kTitleMaxChars] pour limiter la latence.
+String buildTitlePrompt({
+  required String cleanedText,
+  required DictationLanguage language,
+}) {
+  final excerpt = cleanedText.length > _kTitleMaxChars
+      ? cleanedText.substring(0, _kTitleMaxChars)
+      : cleanedText;
+
+  if (language == DictationLanguage.fr) {
+    return "Génère un titre très court (5 à 7 mots) pour cette "
+        "transcription. Réponds uniquement avec le titre, sans ponctuation "
+        "finale.\n\n$excerpt";
+  }
+  return "Generate a very short title (5–7 words) for this transcription. "
+      "Reply with the title only, no trailing punctuation.\n\n$excerpt";
+}
+
 String _dictionaryClause(List<String> customWords, DictationLanguage language) {
   if (customWords.isEmpty) return "";
 

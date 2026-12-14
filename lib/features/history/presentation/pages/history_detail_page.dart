@@ -60,26 +60,81 @@ class HistoryDetailPage extends ConsumerWidget {
   }
 }
 
-class _SessionDetail extends StatelessWidget {
+class _SessionDetail extends ConsumerStatefulWidget {
   const _SessionDetail({required this.session, required this.onDelete});
 
   final TranscriptionSession session;
   final VoidCallback onDelete;
 
   @override
+  ConsumerState<_SessionDetail> createState() => _SessionDetailState();
+}
+
+class _SessionDetailState extends ConsumerState<_SessionDetail> {
+  late final TextEditingController _tagController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tagController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _tagController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addTag(String tag) async {
+    final trimmed = tag.trim();
+    if (trimmed.isEmpty) return;
+    final current = widget.session.tags;
+    if (current.contains(trimmed)) {
+      _tagController.clear();
+      return;
+    }
+    await ref
+        .read(historyProvider.notifier)
+        .setTags(widget.session.uid, [...current, trimmed]);
+    _tagController.clear();
+  }
+
+  Future<void> _removeTag(String tag) async {
+    final updated =
+        widget.session.tags.where((t) => t != tag).toList(growable: false);
+    await ref
+        .read(historyProvider.notifier)
+        .setTags(widget.session.uid, updated);
+    if (!mounted) return;
+    context.showSnackBar(context.l10n.historyTagRemoved);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final variant = theme.colorScheme.onSurfaceVariant;
+    final session = widget.session;
     final hasRawText = session.rawText.trim() != session.cleanedText.trim();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (session.title != null) ...[
+          Text(
+            session.title!,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          AppSpacing.gapVXs,
+        ],
         Text(
           context.formatDateTime(session.createdAt),
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight:
+                session.title != null ? FontWeight.w400 : FontWeight.w600,
+            color: session.title != null ? variant : null,
           ),
         ),
         AppSpacing.gapVXs,
@@ -88,6 +143,17 @@ class _SessionDetail extends StatelessWidget {
           style: theme.textTheme.bodySmall?.copyWith(color: variant),
         ),
         AppSpacing.gapVXl,
+        // ── Tags ──────────────────────────────────────────────────────────
+        Text(l10n.historyTagsLabel, style: theme.textTheme.labelLarge),
+        AppSpacing.gapVSm,
+        _TagEditor(
+          tags: session.tags,
+          controller: _tagController,
+          onAdd: _addTag,
+          onRemove: _removeTag,
+        ),
+        AppSpacing.gapVXl,
+        // ── Texte ─────────────────────────────────────────────────────────
         Text(l10n.historyCleanedTitle, style: theme.textTheme.labelLarge),
         AppSpacing.gapVSm,
         _TextSurface(child: SelectableText(session.cleanedText)),
@@ -105,7 +171,7 @@ class _SessionDetail extends StatelessWidget {
         ),
         AppSpacing.gapVSm,
         OutlinedButton.icon(
-          onPressed: onDelete,
+          onPressed: widget.onDelete,
           style: OutlinedButton.styleFrom(
             foregroundColor: theme.colorScheme.error,
           ),
@@ -116,7 +182,6 @@ class _SessionDetail extends StatelessWidget {
     );
   }
 
-  /// Ligne chiffrée : mots, durée et débit de la session.
   String _statsLine(BuildContext context, TranscriptionSession session) {
     final l10n = context.l10n;
     final words = l10n.dictationWordCount(session.wordCount);
@@ -193,6 +258,76 @@ class _ErrorView extends StatelessWidget {
           onPressed: onRetry,
           icon: const Icon(Icons.refresh_rounded),
           label: Text(l10n.commonRetry),
+        ),
+      ],
+    );
+  }
+}
+
+/// Éditeur d'étiquettes : chips existantes + champ d'ajout.
+class _TagEditor extends StatelessWidget {
+  const _TagEditor({
+    required this.tags,
+    required this.controller,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final List<String> tags;
+  final TextEditingController controller;
+  final Future<void> Function(String) onAdd;
+  final Future<void> Function(String) onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (tags.isNotEmpty)
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final tag in tags)
+                Chip(
+                  label: Text(tag),
+                  deleteIcon: const Icon(Icons.close_rounded, size: 16),
+                  onDeleted: () => onRemove(tag),
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                ),
+            ],
+          ),
+        if (tags.isNotEmpty) AppSpacing.gapVSm,
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                decoration: InputDecoration(
+                  hintText: l10n.historyAddTagHint,
+                  isDense: true,
+                  filled: true,
+                  fillColor: theme.colorScheme.surfaceContainerLow,
+                  border: const OutlineInputBorder(
+                    borderRadius: AppSpacing.roundedLg,
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: AppSpacing.insetHMd,
+                ),
+                onSubmitted: onAdd,
+                textInputAction: TextInputAction.done,
+              ),
+            ),
+            AppSpacing.gapHSm,
+            FilledButton.tonal(
+              onPressed: () => onAdd(controller.text),
+              child: Text(l10n.historyAddTagAction),
+            ),
+          ],
         ),
       ],
     );

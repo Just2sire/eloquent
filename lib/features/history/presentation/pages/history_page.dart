@@ -18,12 +18,26 @@ class HistoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(historyProvider);
     final notifier = ref.read(historyProvider.notifier);
+    final filtered = ref.watch(filteredSessionsProvider);
+    final query = ref.watch(historySearchQueryProvider);
 
     return AppScaffold(
-      appBar: AppBar(title: Text(context.l10n.historyTitle)),
+      appBar: AppBar(
+        title: Text(context.l10n.historyTitle),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
+          child: _SearchBar(
+            value: query,
+            onChanged: (v) =>
+                ref.read(historySearchQueryProvider.notifier).query = v,
+            onClear: ref.read(historySearchQueryProvider.notifier).clear,
+          ),
+        ),
+      ),
       body: state.when(
-        data: (sessions) => _SessionList(
-          sessions: sessions,
+        data: (_) => _SessionList(
+          sessions: filtered,
+          query: query,
           onRefresh: notifier.refresh,
           onOpen: (uid) => context.go("/history/$uid"),
           onDelete: (uid) => _delete(context, notifier, uid),
@@ -45,15 +59,66 @@ class HistoryPage extends ConsumerWidget {
   }
 }
 
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({
+    required this.value,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  final String value;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
+      child: TextField(
+        onChanged: onChanged,
+        decoration: InputDecoration(
+          hintText: l10n.historySearchHint,
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: value.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: onClear,
+                  tooltip: l10n.commonClose,
+                )
+              : null,
+          isDense: true,
+          filled: true,
+          fillColor: theme.colorScheme.surfaceContainerLow,
+          border: const OutlineInputBorder(
+            borderRadius: AppSpacing.roundedLg,
+            borderSide: BorderSide.none,
+          ),
+          contentPadding: AppSpacing.insetHMd,
+        ),
+      ),
+    );
+  }
+}
+
 class _SessionList extends StatelessWidget {
   const _SessionList({
     required this.sessions,
+    required this.query,
     required this.onRefresh,
     required this.onOpen,
     required this.onDelete,
   });
 
   final List<TranscriptionSession> sessions;
+  final String query;
   final Future<void> Function() onRefresh;
   final ValueChanged<String> onOpen;
   final ValueChanged<String> onDelete;
@@ -63,7 +128,9 @@ class _SessionList extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: sessions.isEmpty
-          ? const _EmptyList()
+          ? query.isNotEmpty
+              ? _NoResults(query: query)
+              : const _EmptyList()
           : ListView.separated(
               padding: AppSpacing.insetVXs,
               physics: const AlwaysScrollableScrollPhysics(),
@@ -73,7 +140,6 @@ class _SessionList extends StatelessWidget {
                 final session = sessions[index];
 
                 return AppFadeSlideIn(
-                  // Entrée en cascade, plafonnée pour les longues listes.
                   delay: kStaggerInterval * (index.clamp(0, 8)),
                   child: HistorySessionTile(
                     session: session,
@@ -128,6 +194,39 @@ class _EmptyView extends StatelessWidget {
           AppSpacing.gapVSm,
           Text(
             l10n.historyEmptyBody,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoResults extends StatelessWidget {
+  const _NoResults({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.search_off_rounded,
+            size: AppSpacing.iconXxl,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          AppSpacing.gapVXl,
+          Text(
+            l10n.historySearchNoResults(query),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
