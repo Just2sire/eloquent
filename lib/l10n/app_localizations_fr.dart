@@ -294,6 +294,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dictationTransformTranslate => 'Traduire';
 
   @override
+  String get dictationProfileQuickNote => 'Note rapide';
+
+  @override
+  String get dictationProfileEmail => 'Email';
+
+  @override
+  String get dictationProfileMeeting => 'Réunion';
+
+  @override
+  String get dictationProfileFormalLetter => 'Lettre formelle';
+
+  @override
+  String get settingsProfileLabel => 'Profil de dictée';
+
+  @override
+  String get settingsProfileBody =>
+      'Adapte le nettoyage du texte au contexte de ta dictée.';
+
+  @override
   String get dictationTransformingLabel => 'Transformation en cours…';
 
   @override

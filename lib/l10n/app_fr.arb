@@ -315,6 +315,24 @@
   "dictationTransformTranslate": "Traduire",
   "@dictationTransformTranslate": { "description": "Outil de transformation : traduction dans l'autre langue" },
 
+  "dictationProfileQuickNote": "Note rapide",
+  "@dictationProfileQuickNote": { "description": "Profil de dictée : note rapide sans mise en forme particulière" },
+
+  "dictationProfileEmail": "Email",
+  "@dictationProfileEmail": { "description": "Profil de dictée : email professionnel" },
+
+  "dictationProfileMeeting": "Réunion",
+  "@dictationProfileMeeting": { "description": "Profil de dictée : compte-rendu de réunion" },
+
+  "dictationProfileFormalLetter": "Lettre formelle",
+  "@dictationProfileFormalLetter": { "description": "Profil de dictée : lettre formelle" },
+
+  "settingsProfileLabel": "Profil de dictée",
+  "@settingsProfileLabel": { "description": "Libellé de la section de choix du profil de dictée" },
+
+  "settingsProfileBody": "Adapte le nettoyage du texte au contexte de ta dictée.",
+  "@settingsProfileBody": { "description": "Explication du profil de dictée" },
+
   "dictationTransformingLabel": "Transformation en cours…",
   "@dictationTransformingLabel": { "description": "Message affiché pendant l'application d'un outil de transformation" },
 

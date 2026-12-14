@@ -578,6 +578,42 @@ abstract class AppLocalizations {
   /// **'Traduire'**
   String get dictationTransformTranslate;
 
+  /// Profil de dictée : note rapide sans mise en forme particulière
+  ///
+  /// In fr, this message translates to:
+  /// **'Note rapide'**
+  String get dictationProfileQuickNote;
+
+  /// Profil de dictée : email professionnel
+  ///
+  /// In fr, this message translates to:
+  /// **'Email'**
+  String get dictationProfileEmail;
+
+  /// Profil de dictée : compte-rendu de réunion
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion'**
+  String get dictationProfileMeeting;
+
+  /// Profil de dictée : lettre formelle
+  ///
+  /// In fr, this message translates to:
+  /// **'Lettre formelle'**
+  String get dictationProfileFormalLetter;
+
+  /// Libellé de la section de choix du profil de dictée
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil de dictée'**
+  String get settingsProfileLabel;
+
+  /// Explication du profil de dictée
+  ///
+  /// In fr, this message translates to:
+  /// **'Adapte le nettoyage du texte au contexte de ta dictée.'**
+  String get settingsProfileBody;
+
   /// Message affiché pendant l'application d'un outil de transformation
   ///
   /// In fr, this message translates to:

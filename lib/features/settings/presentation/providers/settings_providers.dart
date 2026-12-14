@@ -68,6 +68,11 @@ class Settings extends _$Settings {
     return _persist(_current.copyWith(cloudModeEnabled: enabled));
   }
 
+  /// Change le profil de dictée.
+  Future<void> setDictationProfile(DictationProfile profile) {
+    return _persist(_current.copyWith(dictationProfile: profile));
+  }
+
   /// Marque le premier lancement comme terminé.
   Future<void> completeFirstLaunch() {
     return _persist(_current.copyWith(isFirstLaunch: false));

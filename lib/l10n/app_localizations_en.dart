@@ -291,6 +291,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dictationTransformTranslate => 'Translate';
 
   @override
+  String get dictationProfileQuickNote => 'Quick note';
+
+  @override
+  String get dictationProfileEmail => 'Email';
+
+  @override
+  String get dictationProfileMeeting => 'Meeting';
+
+  @override
+  String get dictationProfileFormalLetter => 'Formal letter';
+
+  @override
+  String get settingsProfileLabel => 'Dictation profile';
+
+  @override
+  String get settingsProfileBody =>
+      'Adapts text cleanup to the context of your dictation.';
+
+  @override
   String get dictationTransformingLabel => 'Transforming…';
 
   @override
