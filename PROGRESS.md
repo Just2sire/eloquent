@@ -1,8 +1,8 @@
 # PROGRESS — Eloquent
 
-> Dernière mise à jour : 24 novembre 2026 (historique repris)  
-> Phase : **Phase 1 — MVP** · Sprint **1.2 — couche IA et modèles**  
-> Statut : **en cours** — fondations IA et stockage local des modèles en place.
+> Dernière mise à jour : 14 décembre 2026  
+> Phase : **Phase 1 — MVP** · Sprint **1.6 — enrichissement de l'historique**  
+> Statut : **en cours** — titres auto, tags et recherche full-text mergés.
 
 ## Légende
 
@@ -1055,6 +1055,47 @@ progression et le téléchargement continue quand l'app passe en arrière-plan.
 `stop()` attend désormais les mises à jour en vol, et le service ignore toute
 progression reçue après sa fermeture — sinon une mise à jour tardive recréait
 une notification fantôme après un échec.
+
+### 3.37 Titres auto + tags + recherche full-text (branche `feature/auto-title-tags-search`)
+
+Deux enrichissements de l'historique à faible effort / fort impact. PR #37, mergée
+dans `master` le 14 décembre 2026.
+
+**Titres automatiques :**
+
+| Fichier | Rôle |
+|---------|------|
+| `dictation/data/services/prompts.dart` | `buildTitlePrompt(cleanedText:, language:)` — prompt 5-7 mots |
+| `dictation/presentation/providers/dictation_notifier.dart` | `_generateTitle` : tâche `unawaited` après `_saveSession`, guards `ref.mounted` |
+| `history/domain/entities/transcription_session.dart` | Champ `String? title` |
+| `history/data/models/transcription_session_model.dart` | Colonne Isar `title` nullable |
+
+**Tags + recherche :**
+
+| Fichier | Rôle |
+|---------|------|
+| `history/domain/entities/transcription_session.dart` | Champ `List<String> tags` |
+| `history/data/models/transcription_session_model.dart` | Colonne Isar `tags`, index `IndexType.value` |
+| `history/presentation/providers/history_providers.dart` | `HistorySearchQuery` (keepAlive, getter/setter), `filteredSessions`, `setTags()` |
+| `history/presentation/pages/history_page.dart` | `_SearchBar`, `_NoResults` |
+| `history/presentation/pages/history_detail_page.dart` | `_TagEditor` (ajout/suppression de tags) |
+| `history/presentation/widgets/history_session_tile.dart` | Affiche le titre ou la date, chips de tags |
+
+Décisions :
+
+- **Titre en arrière-plan** : `unawaited` pour ne pas retarder l'état `DictationReady` ;
+  `ref.invalidate(historyProvider)` rafraîchit la liste une fois le titre prêt.
+- **Guards `ref.mounted`** après chaque gap asynchrone dans `_generateTitle` :
+  évite l'exception « Ref after dispose » quand le `ProviderContainer` de test
+  se ferme avant la fin de la tâche de fond.
+- **Filtrage en mémoire** : `filteredSessions` filtre dans le provider, sans
+  toucher à `HistoryLocalDataSource` (interface immuable, §4.1).
+- **Setter Riverpod** : `HistorySearchQuery` expose `get query` + `set query` pour
+  satisfaire simultanément `use_setters_to_change_properties` et
+  `avoid_setters_without_getters`.
+
+Tests : modèle Isar mis à jour (title + tags), 211 tests verts.
+`flutter analyze` : 0 erreur, 0 warning.
 
 ---
 
