@@ -471,6 +471,9 @@
     "placeholders": { "minutes": { "type": "int" } }
   },
 
+  "settingsUnloadNever": "Jamais",
+  "@settingsUnloadNever": { "description": "Option pour ne jamais décharger automatiquement le LLM" },
+
   "settingsResetAction": "Réinitialiser les réglages",
   "@settingsResetAction": { "description": "Bouton de réinitialisation des réglages" },
 

@@ -458,6 +458,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settingsUnloadNever => 'Jamais';
+
+  @override
   String get settingsResetAction => 'Réinitialiser les réglages';
 
   @override

@@ -471,6 +471,9 @@
     "placeholders": { "minutes": { "type": "int" } }
   },
 
+  "settingsUnloadNever": "Never",
+  "@settingsUnloadNever": { "description": "Option to never auto-unload the LLM" },
+
   "settingsResetAction": "Reset settings",
   "@settingsResetAction": { "description": "Button to reset settings" },
 

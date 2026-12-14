@@ -454,6 +454,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsUnloadNever => 'Never';
+
+  @override
   String get settingsResetAction => 'Reset settings';
 
   @override

@@ -13,8 +13,8 @@ import "../../../dictation/domain/enums/index.dart";
 import "../../domain/entities/index.dart";
 import "../providers/settings_providers.dart";
 
-/// Options de délai de déchargement proposées, en minutes.
-const List<int> kUnloadMinuteOptions = [1, 5, 10];
+/// Options de délai de déchargement proposées, en minutes (0 = jamais).
+const List<int> kUnloadMinuteOptions = [1, 5, 10, 0];
 
 /// Écran des réglages : langue, nettoyage, moteur et options avancées.
 class SettingsPage extends ConsumerWidget {
@@ -116,7 +116,11 @@ class _SettingsBody extends ConsumerWidget {
                   for (final minutes in kUnloadMinuteOptions)
                     ButtonSegment(
                       value: minutes,
-                      label: Text(l10n.settingsUnloadMinutes(minutes)),
+                      label: Text(
+                        minutes == 0
+                            ? l10n.settingsUnloadNever
+                            : l10n.settingsUnloadMinutes(minutes),
+                      ),
                     ),
                 ],
                 selected: {_selectedUnload(settings.inactivityUnloadMinutes)},
@@ -141,7 +145,7 @@ class _SettingsBody extends ConsumerWidget {
   }
 
   int _selectedUnload(int stored) =>
-      kUnloadMinuteOptions.contains(stored) ? stored : 5;
+      kUnloadMinuteOptions.contains(stored) ? stored : kUnloadMinuteOptions[1];
 
   Future<void> _reset(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;

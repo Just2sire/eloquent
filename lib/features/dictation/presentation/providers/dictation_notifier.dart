@@ -46,12 +46,14 @@ class Dictation extends _$Dictation {
   String? _llmPath;
   Future<void>? _preloading;
   Future<String?>? _llmLoading;
+  Timer? _unloadTimer;
 
   @override
   DictationState build() {
     ref.onDispose(() {
       unawaited(_chunks?.cancel());
       _chunks = null;
+      _cancelUnload();
     });
 
     // Un changement de langue, de palier ou de nettoyage rend les modèles
@@ -93,6 +95,7 @@ class Dictation extends _$Dictation {
   Future<void> start() async {
     if (_isBusy) return;
 
+    _cancelUnload();
     state = const DictationPreparing();
     try {
       final settings = ref.read(currentSettingsProvider);
@@ -187,10 +190,12 @@ class Dictation extends _$Dictation {
         buffer.write(token);
       }
     } on AppError catch (error) {
+      _scheduleUnload();
       state = DictationError(error: error);
       return;
     }
 
+    _scheduleUnload();
     final ready = current.copyWith(
       isTransforming: false,
       transformResult: buffer.toString().trim(),
@@ -292,7 +297,32 @@ class Dictation extends _$Dictation {
     }
   }
 
+  /// Démarre le compte à rebours de déchargement LLM après inactivité.
+  void _scheduleUnload() {
+    _cancelUnload();
+    final minutes =
+        ref.read(currentSettingsProvider).inactivityUnloadMinutes;
+    if (minutes <= 0) return;
+    _unloadTimer = Timer(Duration(minutes: minutes), _doUnload);
+  }
+
+  void _cancelUnload() {
+    _unloadTimer?.cancel();
+    _unloadTimer = null;
+  }
+
+  void _doUnload() {
+    _unloadTimer = null;
+    _llmPath = null;
+    _llmLoading = null;
+    final llm = ref.read(llmDataSourceProvider);
+    if (!llm.isLoaded) return;
+    unawaited(llm.unload());
+    Log.i("LLM déchargé après inactivité", tag: "dictation");
+  }
+
   Future<String?> _loadLlm(AppSettings settings) async {
+    _cancelUnload();
     final config = ref.read(llmModelProvider(settings.tier));
     if (config == null) return null;
 
@@ -353,9 +383,11 @@ class Dictation extends _$Dictation {
       }
     } on AppError catch (error) {
       Log.w("Nettoyage interrompu : ${error.message}", tag: "dictation");
+      _scheduleUnload();
       return raw;
     }
 
+    _scheduleUnload();
     final cleaned = buffer.toString().trim();
     return cleaned.isEmpty ? raw : cleaned;
   }
@@ -430,9 +462,11 @@ class Dictation extends _$Dictation {
         "Génération de titre impossible : ${error.message}",
         tag: "dictation",
       );
+      _scheduleUnload();
       return;
     }
 
+    _scheduleUnload();
     if (!ref.mounted) return;
     final title = buffer.toString().trim();
     if (title.isEmpty) return;
