@@ -872,6 +872,12 @@ abstract class AppLocalizations {
   /// **'{minutes} min'**
   String settingsUnloadMinutes(int minutes);
 
+  /// Option pour ne jamais décharger automatiquement le LLM
+  ///
+  /// In fr, this message translates to:
+  /// **'Jamais'**
+  String get settingsUnloadNever;
+
   /// Bouton de réinitialisation des réglages
   ///
   /// In fr, this message translates to:
