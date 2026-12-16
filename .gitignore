@@ -51,3 +51,9 @@ app.*.map.json
 
 # Documentation
 /docs
+
+# Dossier de skills d'agents IA locaux (Claude Code)
+/.agents/
+
+# Skills
+.agents/
