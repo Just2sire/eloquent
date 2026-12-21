@@ -49,9 +49,15 @@ class _DictationPageState extends ConsumerState<DictationPage> {
         rawText: rawText,
         partialClean: partialClean,
       ),
+      DictationRunningCommand(:final rawText, :final partialResponse) =>
+        _RunningCommandView(
+          rawText: rawText,
+          partialResponse: partialResponse,
+        ),
       DictationReady() => _ReadyView(
         state: state,
         onTransform: notifier.transform,
+        onRunCommand: notifier.runCommand,
         onReset: notifier.reset,
       ),
       DictationError(:final error) => _ErrorView(
@@ -338,11 +344,13 @@ class _ReadyView extends StatefulWidget {
   const _ReadyView({
     required this.state,
     required this.onTransform,
+    required this.onRunCommand,
     required this.onReset,
   });
 
   final DictationReady state;
   final ValueChanged<TransformType> onTransform;
+  final VoidCallback onRunCommand;
   final VoidCallback onReset;
 
   @override
@@ -456,6 +464,15 @@ class _ReadyViewState extends State<_ReadyView> {
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
+            onPressed: widget.onRunCommand,
+            icon: const Icon(Icons.smart_toy_outlined),
+            label: Text(l10n.dictationRunCommandAction),
+          ),
+        ),
+        AppSpacing.gapVSm,
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
             onPressed: widget.onReset,
             icon: const Icon(Icons.refresh_rounded),
             label: Text(l10n.dictationNewAction),
@@ -469,6 +486,48 @@ class _ReadyViewState extends State<_ReadyView> {
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
     context.showSnackBar(context.l10n.dictationCopiedMessage);
+  }
+}
+
+class _RunningCommandView extends StatelessWidget {
+  const _RunningCommandView({
+    required this.rawText,
+    required this.partialResponse,
+  });
+
+  final String rawText;
+  final String partialResponse;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _BrandHeader(),
+        AppSpacing.gapVLg,
+        _StatusCard(
+          icon: Icons.smart_toy_outlined,
+          title: l10n.dictationCommandLabel,
+          subtitle: l10n.dictationCommandHint,
+          showSpinner: true,
+        ),
+        AppSpacing.gapVMd,
+        if (partialResponse.isNotEmpty)
+          Expanded(
+            child: _Card(
+              child: SingleChildScrollView(
+                child: SelectableText(
+                  partialResponse,
+                  style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }
 

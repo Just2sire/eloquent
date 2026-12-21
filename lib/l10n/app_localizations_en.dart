@@ -291,6 +291,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dictationTransformTranslate => 'Translate';
 
   @override
+  String get dictationTransformCommand => 'Command';
+
+  @override
   String get dictationProfileQuickNote => 'Quick note';
 
   @override
@@ -320,6 +323,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dictationNewAction => 'New dictation';
+
+  @override
+  String get dictationRunCommandAction => 'Run as command';
+
+  @override
+  String get dictationCommandLabel => 'Running command…';
+
+  @override
+  String get dictationCommandHint =>
+      'The local model is interpreting your command.';
 
   @override
   String get dictationErrorTitle => 'The dictation stopped';

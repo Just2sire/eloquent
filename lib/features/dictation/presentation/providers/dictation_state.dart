@@ -84,6 +84,20 @@ class DictationReady extends DictationState {
   }
 }
 
+/// Exécution d'une commande vocale via tool calling.
+class DictationRunningCommand extends DictationState {
+  const DictationRunningCommand({
+    required this.rawText,
+    this.partialResponse = "",
+  });
+
+  /// Texte dicté, transmis comme commande au modèle.
+  final String rawText;
+
+  /// Réponse en cours de génération, token par token.
+  final String partialResponse;
+}
+
 /// Échec d'une étape du pipeline.
 class DictationError extends DictationState {
   const DictationError({required this.error});

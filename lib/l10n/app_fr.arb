@@ -315,6 +315,9 @@
   "dictationTransformTranslate": "Traduire",
   "@dictationTransformTranslate": { "description": "Outil de transformation : traduction dans l'autre langue" },
 
+  "dictationTransformCommand": "Commande",
+  "@dictationTransformCommand": { "description": "Libellé affiché quand le résultat vient d'une commande vocale (tool calling)" },
+
   "dictationProfileQuickNote": "Note rapide",
   "@dictationProfileQuickNote": { "description": "Profil de dictée : note rapide sans mise en forme particulière" },
 
@@ -344,6 +347,15 @@
 
   "dictationNewAction": "Nouvelle dictée",
   "@dictationNewAction": { "description": "Bouton ramenant l'écran à l'état inactif" },
+
+  "dictationRunCommandAction": "Exécuter comme commande",
+  "@dictationRunCommandAction": { "description": "Bouton déclenchant l'interprétation du texte comme une commande vocale via tool calling" },
+
+  "dictationCommandLabel": "Exécution de la commande…",
+  "@dictationCommandLabel": { "description": "Message affiché pendant l'exécution d'une commande vocale" },
+
+  "dictationCommandHint": "Le modèle local interprète ta commande.",
+  "@dictationCommandHint": { "description": "Précision affichée sous le message de commande" },
 
   "dictationErrorTitle": "La dictée s'est arrêtée",
   "@dictationErrorTitle": { "description": "Titre affiché quand une étape du pipeline échoue" },

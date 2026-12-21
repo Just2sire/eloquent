@@ -6,6 +6,7 @@ import "package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart";
 
 import "../../../../core/configs/logger.dart";
 import "../../../../core/errors/app_error.dart";
+import "../../domain/entities/index.dart";
 import "llm_data_source.dart";
 
 /// Clé de `params` : taille du contexte chargé en mémoire.
@@ -104,8 +105,10 @@ class EdgeAiLlmDataSource implements LlmDataSource {
 
   InferenceModel? _model;
   InferenceModelSession? _session;
+  InferenceChat? _chat;
   LlmInferenceParams _params = const LlmInferenceParams();
   bool _runtimeReady = false;
+  ModelType _loadedModelType = ModelType.general;
 
   @override
   bool get isLoaded => _model != null;
@@ -122,11 +125,12 @@ class EdgeAiLlmDataSource implements LlmDataSource {
     }
 
     _params = LlmInferenceParams.fromMap(params);
+    final modelType = litertlmModelType(modelPath);
 
     try {
       await _ensureRuntime();
       await FlutterEdgeAi.installModel(
-        modelType: litertlmModelType(modelPath),
+        modelType: modelType,
         fileType: ModelFileType.litertlm,
       ).fromFile(modelPath).install();
 
@@ -134,6 +138,7 @@ class EdgeAiLlmDataSource implements LlmDataSource {
         maxTokens: _params.maxTokens,
         preferredBackend: _params.backend,
       );
+      _loadedModelType = modelType;
     } on Object catch (error) {
       await unload();
       throw LlmInferenceError("Chargement du LLM impossible : $error");
@@ -145,9 +150,11 @@ class EdgeAiLlmDataSource implements LlmDataSource {
   @override
   Future<void> unload() async {
     await _closeSession();
+    await _closeChat();
 
     final model = _model;
     _model = null;
+    _loadedModelType = ModelType.general;
     if (model == null) return;
 
     try {
@@ -186,6 +193,78 @@ class EdgeAiLlmDataSource implements LlmDataSource {
     }
   }
 
+  /// Exécute un tour d'inférence avec appels d'outils via `InferenceChat`.
+  ///
+  /// Crée un chat éphémère (fermé après chaque appel), transmet [userMessage]
+  /// au modèle avec les déclarations [tools] puis émet des [LlmTextToken] au
+  /// fil de la génération. Les outils détectés sont exécutés en coulisse par
+  /// `generateChatResponseWithTools` ; leur résultat est renvoyé au modèle
+  /// avant la réponse finale. Le flux se termine par [LlmDone].
+  @override
+  Stream<LlmEvent> chat(String userMessage, List<LlmTool> tools) async* {
+    final model = _model;
+    if (model == null) {
+      throw const LlmInferenceError("Aucun modèle LLM chargé");
+    }
+
+    await _closeChat();
+    await _closeSession();
+
+    final edgeTools =
+        tools
+            .map(
+              (t) => Tool(
+                name: t.name,
+                description: t.description,
+                parameters: t.parameters,
+              ),
+            )
+            .toList();
+
+    try {
+      final inferenceChat = await model.openChat(
+        temperature: _params.temperature,
+        topK: _params.topK,
+        randomSeed: _params.randomSeed,
+        maxOutputTokens: _params.maxOutputTokens,
+        tools: edgeTools,
+        supportsFunctionCalls: true,
+        modelType: _loadedModelType,
+      );
+      _chat = inferenceChat;
+
+      await inferenceChat.addQuery(Message(text: userMessage, isUser: true));
+
+      final buffer = StringBuffer();
+
+      await for (final response in inferenceChat.generateChatResponseWithTools(
+        onToolCall: (call) async {
+          final tool = tools.firstWhere(
+            (t) => t.name == call.name,
+            orElse:
+                () =>
+                    throw LlmInferenceError("Outil inconnu : ${call.name}"),
+          );
+          final result = await tool.handler(call.args);
+          return {"result": result};
+        },
+      )) {
+        if (response is TextResponse) {
+          buffer.write(response.token);
+          yield LlmTextToken(response.token);
+        }
+      }
+
+      yield LlmDone(buffer.toString().trim());
+    } on AppError {
+      rethrow;
+    } on Object catch (error) {
+      throw LlmInferenceError("Inférence avec outils échouée : $error");
+    } finally {
+      await _closeChat();
+    }
+  }
+
   Future<void> _ensureRuntime() async {
     if (_runtimeReady) return;
 
@@ -202,6 +281,18 @@ class EdgeAiLlmDataSource implements LlmDataSource {
       await session.close();
     } on Object catch (error) {
       Log.w("Fermeture de la session LLM : $error", tag: "llm");
+    }
+  }
+
+  Future<void> _closeChat() async {
+    final chat = _chat;
+    _chat = null;
+    if (chat == null) return;
+
+    try {
+      await chat.close();
+    } on Object catch (error) {
+      Log.w("Fermeture du chat LLM : $error", tag: "llm");
     }
   }
 }

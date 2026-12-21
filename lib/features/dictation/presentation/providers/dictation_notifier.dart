@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:flutter/services.dart" show Clipboard, ClipboardData;
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:uuid/uuid.dart";
 
@@ -210,6 +211,85 @@ class Dictation extends _$Dictation {
     _rawText = "";
     _stopwatch.reset();
     state = const DictationIdle();
+  }
+
+  /// Interprète le texte nettoyé comme une commande vocale (tool calling).
+  ///
+  /// Le LLM peut déclencher des outils (presse-papiers…) et renvoie une
+  /// réponse texte stockée dans `transformResult` de [DictationReady].
+  Future<void> runCommand() async {
+    final current = state;
+    if (current is! DictationReady || current.isTransforming) return;
+
+    final llm = ref.read(llmDataSourceProvider);
+    if (_llmPath == null || !llm.isLoaded) {
+      state = const DictationError(
+        error: LlmInferenceError(
+          "Modèle non chargé : impossible d'exécuter la commande",
+        ),
+      );
+      return;
+    }
+
+    state = DictationRunningCommand(rawText: current.cleanedText);
+    final buffer = StringBuffer();
+
+    try {
+      final tools = _buildTools(current.cleanedText);
+      await for (final event in llm.chat(current.cleanedText, tools)) {
+        switch (event) {
+          case LlmTextToken(:final token):
+            buffer.write(token);
+            final running = state;
+            if (running is DictationRunningCommand) {
+              state = DictationRunningCommand(
+                rawText: running.rawText,
+                partialResponse: buffer.toString(),
+              );
+            }
+          case LlmDone():
+            break;
+        }
+      }
+    } on AppError catch (error) {
+      _scheduleUnload();
+      state = DictationError(error: error);
+      return;
+    }
+
+    _scheduleUnload();
+    state = current.copyWith(
+      isTransforming: false,
+      transformResult: buffer.toString().trim(),
+      transformType: TransformType.command,
+    );
+    Log.i("Commande exécutée (${buffer.length} car.)", tag: "dictation");
+  }
+
+  /// Outils disponibles pour le tool calling.
+  List<LlmTool> _buildTools(String transcription) {
+    return [
+      LlmTool(
+        name: "copy_to_clipboard",
+        description: "Copies a text to the device clipboard",
+        parameters: const {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description":
+                  "The text to copy. Defaults to the dictated transcription.",
+            },
+          },
+          "required": ["text"],
+        },
+        handler: (args) async {
+          final text = args["text"] as String? ?? transcription;
+          await Clipboard.setData(ClipboardData(text: text));
+          return "Text copied to clipboard.";
+        },
+      ),
+    ];
   }
 
   void _onChunk(AsrChunk chunk) {

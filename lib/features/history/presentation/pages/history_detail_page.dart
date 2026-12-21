@@ -520,7 +520,9 @@ class _PostTreatmentChips extends StatelessWidget {
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        for (final type in TransformType.values)
+        for (final type in TransformType.values.where(
+          (t) => t != TransformType.command,
+        ))
           ChoiceChip(
             label: Text(_transformTypeLabel(type, l10n)),
             selected: selected == type,
@@ -581,6 +583,7 @@ String _transformTypeLabel(TransformType type, AppLocalizations l10n) {
     TransformType.long => l10n.dictationTransformLong,
     TransformType.bullets => l10n.dictationTransformBullets,
     TransformType.translate => l10n.dictationTransformTranslate,
+    TransformType.command => l10n.dictationTransformCommand,
   };
 }
 
