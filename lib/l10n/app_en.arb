@@ -315,6 +315,9 @@
   "dictationTransformTranslate": "Translate",
   "@dictationTransformTranslate": { "description": "Transformation tool: translate to the other language" },
 
+  "dictationTransformCommand": "Command",
+  "@dictationTransformCommand": { "description": "Label shown when the result came from a voice command (tool calling)" },
+
   "dictationProfileQuickNote": "Quick note",
   "@dictationProfileQuickNote": { "description": "Dictation profile: quick note with no special formatting" },
 
@@ -344,6 +347,15 @@
 
   "dictationNewAction": "New dictation",
   "@dictationNewAction": { "description": "Button sending the screen back to the idle state" },
+
+  "dictationRunCommandAction": "Run as command",
+  "@dictationRunCommandAction": { "description": "Button that triggers voice command interpretation via tool calling" },
+
+  "dictationCommandLabel": "Running command…",
+  "@dictationCommandLabel": { "description": "Message displayed while a voice command is being executed" },
+
+  "dictationCommandHint": "The local model is interpreting your command.",
+  "@dictationCommandHint": { "description": "Detail shown below the command running message" },
 
   "dictationErrorTitle": "The dictation stopped",
   "@dictationErrorTitle": { "description": "Title shown when a pipeline step fails" },

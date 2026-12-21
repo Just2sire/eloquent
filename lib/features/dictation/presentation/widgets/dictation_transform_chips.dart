@@ -30,7 +30,9 @@ class DictationTransformChips extends StatelessWidget {
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        for (final type in TransformType.values)
+        for (final type in TransformType.values.where(
+          (t) => t != TransformType.command,
+        ))
           ChoiceChip(
             label: Text(_labelFor(type, l10n)),
             selected: selected == type,
@@ -49,5 +51,6 @@ String _labelFor(TransformType type, AppLocalizations l10n) {
     TransformType.long => l10n.dictationTransformLong,
     TransformType.bullets => l10n.dictationTransformBullets,
     TransformType.translate => l10n.dictationTransformTranslate,
+    TransformType.command => l10n.dictationTransformCommand,
   };
 }

@@ -578,6 +578,12 @@ abstract class AppLocalizations {
   /// **'Traduire'**
   String get dictationTransformTranslate;
 
+  /// Libellé affiché quand le résultat vient d'une commande vocale (tool calling)
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande'**
+  String get dictationTransformCommand;
+
   /// Profil de dictée : note rapide sans mise en forme particulière
   ///
   /// In fr, this message translates to:
@@ -637,6 +643,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouvelle dictée'**
   String get dictationNewAction;
+
+  /// Bouton déclenchant l'interprétation du texte comme une commande vocale via tool calling
+  ///
+  /// In fr, this message translates to:
+  /// **'Exécuter comme commande'**
+  String get dictationRunCommandAction;
+
+  /// Message affiché pendant l'exécution d'une commande vocale
+  ///
+  /// In fr, this message translates to:
+  /// **'Exécution de la commande…'**
+  String get dictationCommandLabel;
+
+  /// Précision affichée sous le message de commande
+  ///
+  /// In fr, this message translates to:
+  /// **'Le modèle local interprète ta commande.'**
+  String get dictationCommandHint;
 
   /// Titre affiché quand une étape du pipeline échoue
   ///

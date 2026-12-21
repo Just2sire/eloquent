@@ -473,6 +473,11 @@ class _FakeLlm implements LlmDataSource {
       yield token;
     }
   }
+
+  @override
+  Stream<LlmEvent> chat(String userMessage, List<LlmTool> tools) async* {
+    yield const LlmDone("");
+  }
 }
 
 class _FakeModelManager implements ModelManagerDataSource {
